@@ -17,3 +17,5 @@
 struct got_object_id {
 	u_int8_t sha1[SHA1_DIGEST_LENGTH];
 };
+
+const char * got_object_id_str(struct got_object_id *, char *, size_t);
