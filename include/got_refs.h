@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2017 Stefan Sperling <stsp@openbsd.org>
+ * Copyright (c) 2018 Stefan Sperling <stsp@openbsd.org>
  *
  * Permission to use, copy, modify, and distribute this software for any
  * purpose with or without fee is hereby granted, provided that the above
@@ -14,28 +14,8 @@
  * OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
  */
 
-/* A symbolic reference. */
-struct got_symref {
-	char *name;
-	char *ref;
-};
-
-/* A non-symbolic reference (there is no better designation). */
-struct got_ref {
-	char *name;
-	u_int8_t sha1[SHA1_DIGEST_LENGTH];
-};
-
 /* A reference which points to an arbitrary object. */
-struct got_reference {
-	unsigned int flags;
-#define GOT_REF_IS_SYMBOLIC	0x01
-
-	union {
-		struct got_ref ref;
-		struct got_symref symref;
-	} ref;
-};
+struct got_reference;
 
 /* Well-known reference names. */
 #define GOT_REF_HEAD		"HEAD"
