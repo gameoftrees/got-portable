@@ -234,7 +234,7 @@ yyerror(const char *fmt, ...)
 		gerror = got_error_from_errno("asprintf");
 		return(0);
 	}
-	gerror = got_error_msg(GOT_ERR_PARSE_Y_YY, strdup(err));
+	gerror = got_error_msg(GOT_ERR_PARSE_CONFIG, strdup(err));
 	free(msg);
 	free(err);
 	return(0);
