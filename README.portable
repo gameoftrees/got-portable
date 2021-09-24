@@ -4,24 +4,22 @@ README.portable
 This is the portable version of got[1] (Game of Trees), using autotools to
 provide the library checks required for Got's dependencies.
 
-Currently this has only been tested on Linux, although in theory this should
-still work on *BSD although the BSDs are already packaging Got via ports so
-this isn't a core focus of this portable repository, but patches to improve
-portability across systems are welcomed.
+Currently this has only been tested on Linux and FreeBSD, although the BSDs
+are already packaging Got via ports so this isn't a core focus of this
+portable repository, but patches to improve portability across systems are
+welcomed.
 
 DEPENDENCIES
 ============
 
-Got requires the following libraries:
+Got requires the following dependencies:
 
-* libncurses (for tog(1))
-* libmd (BSD's digest routines)
-* libcrypto (often via 'libssl-dev' for SHA1 routines)
-* libuuid (for UUID generation)
-* libz (for Z compression)
-
-Currently, these dependencies are searched for via pkg-config(1) which must
-also be installed.
+* `libncurses` (for tog(1))
+* `libmd` (BSD's digest routines)
+* `libcrypto` (often via 'libssl-dev' for SHA1 routines)
+* `libuuid` (for UUID generation)
+* `libz` (for Z compression)
+* `pkg-config` (for searching libraries)
 
 TESTS (REGRESS)
 ===============
@@ -31,17 +29,35 @@ now, the cmdline/ tests have been prioritised.
 
 To run the test suite:
 
+```
  $ make tests
+```
 
-NOTE:  THIS ONLY WORKS AFTER 'make install' DUE TO HOW PATHS TO LIBEXEC
+NOTE:  THIS ONLY WORKS AFTER `make install` DUE TO HOW PATHS TO LIBEXEC
        HELPERS ARE HARD-CODED INTO THE BINARIES.
 
 INSTALLATION
 ============
 
+```
  $ ./autogen.sh
  $ ./configure && make
  $ sudo make install
+```
+
+BRANCHES + SUBMITTING PATCHES
+=============================
+
+`got-portable` has two key branches:
+
+* `main` which tracks got upstream untainted.
+* `linux` which provices the portable version of GoT based from code on `main`
+
+Patches for portable code fixes should be based from the `linux` branch and
+sent to the mailing list for review [2] or sent to me directly (see CONTACT).
+
+The read-only Github repository also runs CI checks using Cirrus-CI on Linux
+and FreeBSD.
 
 TODO
 ====
