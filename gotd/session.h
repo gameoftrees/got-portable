@@ -15,4 +15,4 @@
  */
 
 void session_main(const char *, const char *, int *, int *, struct timeval *,
-    enum gotd_procid);
+    struct gotd_repo *, enum gotd_procid);
