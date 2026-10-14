@@ -864,18 +864,26 @@ Numeric IDs are also accepted.
 .El
 .Sh EXAMPLES
 .Bd -literal -offset indent
+group admins
 group developers
 group porters
 
 user flan_hacker {
 	password "$2b$08$CFWp/ZC.DQi34.iHBgRzBerTzEGB9WY9tDN1CLCbPUpGC.fmNi4Ea"
 	group developers
+	group admins
 }
 
 user flan_squee {
 	group porters
 	authorized key ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAQ2ZWscmMeCYLwm07gDSf0jApFJ58bMNxiErDqUrFz4
 	authorized key ecdsa-sha2-nistp256 AAAAE2VjZHNhLXNoYTItbmlzdHAyNTYAAAAIbmlzdHAyNTYAAABBBBVqRHzWh20u49JoZPc34pBFo7w+0KGRCnkuNbeR7ufJUbXceDwzgssQHDVILD1QK0Mmku2jLo1MG/BtwTVpsWc= flan_squee@localhost
+}
+
+repository "gotsys" {
+	hash algorithm sha256
+
+	permit rw :admins
 }
 
 repository "src" {
