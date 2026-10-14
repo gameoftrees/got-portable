@@ -879,6 +879,8 @@ user flan_squee {
 }
 
 repository "src" {
+	hash algorithm "sha1"
+
 	permit rw :developers
 	permit ro anonymous
 .\"
@@ -887,6 +889,8 @@ repository "src" {
 }
 
 repository "openbsd-ports" {
+	hash algorithm "sha1"
+
 	permit rw :porters
 	permit ro anonymous
 	deny flan_hacker
@@ -904,6 +908,8 @@ repository "openbsd-ports" {
 }
 
 repository "secret" {
+	hash algorithm "sha256"
+
 	permit rw flan_hacker
 	head "refs/heads/private"
 
