@@ -908,7 +908,7 @@ gotsys_conf_new_repo(struct gotsys_repo **new_repo, const char *name)
 		    "repository name too long: %s", name);
 	}
 
-	repo->algo = GOT_HASH_SHA1;
+	repo->algo = GOT_HASH_SHA256;
 
 	*new_repo = repo;
 	return NULL;

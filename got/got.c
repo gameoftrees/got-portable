@@ -371,7 +371,7 @@ cmd_init(int argc, char *argv[])
 	const struct got_error *error = NULL;
 	const char *head_name = NULL;
 	char *repo_path = NULL;
-	enum got_hash_algorithm algo = GOT_HASH_SHA1;
+	enum got_hash_algorithm algo = GOT_HASH_SHA256;
 	int ch;
 
 	while ((ch = getopt(argc, argv, "A:b:")) != -1) {
