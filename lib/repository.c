@@ -116,7 +116,7 @@ got_repo_get_fd(struct got_repository *repo)
 }
 
 enum got_hash_algorithm
-got_repo_get_object_format(struct got_repository *repo)
+got_repo_get_hash_algo(struct got_repository *repo)
 {
 	return repo->algo;
 }

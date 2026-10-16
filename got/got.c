@@ -2773,14 +2773,14 @@ cmd_fetch(int argc, char *argv[])
 	fpa.repo = repo;
 	fpa.create_configs = 0;
 	fpa.configs_created = 0;
-	fpa.config_info.expected_algo = got_repo_get_object_format(repo);
+	fpa.config_info.expected_algo = got_repo_get_hash_algo(repo);
 	memset(&fpa.config_info, 0, sizeof(fpa.config_info));
 
 
 	error = got_fetch_pack(&pack_hash, &refs, &symrefs, remote->name,
 	    remote->mirror_references, fetch_all_branches, &wanted_branches,
 	    &wanted_refs, list_refs_only, verbosity,
-	    got_repo_get_object_format(repo), fetchfd, repo,
+	    got_repo_get_hash_algo(repo), fetchfd, repo,
 	    worktree_branch, remote_head, have_bflag, fetch_progress, &fpa);
 	if (error)
 		goto done;

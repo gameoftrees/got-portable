@@ -348,7 +348,7 @@ recv_packfile_install(struct imsg *imsg)
 		return got_error(GOT_ERR_PRIVSEP_LEN);
 	memcpy(&inst, imsg->data, sizeof(inst));
 
-	if (inst.algo != got_repo_get_object_format(gotd_session.repo))
+	if (inst.algo != got_repo_get_hash_algo(gotd_session.repo))
 		return got_error(GOT_ERR_HASH_ALGO);
 
 	return NULL;
@@ -383,7 +383,7 @@ recv_ref_update(struct imsg *imsg)
 		return got_error(GOT_ERR_PRIVSEP_LEN);
 	memcpy(&iref, imsg->data, sizeof(iref));
 
-	if (iref.algo != got_repo_get_object_format(gotd_session.repo))
+	if (iref.algo != got_repo_get_hash_algo(gotd_session.repo))
 		return got_error(GOT_ERR_HASH_ALGO);
 
 	return NULL;
@@ -401,7 +401,7 @@ send_ref_update_ok(struct gotd_session_client *client,
 	memset(&iok, 0, sizeof(iok));
 	memcpy(iok.old_id, iref->old_id, GOT_OBJECT_ID_MAXLEN);
 	memcpy(iok.new_id, iref->new_id, GOT_OBJECT_ID_MAXLEN);
-	iok.algo = got_repo_get_object_format(gotd_session.repo);
+	iok.algo = got_repo_get_hash_algo(gotd_session.repo);
 	iok.name_len = strlen(refname);
 
 	len = sizeof(iok) + iok.name_len;
@@ -444,7 +444,7 @@ send_ref_update_ng(struct gotd_session_client *client,
 	memset(&ing, 0, sizeof(ing));
 	memcpy(ing.old_id, iref->old_id, GOT_OBJECT_ID_MAXLEN);
 	memcpy(ing.new_id, iref->new_id, GOT_OBJECT_ID_MAXLEN);
-	ing.algo = got_repo_get_object_format(gotd_session.repo);
+	ing.algo = got_repo_get_hash_algo(gotd_session.repo);
 	ing.name_len = strlen(refname);
 
 	ng_err = got_error_fmt(GOT_ERR_REF_BUSY, "%s", reason);
@@ -477,7 +477,7 @@ install_pack(struct gotd_session_client *client, const char *repo_path,
 	char hex[GOT_HASH_DIGEST_STRING_MAXLEN];
 	size_t datalen;
 	char *packfile_path = NULL, *packidx_path = NULL;
-	int algo = got_repo_get_object_format(gotd_session.repo);
+	int algo = got_repo_get_hash_algo(gotd_session.repo);
 
 	datalen = imsg->hdr.len - IMSG_HEADER_SIZE;
 	if (datalen != sizeof(inst))
@@ -834,7 +834,7 @@ update_ref(int *shut, struct gotd_session_client *client,
 	int locked = 0;
 	char hex1[GOT_HASH_DIGEST_STRING_MAXLEN];
 	char hex2[GOT_HASH_DIGEST_STRING_MAXLEN];
-	int algo = got_repo_get_object_format(gotd_session.repo);
+	int algo = got_repo_get_hash_algo(gotd_session.repo);
 
 	log_debug("update-ref from uid %d", client->euid);
 

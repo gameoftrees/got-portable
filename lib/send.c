@@ -497,7 +497,7 @@ got_send_pack(const char *remote_name, struct got_pathlist_head *branch_names,
 	}
 
 	err = got_privsep_send_send_req(&sendibuf, nsendfd,
-	    got_repo_get_object_format(repo), &have_refs,
+	    got_repo_get_hash_algo(repo), &have_refs,
 	    delete_branches, verbosity);
 	if (err)
 		goto done;

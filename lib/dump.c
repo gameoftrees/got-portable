@@ -100,7 +100,7 @@ got_repo_dump(FILE *out, struct got_reflist_head *include_refs,
 	enum got_hash_algorithm algo;
 	int r;
 
-	algo = got_repo_get_object_format(repo);
+	algo = got_repo_get_hash_algo(repo);
 	switch (algo) {
 	case GOT_HASH_SHA1:
 		signature = GIT_BUNDLE_SIGNATURE_V2;

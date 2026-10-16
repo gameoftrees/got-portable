@@ -153,7 +153,7 @@ send_peeled_tag_ref(struct got_reference *ref, struct got_object *obj,
 	char *peeled_refname = NULL;
 	struct got_object_id *id;
 	struct ibuf *wbuf;
-	int algo = got_repo_get_object_format(repo_write.repo);
+	int algo = got_repo_get_hash_algo(repo_write.repo);
 
 	err = got_object_tag_open(&tag, repo_write.repo, obj);
 	if (err)
@@ -214,7 +214,7 @@ send_ref(struct got_reference *ref, struct imsgbuf *ibuf)
 	struct got_object *obj = NULL;
 	size_t len;
 	struct ibuf *wbuf;
-	int algo = got_repo_get_object_format(repo_write.repo);
+	int algo = got_repo_get_hash_algo(repo_write.repo);
 
 	namelen = strlen(refname);
 
@@ -299,7 +299,7 @@ list_refs(struct imsg *imsg)
 		return err;
 
 	memset(&irefs, 0, sizeof(irefs));
-	irefs.algo = got_repo_get_object_format(repo_write.repo);
+	irefs.algo = got_repo_get_hash_algo(repo_write.repo);
 	TAILQ_FOREACH(re, &refs, entry) {
 		struct got_object_id *id;
 		int obj_type;
@@ -534,7 +534,7 @@ protect_require_yca(struct got_object_id *tip_id,
 				goto done;
 
 			err = got_object_parse_commit(&commit, buf, len,
-			    got_repo_get_object_format(repo_write.repo));
+			    got_repo_get_hash_algo(repo_write.repo));
 			if (err)
 				goto done;
 
@@ -638,7 +638,7 @@ recv_ref_update(struct imsg *imsg)
 	struct got_object_id *id = NULL;
 	struct imsgbuf ibuf;
 	struct gotd_ref_update *ref_update = NULL;
-	int algo = got_repo_get_object_format(repo_write.repo);
+	int algo = got_repo_get_hash_algo(repo_write.repo);
 	int digest_length = got_hash_digest_length(algo);
 
 	log_debug("ref-update received");
@@ -1249,7 +1249,7 @@ recv_packfile(int *have_packfile, struct imsg *imsg)
 	struct got_pack *pack = NULL;
 	off_t pack_filesize = 0;
 	uint32_t nobj = 0;
-	int algo = got_repo_get_object_format(repo_write.repo);
+	int algo = got_repo_get_hash_algo(repo_write.repo);
 
 	log_debug("packfile request received");
 
@@ -1271,7 +1271,7 @@ recv_packfile(int *have_packfile, struct imsg *imsg)
 		err = got_error(GOT_ERR_PRIVSEP_NO_FD);
 		goto done;
 	}
-	pack->algo = got_repo_get_object_format(repo_write.repo);
+	pack->algo = got_repo_get_hash_algo(repo_write.repo);
 
 	err = got_delta_cache_alloc(&pack->delta_cache);
 	if (err)
@@ -1305,7 +1305,7 @@ recv_packfile(int *have_packfile, struct imsg *imsg)
 	log_debug("receiving pack data");
 	unpack_err = recv_packdata(&pack_filesize, &nobj,
 	    client->pack_hash, client->pack_pipe, pack->fd,
-	    got_repo_get_object_format(repo_write.repo));
+	    got_repo_get_hash_algo(repo_write.repo));
 	if (ireq.report_status) {
 		err = report_pack_status(unpack_err);
 		if (err) {
@@ -1430,7 +1430,7 @@ verify_packfile(void)
 	client->packidx->fd = client->packidx_fd;
 	client->packidx_fd = -1;
 	client->packidx->len = sb.st_size;
-	client->packidx->algo = got_repo_get_object_format(repo_write.repo);
+	client->packidx->algo = got_repo_get_hash_algo(repo_write.repo);
 
 	err = got_packidx_init_hdr(client->packidx, 1, client->pack.filesize);
 	if (err)
@@ -1600,7 +1600,7 @@ install_packfile(struct gotd_imsgev *iev)
 
 	memset(&inst, 0, sizeof(inst));
 	memcpy(inst.pack_hash, client->pack_hash, GOT_HASH_DIGEST_MAXLEN);
-	inst.algo = got_repo_get_object_format(repo_write.repo); 
+	inst.algo = got_repo_get_hash_algo(repo_write.repo); 
 
 	ret = gotd_imsg_compose_event(iev, GOTD_IMSG_PACKFILE_INSTALL,
 	    GOTD_PROC_REPO_WRITE, -1, &inst, sizeof(inst));
@@ -1639,7 +1639,7 @@ send_ref_update(struct gotd_ref_update *ref_update, struct gotd_imsgev *iev)
 	memset(&iref, 0, sizeof(iref));
 	memcpy(iref.old_id, ref_update->old_id.hash, GOT_HASH_DIGEST_MAXLEN);
 	memcpy(iref.new_id, ref_update->new_id.hash, GOT_HASH_DIGEST_MAXLEN);
-	iref.algo = got_repo_get_object_format(repo_write.repo); 
+	iref.algo = got_repo_get_hash_algo(repo_write.repo); 
 	iref.ref_is_new = ref_update->ref_is_new;
 	iref.delete_ref = ref_update->delete_ref;
 	iref.name_len = strlen(refname);
@@ -2320,7 +2320,7 @@ open_tree(struct got_tree_object **tree, struct got_pack *pack,
 	struct got_object *obj = NULL;
 	uint8_t *buf = NULL;
 	size_t len;
-	int algo = got_repo_get_object_format(repo_write.repo);
+	int algo = got_repo_get_hash_algo(repo_write.repo);
 
 	*tree = NULL;
 
@@ -2570,7 +2570,7 @@ get_content_from_packfile(struct gotd_imsgev *iev, struct imsg *imsg)
 		obj = NULL;
 
 		err = got_object_parse_commit(&commit, buf, len,
-		    got_repo_get_object_format(repo_write.repo));
+		    got_repo_get_hash_algo(repo_write.repo));
 		if (err)
 			goto done;
 	}
