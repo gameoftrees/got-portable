@@ -327,7 +327,7 @@ got_fetch_pack(struct got_object_id **pack_hash, struct got_pathlist_head *refs,
 			idlen = got_hash_digest_length((*pack_hash)->algo);
 			break;
 		default:
-			err = got_error_fmt(GOT_ERR_OBJECT_FORMAT,
+			err = got_error_fmt(GOT_ERR_HASH_ALGO,
 			    "could not determine object hash algorithm "
 			    "used by server");
 			goto done;
@@ -335,7 +335,7 @@ got_fetch_pack(struct got_object_id **pack_hash, struct got_pathlist_head *refs,
 
 		if (expected_algo != -1 &&
 		    (*pack_hash)->algo != expected_algo) {
-			err = got_error(GOT_ERR_OBJECT_FORMAT);
+			err = got_error(GOT_ERR_HASH_ALGO);
 			goto done;
 		}
 

@@ -795,7 +795,7 @@ got_fileindex_read(struct got_fileindex *fileindex, FILE *infile,
 			else if (repo_algo == GOT_HASH_SHA256)
 				fmt = "sha256";
 
-			return got_error_path(fmt, GOT_ERR_OBJECT_FORMAT);
+			return got_error_path(fmt, GOT_ERR_HASH_ALGO);
 		}
 	}
 

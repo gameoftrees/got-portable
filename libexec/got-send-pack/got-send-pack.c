@@ -423,7 +423,7 @@ send_pack(int fd, enum got_hash_algorithm algo, struct got_pathlist_head *refs,
 					server_algo = GOT_HASH_SHA1;
 				} else {
 					err = got_error_fmt(
-					    GOT_ERR_OBJECT_FORMAT,
+					    GOT_ERR_HASH_ALGO,
 					    "unknown object format %s",
 					    object_format);
 					goto done;
@@ -431,7 +431,7 @@ send_pack(int fd, enum got_hash_algorithm algo, struct got_pathlist_head *refs,
 			}
 
 			if (algo != server_algo) {
-				err = got_error_fmt(GOT_ERR_OBJECT_FORMAT,
+				err = got_error_fmt(GOT_ERR_HASH_ALGO,
 				    "the local repository uses %s hashes "
 				    "and the remote repository uses %s hashes",
 				    got_hash_algo_name(algo),

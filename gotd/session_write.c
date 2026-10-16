@@ -349,7 +349,7 @@ recv_packfile_install(struct imsg *imsg)
 	memcpy(&inst, imsg->data, sizeof(inst));
 
 	if (inst.algo != got_repo_get_object_format(gotd_session.repo))
-		return got_error(GOT_ERR_OBJECT_FORMAT);
+		return got_error(GOT_ERR_HASH_ALGO);
 
 	return NULL;
 }
@@ -384,7 +384,7 @@ recv_ref_update(struct imsg *imsg)
 	memcpy(&iref, imsg->data, sizeof(iref));
 
 	if (iref.algo != got_repo_get_object_format(gotd_session.repo))
-		return got_error(GOT_ERR_OBJECT_FORMAT);
+		return got_error(GOT_ERR_HASH_ALGO);
 
 	return NULL;
 }
@@ -492,7 +492,7 @@ install_pack(struct gotd_session_client *client, const char *repo_path,
 		    "client has no pack file index");
 
 	if (inst.algo != algo)
-		return got_error(GOT_ERR_OBJECT_FORMAT);
+		return got_error(GOT_ERR_HASH_ALGO);
 
 	if (got_hash_digest_to_str(inst.pack_hash,
 	    hex, sizeof(hex), algo) == NULL)

@@ -383,7 +383,7 @@ cmd_init(int argc, char *argv[])
 				algo = GOT_HASH_SHA256;
 			else
 				return got_error_path(optarg,
-				    GOT_ERR_OBJECT_FORMAT);
+				    GOT_ERR_HASH_ALGO);
 			break;
 		case 'b':
 			head_name = optarg;

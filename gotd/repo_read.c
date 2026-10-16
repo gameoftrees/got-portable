@@ -428,7 +428,7 @@ recv_want(struct imsg *imsg)
 	memcpy(&iwant, imsg->data, sizeof(iwant));
 
 	if (iwant.algo != algo)
-		return got_error(GOT_ERR_OBJECT_FORMAT);
+		return got_error(GOT_ERR_HASH_ALGO);
 
 	memset(&id, 0, sizeof(id));
 	memcpy(id.hash, iwant.object_id, GOT_OBJECT_ID_MAXLEN);
@@ -480,7 +480,7 @@ recv_have(struct imsg *imsg)
 	memcpy(&ihave, imsg->data, sizeof(ihave));
 
 	if (ihave.algo != algo)
-		return got_error(GOT_ERR_OBJECT_FORMAT);
+		return got_error(GOT_ERR_HASH_ALGO);
 
 	memset(&id, 0, sizeof(id));
 	memcpy(id.hash, ihave.object_id, GOT_OBJECT_ID_MAXLEN);

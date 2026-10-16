@@ -458,14 +458,14 @@ fetch_pack(int fd, int packfd, int expected_algo,
 					algo = GOT_HASH_SHA1;
 				} else {
 					err = got_error_fmt(
-					    GOT_ERR_OBJECT_FORMAT,
+					    GOT_ERR_HASH_ALGO,
 					    "unknown object format %s",
 					    object_format);
 					goto done;
 				}
 			}
 			if (expected_algo != -1 && algo != expected_algo) {
-				err = got_error_fmt(GOT_ERR_OBJECT_FORMAT,
+				err = got_error_fmt(GOT_ERR_HASH_ALGO,
 				    "the local repository uses %s hashes "
 				    "and the remote repository uses %s hashes",
 				    got_hash_algo_name(expected_algo),

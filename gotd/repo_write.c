@@ -650,7 +650,7 @@ recv_ref_update(struct imsg *imsg)
 	if (datalen != sizeof(iref) + iref.name_len)
 		return got_error(GOT_ERR_PRIVSEP_LEN);
 	if (iref.algo != algo)
-		return got_error(GOT_ERR_OBJECT_FORMAT);
+		return got_error(GOT_ERR_HASH_ALGO);
 
 	if (imsgbuf_init(&ibuf, client->fd))
 		return got_error_from_errno("imsgbuf_init");
