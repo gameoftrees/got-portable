@@ -273,11 +273,11 @@ send_fetch_symrefs(struct imsgbuf *ibuf, struct got_pathlist_head *symrefs)
 }
 
 static const struct got_error *
-send_object_format(struct imsgbuf *ibuf, struct got_object_id *pack_hash)
+send_hash_algo(struct imsgbuf *ibuf, struct got_object_id *pack_hash)
 {
-	if (imsg_compose(ibuf, GOT_IMSG_FETCH_OBJECT_FORMAT, 0, 0, -1,
+	if (imsg_compose(ibuf, GOT_IMSG_FETCH_HASH_ALGO, 0, 0, -1,
 	    pack_hash, sizeof(*pack_hash)) == -1)
-		return got_error_from_errno("imsg_compose FETCH_OBJECT_FORMAT");
+		return got_error_from_errno("imsg_compose FETCH_HASH_ALGO");
 	return got_privsep_flush_imsg(ibuf);
 }
 
@@ -493,7 +493,7 @@ fetch_pack(int fd, int packfd, int expected_algo,
 				    my_capabilities : "");
 
 			pack_hash->algo = algo;
-			err = send_object_format(ibuf, pack_hash);
+			err = send_hash_algo(ibuf, pack_hash);
 			if (err)
 				goto done;
 
