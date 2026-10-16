@@ -789,7 +789,7 @@ test_send_incompatible_hash_algo() {
 		>> $testroot/stderr.expected
 	echo -n "and the remote repository uses ${GOT_TEST_ALGO} hashes: " \
 		>> $testroot/stderr.expected
-	echo "object format not supported" >> $testroot/stderr.expected
+	echo "hash algorithm not supported" >> $testroot/stderr.expected
 
 	grep '^got-send-pack' $testroot/stderr > $testroot/stderr.filtered
 
