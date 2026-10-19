@@ -29,48 +29,73 @@ nproc()
 	echo "$result"
 }
 
+case "${1:-}" in
+--continue)
+	[ "$#" -eq 1 ] || die "Usage: $0 [--continue]"
+	[ "$(git symbolic-ref --quiet --short HEAD)" = syncup ] || \
+		die "Run --continue on the syncup branch"
+	target=$(git rev-parse --verify MERGE_HEAD) || die "No merge to continue"
+	[ "$target" = "$(git rev-parse main)" ] && \
+		[ "$(git rev-parse HEAD)" = "$(git rev-parse "$PORTABLE_BRANCH")" ] || \
+		die "Branches changed during the sync; inspect them before continuing"
+	[ -z "$(git diff --name-only --diff-filter=U)" ] && git diff --quiet || \
+		die "Resolve and stage all changes before continuing"
+	;;
+'')
+[ "$#" -eq 0 ] || die "Usage: $0 [--continue]"
 [ -z "$(git status --porcelain)" ] || die "Working tree is not clean"
+if git rev-parse --verify -q MERGE_HEAD >/dev/null; then
+	die "A merge is in progress; use --continue or git merge --abort"
+fi
 
-echo "Updating main from origin..."
+echo "Updating main from upstream..."
 
-# Update our copy of main 
+# Update our copy of main
 git checkout -q main && \
-git fetch -q -n gh >/dev/null 2>&1
+git fetch -q -n gh >/dev/null 2>&1 && \
 git fetch -q -n upstream >/dev/null 2>&1 && \
 git reset -q --hard upstream/main || {
 	die "Couldn't fetch from main and reset to that branch"
 }
 
-# Gather a list of commits to cherry-pick.
+# Gather a list of upstream commits not yet merged into portable.
 # Don't proceed with no commits.
-commitc="$(git rev-list --count main...origin/main)"
+commitc="$(git rev-list --count "$PORTABLE_BRANCH..main")" || \
+	die "Couldn't list upstream commits"
 [ -z "$commitc" -o "$commitc" -eq 0 ] && {
-	echo "All commits uptodate.  Nothing to cherry-pick"
+	echo "All commits uptodate.  Nothing to merge"
 	exit
 }
 
 # Create a branch from $PORTABLE_BRANCH (which is where the result of the
-# cherry-picks will ultimately end up, but we do this work on a topic branch
+# merge will ultimately end up, but we do this work on a topic branch
 # so that we can perform CI on it, and not break the $PORTABLE_BRANCH branch.
 
 echo "Creating sync branch..."
-git branch -q -D syncup >/dev/null 2>&1
+if git show-ref --verify --quiet refs/heads/syncup; then
+	git merge-base --is-ancestor syncup "$PORTABLE_BRANCH" || \
+		die "syncup contains unmerged work; finish or rename it before syncing"
+	git branch -q -D syncup || die "Couldn't remove old syncup branch"
+fi
 git checkout -q "$PORTABLE_BRANCH" && git checkout -q -b syncup || {
 	die "Can't checkout syncup branch"
 }
 
-echo "The following ($commitc) commits will be cherry-picked..."
-git log --oneline main...origin/main
+echo "The following ($commitc) commits will be merged..."
+git log --oneline "$PORTABLE_BRANCH..main"
 
-read -p "Proceed? [Y/n]: " resp
+read -r -p "Proceed? [Y/n]: " resp || exit 1
 
 [ "$resp" = "N" -o "$resp" = "n" ] && exit
 
-# Pick the commits in reverse order.
-git rev-list --reverse --first-parent main...origin/main | \
-	git cherry-pick --stdin --no-rerere-autoupdate -Xtheirs
+# Leave the merge open until the portable cleanup and build succeed.
+git merge --no-ff --no-commit --no-rerere-autoupdate main || \
+	die "Resolve and stage conflicts, then run $0 --continue; or git merge --abort"
+	;;
+*) die "Usage: $0 [--continue]" ;;
+esac
 
-[ $? -eq 0 ] && {
+{
 	# Sanity-check header files which are found portably and remove them.
 	for h in 'sys\/queue.h' 'ssl\.h' 'endian\.h'
 	do
@@ -92,8 +117,8 @@ git rev-list --reverse --first-parent main...origin/main | \
 	./configure >/dev/null 2>&1  && \
 	make -j $(nproc) >/dev/null 2>&1 && {
 		echo "   Passed!"
-		echo "Creating commit for portable changes..."
-		git commit -am "portable: remove include files found portably"
+		echo "Committing upstream merge and portable changes..."
+		git commit -am "portable: merge upstream" || die "Couldn't commit merge"
 		echo "...Merging branch to $PORTABLE_BRANCH"
 		git checkout "$PORTABLE_BRANCH" && git merge --ff-only - && {
 			echo "Pushing to GH..."
@@ -101,7 +126,7 @@ git rev-list --reverse --first-parent main...origin/main | \
 			git checkout main && \
 			git push gh || die "Couldn't push main to GH"
 		}
-	} || die "Build failed"
+	} || die "Build failed; fix and stage changes, then run $0 --continue"
 }
 
 echo "Wait for Cirrus-CI..."
