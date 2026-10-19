@@ -164,8 +164,8 @@ if [ "$regress_status" -ne 0 -o "$regress_failure_grep" -eq 0 ]; then
 	exit 0
 fi
 
-printf "\n\n\tRunning tests with sha256\n\n" >> build.log
-log_cmd regress.log env PATH=$HOME/bin:$PATH make regress GOT_TEST_ROOT="$testroot" GOT_TEST_ALGO=sha256
+printf "\n\n\tRunning tests with sha1\n\n" >> build.log
+log_cmd regress.log env PATH=$HOME/bin:$PATH make regress GOT_TEST_ROOT="$testroot" GOT_TEST_ALGO=sha1
 regress_status="$?"
 cat regress.log >> build.log
 egrep "test.*failed" regress.log > failures.log
@@ -177,8 +177,8 @@ if [ "$regress_status" -ne 0 -o "$regress_failure_grep" -eq 0 ]; then
 	exit 0
 fi
 
-printf "\n\n\tRunning tests with sha256 and pack files\n\n" >> build.log
-log_cmd regress.log env PATH=$HOME/bin:$PATH make regress GOT_TEST_ROOT="$testroot" GOT_TEST_ALGO=sha256 GOT_TEST_PACK=1
+printf "\n\n\tRunning tests with sha1 and pack files\n\n" >> build.log
+log_cmd regress.log env PATH=$HOME/bin:$PATH make regress GOT_TEST_ROOT="$testroot" GOT_TEST_ALGO=sha1 GOT_TEST_PACK=1
 regress_status="$?"
 cat regress.log >> build.log
 egrep "test.*failed" regress.log > failures.log

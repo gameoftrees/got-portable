@@ -235,7 +235,7 @@ got_repo_load(FILE *in, struct got_pathlist_head *refs_found,
 	memset(&idxibuf, 0, sizeof(idxibuf));
 
 	got_ratelimit_init(&rl, 0, 500);
-	repo_algo = got_repo_get_object_format(repo);
+	repo_algo = got_repo_get_hash_algo(repo);
 	digest_len = got_hash_digest_length(repo_algo);
 	repo_path = got_repo_get_path_git_dir(repo);
 
@@ -296,7 +296,7 @@ got_repo_load(FILE *in, struct got_pathlist_head *refs_found,
 	}
 
 	if (bundle_algo != repo_algo) {
-		err = got_error(GOT_ERR_OBJECT_FORMAT);
+		err = got_error(GOT_ERR_HASH_ALGO);
 		goto done;
 	}
 

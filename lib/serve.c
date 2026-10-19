@@ -177,7 +177,7 @@ send_zero_refs(int outfd, int client_is_reading, int chattygot, int algo)
 	else if (algo == GOT_HASH_SHA256)
 		line = GOT_SHA256_STRING_ZERO " capabilities^{}";
 	else
-		return got_error(GOT_ERR_OBJECT_FORMAT);
+		return got_error(GOT_ERR_HASH_ALGO);
 
 	buf = calloc(1, bufsize);
 	if (buf == NULL)
@@ -291,7 +291,7 @@ announce_refs(int outfd, int *algo, struct imsgbuf *ibuf,
 			nrefs = ireflist.nrefs;
 			if (ireflist.algo != GOT_HASH_SHA1 &&
 			    ireflist.algo != GOT_HASH_SHA256) {
-				err = got_error(GOT_ERR_OBJECT_FORMAT);
+				err = got_error(GOT_ERR_HASH_ALGO);
 				goto done;
 			}
 			*algo = ireflist.algo;
@@ -326,7 +326,7 @@ announce_refs(int outfd, int *algo, struct imsgbuf *ibuf,
 				goto done;
 			}
 			if (iref.algo != *algo) {
-				err = got_error(GOT_ERR_OBJECT_FORMAT);
+				err = got_error(GOT_ERR_HASH_ALGO);
 				goto done;
 			}
 			err = send_ref(outfd, iref.id, refname,
@@ -386,7 +386,7 @@ announce_refs(int outfd, int *algo, struct imsgbuf *ibuf,
 				goto done;
 			}
 			if (isymref.algo != *algo) {
-				err = got_error(GOT_ERR_OBJECT_FORMAT);
+				err = got_error(GOT_ERR_HASH_ALGO);
 				goto done;
 			}
 			err = send_ref(outfd, isymref.target_id, symrefname,
@@ -446,7 +446,7 @@ negotiate_hash_algorithm(const char *client_capabilities,
 		    GOT_CAPA_OBJECT_FORMAT_SHA1) == 0) {
 			client_algo = GOT_HASH_SHA1;
 		} else {
-			err = got_error_fmt(GOT_ERR_OBJECT_FORMAT,
+			err = got_error_fmt(GOT_ERR_HASH_ALGO,
 			    "unknown hash algorithm %s", object_format);
 			goto done;
 		}
@@ -458,7 +458,7 @@ negotiate_hash_algorithm(const char *client_capabilities,
 	 * support our hash algorithm.
 	 */
 	if (require_client_algo && client_algo != server_algo) {
-		err = got_error_fmt(GOT_ERR_OBJECT_FORMAT,
+		err = got_error_fmt(GOT_ERR_HASH_ALGO,
 		    "your Git client uses hash algorithm %s "
 		    "which is incompatible with the hash "
 		    "algorithm %s used by this repository",
@@ -1432,7 +1432,7 @@ recv_ref_update_ok(struct imsg *imsg, int outfd, int chattygot, int algo)
 	memcpy(&iok, imsg->data, sizeof(iok));
 
 	if (iok.algo != algo)
-		return got_error(GOT_ERR_OBJECT_FORMAT);
+		return got_error(GOT_ERR_HASH_ALGO);
 
 	refname = strndup(imsg->data + sizeof(iok), iok.name_len);
 	if (refname == NULL)
@@ -1477,7 +1477,7 @@ recv_ref_update_ng(struct imsg *imsg, int outfd, int chattygot, int algo)
 	memcpy(&ing, imsg->data, sizeof(ing));
 
 	if (ing.algo != algo)
-		return got_error(GOT_ERR_OBJECT_FORMAT);
+		return got_error(GOT_ERR_HASH_ALGO);
 
 	refname = strndup(imsg->data + sizeof(ing), ing.name_len);
 	if (refname == NULL)

@@ -115,7 +115,7 @@ send_symref(struct got_reference *symref, struct got_object_id *target_id,
 	isymref.name_len = strlen(refname);
 	isymref.target_len = strlen(target);
 	memcpy(isymref.target_id, target_id->hash, sizeof(isymref.target_id));
-	isymref.algo = got_repo_get_object_format(repo_read.repo);
+	isymref.algo = got_repo_get_hash_algo(repo_read.repo);
 
 	len = sizeof(isymref) + isymref.name_len + isymref.target_len;
 	if (len > MAX_IMSGSIZE - IMSG_HEADER_SIZE) {
@@ -154,7 +154,7 @@ send_peeled_tag_ref(struct got_reference *ref, struct got_object *obj,
 {
 	const struct got_error *err = NULL;
 	struct got_tag_object *tag;
-	int algo = got_repo_get_object_format(repo_read.repo);
+	int algo = got_repo_get_hash_algo(repo_read.repo);
 	size_t namelen, len;
 	char *peeled_refname = NULL;
 	struct got_object_id *id;
@@ -219,7 +219,7 @@ send_ref(struct got_reference *ref, struct imsgbuf *ibuf)
 	struct got_object *obj = NULL;
 	size_t len;
 	struct ibuf *wbuf;
-	int algo = got_repo_get_object_format(repo_read.repo);
+	int algo = got_repo_get_hash_algo(repo_read.repo);
 
 	namelen = strlen(refname);
 
@@ -302,7 +302,7 @@ list_refs(struct imsg *imsg)
 		return err;
 
 	memset(&irefs, 0, sizeof(irefs));
-	irefs.algo = got_repo_get_object_format(repo_read.repo);
+	irefs.algo = got_repo_get_hash_algo(repo_read.repo);
 	TAILQ_FOREACH(re, &refs, entry) {
 		struct got_object_id *id;
 		int obj_type;
@@ -418,7 +418,7 @@ recv_want(struct imsg *imsg)
 	struct got_object_id id;
 	int obj_type;
 	struct imsgbuf ibuf;
-	int algo = got_repo_get_object_format(repo_read.repo);
+	int algo = got_repo_get_hash_algo(repo_read.repo);
 
 	datalen = imsg->hdr.len - IMSG_HEADER_SIZE;
 	if (datalen != sizeof(iwant))
@@ -426,7 +426,7 @@ recv_want(struct imsg *imsg)
 	memcpy(&iwant, imsg->data, sizeof(iwant));
 
 	if (iwant.algo != algo)
-		return got_error(GOT_ERR_OBJECT_FORMAT);
+		return got_error(GOT_ERR_HASH_ALGO);
 
 	memset(&id, 0, sizeof(id));
 	memcpy(id.hash, iwant.object_id, GOT_OBJECT_ID_MAXLEN);
@@ -470,7 +470,7 @@ recv_have(struct imsg *imsg)
 	struct got_object_id id;
 	int obj_type;
 	struct imsgbuf ibuf;
-	int algo = got_repo_get_object_format(repo_read.repo);
+	int algo = got_repo_get_hash_algo(repo_read.repo);
 
 	datalen = imsg->hdr.len - IMSG_HEADER_SIZE;
 	if (datalen != sizeof(ihave))
@@ -478,7 +478,7 @@ recv_have(struct imsg *imsg)
 	memcpy(&ihave, imsg->data, sizeof(ihave));
 
 	if (ihave.algo != algo)
-		return got_error(GOT_ERR_OBJECT_FORMAT);
+		return got_error(GOT_ERR_HASH_ALGO);
 
 	memset(&id, 0, sizeof(id));
 	memcpy(id.hash, ihave.object_id, GOT_OBJECT_ID_MAXLEN);

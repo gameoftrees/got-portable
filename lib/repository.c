@@ -112,7 +112,7 @@ got_repo_get_fd(struct got_repository *repo)
 }
 
 enum got_hash_algorithm
-got_repo_get_object_format(struct got_repository *repo)
+got_repo_get_hash_algo(struct got_repository *repo)
 {
 	return repo->algo;
 }
@@ -806,7 +806,7 @@ got_repo_open(struct got_repository **repop, const char *path,
 				repo->algo = GOT_HASH_SHA256;
 				continue;
 			}
-			err = got_error_path(val, GOT_ERR_OBJECT_FORMAT);
+			err = got_error_path(val, GOT_ERR_HASH_ALGO);
 			goto done;
 		}
 

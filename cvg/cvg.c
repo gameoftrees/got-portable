@@ -2913,7 +2913,7 @@ cmd_update(int argc, char *argv[])
 	if (strncmp(refname, "refs/heads/", 11) == 0)
 		worktree_branch = refname;
 
-	expected_algo = got_repo_get_object_format(repo);
+	expected_algo = got_repo_get_hash_algo(repo);
 
 	fpa.last_scaled_size[0] = '\0';
 	fpa.last_p_indexed = -1;

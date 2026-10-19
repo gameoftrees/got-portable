@@ -133,7 +133,7 @@ got_object_blob_file_create(struct got_object_id **id, FILE **blobfile,
 	*blobfile = NULL;
 	*blobsize = 0;
 
-	got_hash_init(&ctx, got_repo_get_object_format(repo));
+	got_hash_init(&ctx, got_repo_get_hash_algo(repo));
 
 	fd = open(ondisk_path, O_RDONLY | O_NOFOLLOW | O_CLOEXEC);
 	if (fd == -1) {
@@ -320,7 +320,7 @@ got_object_tree_create(struct got_object_id **id,
 
 	*id = NULL;
 
-	algo = got_repo_get_object_format(repo);
+	algo = got_repo_get_hash_algo(repo);
 	digest_len = got_hash_digest_length(algo);
 	got_hash_init(&ctx, algo);
 
@@ -442,7 +442,7 @@ got_object_commit_create(struct got_object_id **id,
 
 	*id = NULL;
 
-	algo = got_repo_get_object_format(repo);
+	algo = got_repo_get_hash_algo(repo);
 	digest_string_len = got_hash_digest_string_length(algo);
 	got_hash_init(&ctx, algo);
 
@@ -638,7 +638,7 @@ got_object_tag_create(struct got_object_id **id,
 
 	*id = NULL;
 
-	got_hash_init(&ctx, got_repo_get_object_format(repo));
+	got_hash_init(&ctx, got_repo_get_hash_algo(repo));
 
 	err = got_object_id_str(&id_str, object_id);
 	if (err)

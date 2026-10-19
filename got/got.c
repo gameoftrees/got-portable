@@ -369,7 +369,7 @@ cmd_init(int argc, char *argv[])
 	const struct got_error *error = NULL;
 	const char *head_name = NULL;
 	char *repo_path = NULL;
-	enum got_hash_algorithm algo = GOT_HASH_SHA1;
+	enum got_hash_algorithm algo = GOT_HASH_SHA256;
 	int ch;
 
 	while ((ch = getopt(argc, argv, "A:b:")) != -1) {
@@ -381,7 +381,7 @@ cmd_init(int argc, char *argv[])
 				algo = GOT_HASH_SHA256;
 			else
 				return got_error_path(optarg,
-				    GOT_ERR_OBJECT_FORMAT);
+				    GOT_ERR_HASH_ALGO);
 			break;
 		case 'b':
 			head_name = optarg;
@@ -2771,14 +2771,14 @@ cmd_fetch(int argc, char *argv[])
 	fpa.repo = repo;
 	fpa.create_configs = 0;
 	fpa.configs_created = 0;
-	fpa.config_info.expected_algo = got_repo_get_object_format(repo);
+	fpa.config_info.expected_algo = got_repo_get_hash_algo(repo);
 	memset(&fpa.config_info, 0, sizeof(fpa.config_info));
 
 
 	error = got_fetch_pack(&pack_hash, &refs, &symrefs, remote->name,
 	    remote->mirror_references, fetch_all_branches, &wanted_branches,
 	    &wanted_refs, list_refs_only, verbosity,
-	    got_repo_get_object_format(repo), fetchfd, repo,
+	    got_repo_get_hash_algo(repo), fetchfd, repo,
 	    worktree_branch, remote_head, have_bflag, fetch_progress, &fpa);
 	if (error)
 		goto done;

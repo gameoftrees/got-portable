@@ -271,6 +271,6 @@ got_hash_algo_validate(enum got_hash_algorithm algo)
 	case GOT_HASH_SHA256:
 		return NULL;
 	default:
-		return got_error(GOT_ERR_OBJECT_FORMAT);
+		return got_error(GOT_ERR_HASH_ALGO);
 	}
 }

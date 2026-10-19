@@ -2809,7 +2809,7 @@ fetch_updated_remote(const char *proto, const char *host, const char *port,
 
 	err = got_fetch_pack(&pack_hash, &learned_refs, &symrefs,
 	    remote->name, 1, 0, &wanted_branches, &wanted_refs, 0, verbosity,
-	    got_repo_get_object_format(repo),
+	    got_repo_get_hash_algo(repo),
 	    fetchfd, repo, head_refname, NULL, 0, fetch_progress, &fpa);
 	if (err)
 		goto done;
@@ -2976,7 +2976,7 @@ got_worktree_cvg_commit(struct got_object_id **new_commit_id,
 		goto done;
 
 	err = open_fileindex(&fileindex, &fileindex_path, worktree,
-	    got_repo_get_object_format(repo));
+	    got_repo_get_hash_algo(repo));
 	if (err)
 		goto done;
 

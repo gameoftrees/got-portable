@@ -839,7 +839,7 @@ got_privsep_recv_fetch_progress(int *done, struct got_object_id **id,
 		}
 		memcpy(packfile_size, imsg.data, sizeof(*packfile_size));
 		break;
-	case GOT_IMSG_FETCH_OBJECT_FORMAT:
+	case GOT_IMSG_FETCH_HASH_ALGO:
 		if (imsg_get_data(&imsg, pack_hash, sizeof(*pack_hash)) == -1) {
 			err = got_error(GOT_ERR_PRIVSEP_MSG);
 			break;

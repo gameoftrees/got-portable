@@ -293,7 +293,7 @@ cmd_init(int argc, char *argv[])
 	const struct got_error *error = NULL;
 	const char *head_name = NULL;
 	char *repo_path = NULL;
-	enum got_hash_algorithm algo = GOT_HASH_SHA1;
+	enum got_hash_algorithm algo = GOT_HASH_SHA256;
 	int ch;
 
 #ifndef PROFILE
@@ -310,7 +310,7 @@ cmd_init(int argc, char *argv[])
 				algo = GOT_HASH_SHA256;
 			else
 				return got_error_path(optarg,
-				    GOT_ERR_OBJECT_FORMAT);
+				    GOT_ERR_HASH_ALGO);
 			break;
 		case 'b':
 			head_name = optarg;
@@ -407,7 +407,7 @@ cmd_info(int argc, char *argv[])
 
 	printf("repository: %s\n", got_repo_get_path_git_dir(repo));
 	printf("hashing algorithm: %s\n",
-	    got_repo_get_object_format(repo) == GOT_HASH_SHA1 ? "sha1"
+	    got_repo_get_hash_algo(repo) == GOT_HASH_SHA1 ? "sha1"
 	    : "sha256");
 
 	gotconfig = got_repo_get_gotconfig(repo);

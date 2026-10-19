@@ -2919,7 +2919,7 @@ got_worktree_checkout_files(struct got_worktree *worktree,
 	 * If the on-disk file index is incomplete we will try to complete it.
 	 */
 	err = open_fileindex(&fileindex, &fileindex_path, worktree,
-	    got_repo_get_object_format(repo));
+	    got_repo_get_hash_algo(repo));
 	if (err)
 		goto done;
 
@@ -3438,7 +3438,7 @@ got_worktree_get_state(char *state, struct got_repository *repo,
 
 	if (got_object_id_cmp(base_id, head_id) == 0) {
 		err = open_fileindex(&fileindex, &fileindex_path, worktree,
-		    got_repo_get_object_format(repo));
+		    got_repo_get_hash_algo(repo));
 		if (err)
 			goto done;
 
@@ -3650,7 +3650,7 @@ got_worktree_merge_files(struct got_worktree *worktree,
 		return err;
 
 	err = open_fileindex(&fileindex, &fileindex_path, worktree,
-	    got_repo_get_object_format(repo));
+	    got_repo_get_hash_algo(repo));
 	if (err)
 		goto done;
 
@@ -4330,7 +4330,7 @@ got_worktree_status(struct got_worktree *worktree,
 	struct got_pathlist_entry *pe;
 
 	err = open_fileindex(&fileindex, &fileindex_path, worktree,
-	    got_repo_get_object_format(repo));
+	    got_repo_get_hash_algo(repo));
 	if (err)
 		return err;
 
@@ -4549,7 +4549,7 @@ got_worktree_schedule_add(struct got_worktree *worktree,
 		return err;
 
 	err = open_fileindex(&fileindex, &fileindex_path, worktree,
-	    got_repo_get_object_format(repo));
+	    got_repo_get_hash_algo(repo));
 	if (err)
 		goto done;
 
@@ -4760,7 +4760,7 @@ got_worktree_schedule_delete(struct got_worktree *worktree,
 		return err;
 
 	err = open_fileindex(&fileindex, &fileindex_path, worktree,
-	    got_repo_get_object_format(repo));
+	    got_repo_get_hash_algo(repo));
 	if (err)
 		goto done;
 
@@ -5569,7 +5569,7 @@ got_worktree_revert(struct got_worktree *worktree,
 		return err;
 
 	err = open_fileindex(&fileindex, &fileindex_path, worktree,
-	    got_repo_get_object_format(repo));
+	    got_repo_get_hash_algo(repo));
 	if (err)
 		goto done;
 
@@ -6834,7 +6834,7 @@ got_worktree_commit(struct got_object_id **new_commit_id,
 		goto done;
 
 	err = open_fileindex(&fileindex, &fileindex_path, worktree,
-	    got_repo_get_object_format(repo));
+	    got_repo_get_hash_algo(repo));
 	if (err)
 		goto done;
 
@@ -7019,7 +7019,7 @@ got_worktree_rebase_prepare(struct got_reference **new_base_branch_ref,
 		return err;
 
 	err = open_fileindex(fileindex, &fileindex_path, worktree,
-	    got_repo_get_object_format(repo));
+	    got_repo_get_hash_algo(repo));
 	if (err)
 		goto done;
 
@@ -7136,7 +7136,7 @@ got_worktree_rebase_continue(struct got_object_id **commit_id,
 		return err;
 
 	err = open_fileindex(fileindex, &fileindex_path, worktree,
-	    got_repo_get_object_format(repo));
+	    got_repo_get_hash_algo(repo));
 	if (err)
 		goto done;
 
@@ -8120,7 +8120,7 @@ got_worktree_histedit_prepare(struct got_reference **tmp_branch,
 		return err;
 
 	err = open_fileindex(fileindex, &fileindex_path, worktree,
-	    got_repo_get_object_format(repo));
+	    got_repo_get_hash_algo(repo));
 	if (err)
 		goto done;
 
@@ -8259,7 +8259,7 @@ got_worktree_histedit_continue(struct got_object_id **commit_id,
 		return err;
 
 	err = open_fileindex(fileindex, &fileindex_path, worktree,
-	    got_repo_get_object_format(repo));
+	    got_repo_get_hash_algo(repo));
 	if (err)
 		goto done;
 
@@ -8652,7 +8652,7 @@ got_worktree_integrate_prepare(struct got_fileindex **fileindex,
 	}
 
 	err = open_fileindex(fileindex, &fileindex_path, worktree,
-	    got_repo_get_object_format(repo));
+	    got_repo_get_hash_algo(repo));
 	if (err)
 		goto done;
 
@@ -9037,7 +9037,7 @@ const struct got_error *got_worktree_merge_prepare(
 		return err;
 
 	err = open_fileindex(fileindex, &fileindex_path, worktree,
-	    got_repo_get_object_format(repo));
+	    got_repo_get_hash_algo(repo));
 	if (err)
 		goto done;
 
@@ -9144,7 +9144,7 @@ got_worktree_merge_continue(char **branch_name,
 		return err;
 
 	err = open_fileindex(fileindex, &fileindex_path, worktree,
-	    got_repo_get_object_format(repo));
+	    got_repo_get_hash_algo(repo));
 	if (err)
 		goto done;
 
@@ -9621,7 +9621,7 @@ got_worktree_stage(struct got_worktree *worktree,
 	if (err)
 		goto done;
 	err = open_fileindex(&fileindex, &fileindex_path, worktree,
-	    got_repo_get_object_format(repo));
+	    got_repo_get_hash_algo(repo));
 	if (err)
 		goto done;
 
@@ -10187,7 +10187,7 @@ got_worktree_unstage(struct got_worktree *worktree,
 		return err;
 
 	err = open_fileindex(&fileindex, &fileindex_path, worktree,
-	    got_repo_get_object_format(repo));
+	    got_repo_get_hash_algo(repo));
 	if (err)
 		goto done;
 
@@ -10280,7 +10280,7 @@ got_worktree_path_info_prepare(struct got_fileindex **fileindex,
 		return err;
 
 	err = open_fileindex(fileindex, &fileindex_path, worktree,
-	    got_repo_get_object_format(repo));
+	    got_repo_get_hash_algo(repo));
 	free(fileindex_path);
 	return err;
 }
@@ -10414,7 +10414,7 @@ got_worktree_patch_prepare(struct got_fileindex **fileindex,
 		return err;
 
 	return open_fileindex(fileindex, fileindex_path, worktree,
-	    got_repo_get_object_format(repo));
+	    got_repo_get_hash_algo(repo));
 }
 
 const struct got_error *

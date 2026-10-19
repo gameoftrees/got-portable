@@ -30,7 +30,7 @@ export GOT_TEST_ROOT="/tmp"
 export GOT_IGNORE_GITCONFIG=1
 export GOT_VERSION_STR=`got --version | cut -d ' ' -f2`
 export GOT_TEST_HTTP_PORT=${GOT_TEST_HTTP_PORT:-8080}
-export GOT_TEST_ALGO="${GOT_TEST_ALGO:-sha1}"
+export GOT_TEST_ALGO="${GOT_TEST_ALGO:-sha256}"
 
 export LC_ALL=C
 

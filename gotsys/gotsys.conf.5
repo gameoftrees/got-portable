@@ -297,10 +297,10 @@ Configure the repository's
 .Ar hashing-algorithm
 used for the computation of Git object IDs.
 Possible values are
-.Dq sha1
+.Dq sha256
 .Pq the default
 or
-.Dq sha256 .
+.Dq sha1 .
 .Pp
 This configuration directive only affects newly created repositories.
 The hashing algorithm of existing repositories cannot be changed.
@@ -866,12 +866,14 @@ Numeric IDs are also accepted.
 .El
 .Sh EXAMPLES
 .Bd -literal -offset indent
+group admins
 group developers
 group porters
 
 user flan_hacker {
 	password "$2b$08$CFWp/ZC.DQi34.iHBgRzBerTzEGB9WY9tDN1CLCbPUpGC.fmNi4Ea"
 	group developers
+	group admins
 }
 
 user flan_squee {
@@ -880,7 +882,15 @@ user flan_squee {
 	authorized key ecdsa-sha2-nistp256 AAAAE2VjZHNhLXNoYTItbmlzdHAyNTYAAAAIbmlzdHAyNTYAAABBBBVqRHzWh20u49JoZPc34pBFo7w+0KGRCnkuNbeR7ufJUbXceDwzgssQHDVILD1QK0Mmku2jLo1MG/BtwTVpsWc= flan_squee@localhost
 }
 
+repository "gotsys" {
+	hash algorithm sha256
+
+	permit rw :admins
+}
+
 repository "src" {
+	hash algorithm "sha1"
+
 	permit rw :developers
 	permit ro anonymous
 .\"
@@ -889,6 +899,8 @@ repository "src" {
 }
 
 repository "openbsd-ports" {
+	hash algorithm "sha1"
+
 	permit rw :porters
 	permit ro anonymous
 	deny flan_hacker
@@ -906,6 +918,8 @@ repository "openbsd-ports" {
 }
 
 repository "secret" {
+	hash algorithm "sha256"
+
 	permit rw flan_hacker
 	head "refs/heads/private"
 

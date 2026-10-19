@@ -73,7 +73,7 @@ test_send_incompatible_hash_algo() {
 			>> $testroot/stdout.expected
 		echo -n "sha256 used by this repository: " \
 			>> $testroot/stdout.expected
-		echo -n "object format not supported" \
+		echo -n "hash algorithm not supported" \
 			>> $testroot/stdout.expected
 
 		echo -n "gotsh: your Git client uses hash algorithm sha1 " \
@@ -82,7 +82,7 @@ test_send_incompatible_hash_algo() {
 			>> $testroot/stderr.expected
 		echo -n "sha256 used by this repository: " \
 			>> $testroot/stderr.expected
-		echo "object format not supported" \
+		echo "hash algorithm not supported" \
 			>> $testroot/stderr.expected
 	else
 		echo -n "0025ERR ref-update with bad object ID" \

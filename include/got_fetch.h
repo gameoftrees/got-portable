@@ -44,7 +44,7 @@ typedef const struct got_error *(*got_fetch_progress_cb)(void *,
  * objects which that are not yet contained in the provided repository.
  * Return the hash of the packfile (in form of an object ID) and lists of
  * references and symbolic references learned from the server.
- * The expected object ID format is either from got_repo_get_object_format(),
+ * The expected object ID format is either from got_repo_get_hash_algo(),
  * or can be passed as -1 to discover the server's object iD hash format
  * when cloning a fresh repository.
  */

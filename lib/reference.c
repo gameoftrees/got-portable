@@ -432,14 +432,14 @@ got_ref_open(struct got_reference **ref, struct got_repository *repo,
 
 	if (well_known) {
 		err = open_ref(ref, path_refs, "", refname, lock,
-		    got_repo_get_object_format(repo));
+		    got_repo_get_hash_algo(repo));
 	} else {
 		FILE *f;
 
 		/* Search on-disk refs before packed refs! */
 		for (i = 0; i < nitems(subdirs); i++) {
 			err = open_ref(ref, path_refs, subdirs[i], refname,
-			    lock, got_repo_get_object_format(repo));
+			    lock, got_repo_get_hash_algo(repo));
 			if ((err && err->code != GOT_ERR_NOT_REF) || *ref)
 				goto done;
 		}
@@ -466,7 +466,7 @@ got_ref_open(struct got_reference **ref, struct got_repository *repo,
 			}
 			err = open_packed_ref(ref, f, subdirs, nitems(subdirs),
 			    refname, sb.st_mtime,
-			    got_repo_get_object_format(repo));
+			    got_repo_get_hash_algo(repo));
 			if (!err) {
 				if (fclose(f) == EOF) {
 					err = got_error_from_errno("fclose");
@@ -963,7 +963,7 @@ gather_on_disk_refs(struct got_reflist_head *refs, const char *path_refs,
 			return err;
 		}
 		err = open_ref(&ref, path_refs, path_subdir, refname,
-		    0, got_repo_get_object_format(repo));
+		    0, got_repo_get_hash_algo(repo));
 		free(path_subdir);
 		free(refname);
 		if (err) {
@@ -998,7 +998,7 @@ gather_on_disk_refs(struct got_reflist_head *refs, const char *path_refs,
 		switch (type) {
 		case DT_REG:
 			err = open_ref(&ref, path_refs, subdir, dent->d_name,
-			    0, got_repo_get_object_format(repo));
+			    0, got_repo_get_hash_algo(repo));
 			if (err && err->code == GOT_ERR_BAD_REF_NAME)
 				break;
 			if (err)
@@ -1080,7 +1080,7 @@ got_ref_list(struct got_reflist_head *refs, struct got_repository *repo,
 			goto done;
 		}
 		err = open_ref(&ref, path_refs, "", GOT_REF_HEAD, 0,
-		    got_repo_get_object_format(repo));
+		    got_repo_get_hash_algo(repo));
 		if (err)
 			goto done;
 		err = got_reflist_insert(&new, refs, ref, cmp_cb, cmp_arg);
@@ -1173,7 +1173,7 @@ got_ref_list(struct got_reflist_head *refs, struct got_repository *repo,
 			if (linelen > 0 && line[linelen - 1] == '\n')
 				line[linelen - 1] = '\0';
 			err = parse_packed_ref_line(&ref, NULL, line,
-			    sb.st_mtime, got_repo_get_object_format(repo));
+			    sb.st_mtime, got_repo_get_hash_algo(repo));
 			if (err)
 				goto done;
 			if (ref) {
@@ -1428,7 +1428,7 @@ delete_packed_ref(struct got_reference *delref, struct got_repository *repo)
 		if (linelen > 0 && line[linelen - 1] == '\n')
 			line[linelen - 1] = '\0';
 		err = parse_packed_ref_line(&ref, NULL, line, 0,
-		    got_repo_get_object_format(repo));
+		    got_repo_get_hash_algo(repo));
 		if (err)
 			goto done;
 		if (ref == NULL)

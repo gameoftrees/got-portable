@@ -352,7 +352,7 @@ forward_want(struct gotd_session_client *client, struct imsg *imsg)
 
 	memset(&iwant, 0, sizeof(iwant));
 	memcpy(iwant.object_id, ireq.object_id, GOT_OBJECT_ID_MAXLEN);
-	iwant.algo = got_repo_get_object_format(gotd_session.repo);
+	iwant.algo = got_repo_get_hash_algo(gotd_session.repo);
 
 	if (gotd_imsg_compose_event(&gotd_session.repo_child_iev,
 	    GOTD_IMSG_WANT, GOTD_PROC_SESSION_READ, -1,
@@ -377,7 +377,7 @@ forward_have(struct gotd_session_client *client, struct imsg *imsg)
 
 	memset(&ihave, 0, sizeof(ihave));
 	memcpy(ihave.object_id, ireq.object_id, GOT_OBJECT_ID_MAXLEN);
-	ihave.algo = got_repo_get_object_format(gotd_session.repo);
+	ihave.algo = got_repo_get_hash_algo(gotd_session.repo);
 
 	if (gotd_imsg_compose_event(&gotd_session.repo_child_iev,
 	    GOTD_IMSG_HAVE, GOTD_PROC_SESSION_READ, -1,

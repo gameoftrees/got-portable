@@ -1857,7 +1857,7 @@ genpack(struct got_object_id *pack_hash, int packfd,
 	enum got_hash_algorithm algo;
 	size_t digest_len;
 
-	algo = got_repo_get_object_format(repo);
+	algo = got_repo_get_hash_algo(repo);
 	digest_len = got_hash_digest_length(algo);
 	got_hash_init(&ctx, algo);
 

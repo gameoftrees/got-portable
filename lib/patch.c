@@ -722,7 +722,7 @@ open_blob(char **path, FILE **fp, const char *blobid,
 
 	*fp = NULL;
 	*path = NULL;
-	algo = got_repo_get_object_format(repo);
+	algo = got_repo_get_hash_algo(repo);
 
 	if (strlen(blobid) != got_hash_digest_string_length(algo) - 1) {
 		err = got_repo_match_object_id(&matched_id, NULL, blobid,
