@@ -548,7 +548,7 @@ add_users(void)
 		 * put the new users before it, and preserve entries
 		 * after the yp entry.
 		 */
-		 if (linelen > 1 && line[0] == '+' & line[1] == ':') {
+		 if (linelen > 1 && line[0] == '+' && line[1] == ':') {
 			yp = 1;
 			break;
 		}
