@@ -1733,8 +1733,6 @@ for all tracked files.
 and
 .Cm  add
 read patterns from
-.Pa .cvsignore
-and
 .Pa .gitignore
 files in each traversed directory and will not display or add unversioned files
 which match these patterns.
@@ -1745,16 +1743,13 @@ rules, with extensions to improve compatibility with
 and
 .Xr git 1 .
 Patterns from each
-.Pa .cvsignore
-or
 .Pa .gitignore
 file are matched relative to the directory containing that file.
 If a pattern begins with two asterisks followed by a slash,
 .Dq **/ ,
 the remainder of the pattern will match at any directory at
 or below the directory containing
-.Pa .cvsignore
-or
+the
 .Pa gitignore
 file.
 Two asterisks surrounded by slashes,

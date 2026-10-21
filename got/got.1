@@ -3871,28 +3871,20 @@ for all tracked files.
 and
 .Cm got add
 read patterns from
-.Pa .cvsignore
-and
 .Pa .gitignore
 files in each traversed directory and will not display or add unversioned files
 which match these patterns.
 The patterns are matched according to
 .Xr glob 7
 rules, with extensions to improve compatibility with
-.Xr cvs 1
-and
 .Xr git 1 .
 Patterns from each
-.Pa .cvsignore
-or
 .Pa .gitignore
 file are matched relative to the directory containing that file.
 If a pattern begins with two asterisks followed by a slash,
 .Dq **/ ,
 the remainder of the pattern will match at any directory at
-or below the directory containing
-.Pa .cvsignore
-or
+or below the directory containing the
 .Pa gitignore
 file.
 Two asterisks surrounded by slashes,
@@ -3903,10 +3895,6 @@ Patterns which end with a slash,
 will only match directories, and any paths below matching directories will
 be ignored.
 .Pp
-Unlike
-.Xr cvs 1 ,
-.Nm
-only supports a single ignore pattern per line.
 Unlike
 .Xr git 1 ,
 .Nm

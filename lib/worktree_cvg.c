@@ -991,11 +991,6 @@ status_traverse(void *arg, const char *path, int dirfd)
 	if (a->no_ignores)
 		return NULL;
 
-	err = add_ignores(a->ignores, a->worktree->root_path,
-	    path, dirfd, ".cvsignore");
-	if (err)
-		return err;
-
 	err = add_ignores(a->ignores, a->worktree->root_path, path,
 	    dirfd, ".gitignore");
 
@@ -1041,11 +1036,6 @@ add_ignores_from_parent_paths(struct got_pathlist_head *ignores,
 	char *parent_path, *next_parent_path = NULL;
 
 	err = add_ignores(ignores, root_path, "", -1,
-	    ".cvsignore");
-	if (err)
-		return err;
-
-	err = add_ignores(ignores, root_path, "", -1,
 	    ".gitignore");
 	if (err)
 		return err;
@@ -1057,10 +1047,6 @@ add_ignores_from_parent_paths(struct got_pathlist_head *ignores,
 		return err;
 	}
 	for (;;) {
-		err = add_ignores(ignores, root_path, parent_path, -1,
-		    ".cvsignore");
-		if (err)
-			break;
 		err = add_ignores(ignores, root_path, parent_path, -1,
 		    ".gitignore");
 		if (err)

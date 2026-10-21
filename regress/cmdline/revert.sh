@@ -2108,7 +2108,7 @@ test_revert_backout_with_path_prefix() {
 	echo 'R  zeta' > $testroot/stdout.expected
 
 	# This used to fail with:
-	# "got: fopen: $testroot/wt/epsilon/.cvsignore: Not a directory"
+	# "got: fopen: $testroot/wt/epsilon/.gitignore: Not a directory"
 	(cd $testroot/wt && got revert -R . > $testroot/stdout)
 
 	cmp -s $testroot/stdout.expected $testroot/stdout

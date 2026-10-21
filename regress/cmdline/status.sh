@@ -536,8 +536,8 @@ test_status_many_paths() {
 	test_done "$testroot" "$ret"
 }
 
-test_status_cvsignore() {
-	local testroot=`test_init status_cvsignore`
+test_status_gitignore_in_subdir() {
+	local testroot=`test_init status_gitignore_in_subdir`
 
 	got checkout $testroot/repo $testroot/wt > /dev/null
 	ret=$?
@@ -554,13 +554,13 @@ test_status_cvsignore() {
 	echo "unversioned file" > $testroot/wt/epsilon/moo
 	mkdir -p $testroot/wt/epsilon/new/
 	echo "unversioned file" > $testroot/wt/epsilon/new/foo
-	echo "**/foo" > $testroot/wt/.cvsignore
-	echo "**/gamma" >> $testroot/wt/.cvsignore
-	echo "bar" > $testroot/wt/epsilon/.cvsignore
-	echo "moo" >> $testroot/wt/epsilon/.cvsignore
+	echo "**/foo" > $testroot/wt/.gitignore
+	echo "**/gamma" >> $testroot/wt/.gitignore
+	echo "bar" > $testroot/wt/epsilon/.gitignore
+	echo "moo" >> $testroot/wt/epsilon/.gitignore
 
-	echo '?  .cvsignore' > $testroot/stdout.expected
-	echo '?  epsilon/.cvsignore' >> $testroot/stdout.expected
+	echo '?  .gitignore' > $testroot/stdout.expected
+	echo '?  epsilon/.gitignore' >> $testroot/stdout.expected
 	echo '?  epsilon/boo' >> $testroot/stdout.expected
 	echo '?  foop' >> $testroot/stdout.expected
 	(cd $testroot/wt && got status > $testroot/stdout)
@@ -573,7 +573,7 @@ test_status_cvsignore() {
 		return 1
 	fi
 
-	echo '?  epsilon/.cvsignore' > $testroot/stdout.expected
+	echo '?  epsilon/.gitignore' > $testroot/stdout.expected
 	echo '?  epsilon/boo' >> $testroot/stdout.expected
 	(cd $testroot/wt && got status epsilon > $testroot/stdout)
 
@@ -596,8 +596,8 @@ test_status_cvsignore() {
 		return 1
 	fi
 
-	echo '?  .cvsignore' > $testroot/stdout.expected
-	echo '?  epsilon/.cvsignore' >> $testroot/stdout.expected
+	echo '?  .gitignore' > $testroot/stdout.expected
+	echo '?  epsilon/.gitignore' >> $testroot/stdout.expected
 	echo '?  epsilon/boo' >> $testroot/stdout.expected
 	echo '?  foop' >> $testroot/stdout.expected
 	(cd $testroot/wt/gamma && got status > $testroot/stdout)
@@ -611,8 +611,8 @@ test_status_cvsignore() {
 	fi
 
 	cat > $testroot/stdout.expected <<EOF
-?  .cvsignore
-?  epsilon/.cvsignore
+?  .gitignore
+?  epsilon/.gitignore
 ?  epsilon/bar
 ?  epsilon/boo
 ?  epsilon/foo
@@ -1266,7 +1266,7 @@ run_test test_status_shows_conflict
 run_test test_status_empty_dir
 run_test test_status_empty_dir_unversioned_file
 run_test test_status_many_paths
-run_test test_status_cvsignore
+run_test test_status_gitignore_in_subdir
 run_test test_status_gitignore
 run_test test_status_gitignore_leading_slashes
 run_test test_status_gitignore_trailing_slashes
