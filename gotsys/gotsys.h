@@ -172,6 +172,7 @@ struct gotsys_conf {
 	int nrepos;
 	struct gotsys_webserverlist webservers;
 	struct mediatypes mediatypes;
+	enum got_hash_algorithm default_algo;
 };
 
 void gotsys_conf_init(struct gotsys_conf *);

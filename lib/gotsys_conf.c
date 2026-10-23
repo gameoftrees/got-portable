@@ -59,6 +59,8 @@ gotsys_conf_init(struct gotsys_conf *gotsysconf)
 	TAILQ_INIT(&gotsysconf->repos);
 	STAILQ_INIT(&gotsysconf->webservers);
 	RB_INIT(&gotsysconf->mediatypes);
+
+	gotsysconf->default_algo = GOT_NUM_HASH_ALGOS; /* unset */
 }
 
 const struct got_error *
@@ -908,7 +910,7 @@ gotsys_conf_new_repo(struct gotsys_repo **new_repo, const char *name)
 		    "repository name too long: %s", name);
 	}
 
-	repo->algo = GOT_HASH_SHA256;
+	repo->algo = GOT_NUM_HASH_ALGOS; /* unset */
 
 	*new_repo = repo;
 	return NULL;
