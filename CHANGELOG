@@ -6,6 +6,12 @@ other than OpenBSD.
 
 All changes are on top of the versioned changes listed in CHANGES.
 
+# got-portable 0.130.1 (2026-10-26)
+
+This is a bug-fix release to fix the previous got-portable-0.130
+release, which skipped some commits from got itself, resulting in
+got-portable-0.130 not having some SHA256 code.
+
 # got-portable 0.130 (2026-10-16)
 
 * Changes from got 0.130
