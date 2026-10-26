@@ -43,6 +43,21 @@ are treated as comments and ignored.
 .Sh GLOBAL CONFIGURATION
  The available global configuration directives are as follows:
 .Bl -tag -width Ds
+.It Ic hash algorithm Ar hashing-algorithm
+Configure the default
+.Ar hashing-algorithm
+used for the computation of Git object IDs.
+Possible values are
+.Dq sha256
+.Pq the default
+or
+.Dq sha1 .
+.Pp
+This configuration directive only affects newly created repositories.
+The hashing algorithm of existing repositories cannot be changed.
+.Pp
+The default hash algorithm can be overridden with per-repository
+configuration directives described below.
 .It Ic group Ar name
 Declare a group with the given
 .Ar name .
@@ -298,9 +313,11 @@ Configure the repository's
 used for the computation of Git object IDs.
 Possible values are
 .Dq sha256
-.Pq the default
 or
 .Dq sha1 .
+If not set, the value set in the global configuration context will be used,
+which defaults to
+.Dq sha256 .
 .Pp
 This configuration directive only affects newly created repositories.
 The hashing algorithm of existing repositories cannot be changed.

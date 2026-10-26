@@ -238,6 +238,27 @@ main		: USER STRING {
 		| MEDIA TYPES '{' optnl mediaopts_l '}' {
 			new_mediatypes = &gotsysconf->mediatypes;
 		}
+		| HASH ALGORITHM STRING {
+			const struct got_error *err;
+			enum got_hash_algorithm algo;
+
+			err = gotsys_conf_validate_hash_algo(&algo, $3);
+			if (err) {
+				yyerror("%s", err->msg);
+				free($3);
+				YYERROR;
+			}
+
+			if (gotsysconf->default_algo != GOT_NUM_HASH_ALGOS) {
+				yyerror("the default hash algorithm can only "
+				    "be specified once");
+				free($3);
+				YYERROR;
+			}
+
+			gotsysconf->default_algo = algo;
+			free($3);
+		}
 		;
 
 useropts1	: GROUP STRING {
@@ -1657,6 +1678,13 @@ gotsys_conf_parse(const char *filename, struct gotsys_conf *pgotsysconf,
 		return got_error_fmt(GOT_ERR_PARSE_CONFIG,
 		    "at least one user must have write access to "
 		    "repository %s.git", GOTSYS_SYSTEM_REPOSITORY_NAME);
+	}
+
+	if (gotsysconf->default_algo == GOT_NUM_HASH_ALGOS)
+		gotsysconf->default_algo = GOT_HASH_SHA256;
+	TAILQ_FOREACH(repo, &gotsysconf->repos, entry) {
+		if (repo->algo == GOT_NUM_HASH_ALGOS)
+			repo->algo = gotsysconf->default_algo;
 	}
 
 	STAILQ_FOREACH(srv, &gotsysconf->webservers, entry) {
