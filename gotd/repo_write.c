@@ -1565,8 +1565,9 @@ protect_refs_from_moving(void)
 
 		RB_FOREACH(pe, got_pathlist_head,
 		    &repo_write.protected_branch_namespaces) {
-			if (strcmp(pe->path, refname) != 0)
-				continue;
+			err = protect_ref_namespace(refname, pe->path);
+			if (err)
+				return err;
 
 			err = protect_require_yca(&ref_update->new_id, 0,
 			    NULL, NULL, ref_update->ref);

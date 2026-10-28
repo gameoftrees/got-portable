@@ -354,8 +354,95 @@ test_modify_protected_branch() {
 	test_done "$testroot" $ret
 }
 
+test_modify_protected_branch_namespace() {
+	local testroot=`test_init modify_protected_branch_namespace`
+
+	got clone -a -q ${GOTD_TEST_REPO_URL} $testroot/repo-clone
+	ret=$?
+	if [ $ret -ne 0 ]; then
+		echo "got clone failed unexpectedly" >&2
+		test_done "$testroot" 1
+		return 1
+	fi
+
+	local commit_id=`git_show_head $testroot/repo-clone`
+
+	got branch -r $testroot/repo-clone -c $commit_id protected/foo
+
+	got checkout -b protected/foo $testroot/repo-clone $testroot/wt >/dev/null
+	echo change file alpha in one way > $testroot/wt/alpha
+	(cd $testroot/wt && got commit -m 'change alpha on a new branch' > /dev/null)
+
+	# Creating a new branch should succeed.
+	got send -q -r $testroot/repo-clone -b protected/foo 2> $testroot/stderr
+	ret=$?
+	if [ $ret -ne 0 ]; then
+		echo "got send failed unexpectedly" >&2
+		test_done "$testroot" 1
+		return 1
+	fi
+
+	# Forcefully rewinding an existing branch should fail.
+	(cd $testroot/wt && got update -c:head:-1 > /dev/null)
+	(cd $testroot/wt && got histedit -d > /dev/null)
+	got send -q -r $testroot/repo-clone -b protected/foo -f \
+		2> $testroot/stderr
+	ret=$?
+	if [ $ret -eq 0 ]; then
+		echo "got send succeeded unexpectedly" >&2
+		test_done "$testroot" 1
+		return 1
+	fi
+
+	grep ^gotsh: $testroot/stderr > $testroot/stderr.filtered
+	cat > $testroot/stderr.expected <<EOF
+gotsh: refs/heads/protected/: reference namespace is protected
+EOF
+	cmp -s $testroot/stderr.expected $testroot/stderr.filtered
+	ret=$?
+	if [ $ret -ne 0 ]; then
+		diff -u $testroot/stderr.expected $testroot/stderr
+		test_done "$testroot" 1
+		return 1
+	fi
+
+	# Overwriting an existing branch with different history should fail.
+	got branch -r $testroot/repo-clone -d refs/protected/foo > /dev/null
+	got branch -r $testroot/repo-clone -c $commit_id protected/foo
+
+	got checkout -b protected/foo $testroot/repo-clone $testroot/wt2 \
+		> /dev/null
+	echo change file alpha in another way > $testroot/wt2/alpha
+	(cd $testroot/wt2 && got commit -m 'change alpha on another branch' \
+		> /dev/null)
+
+	got send -q -f -r $testroot/repo-clone -b protected/foo \
+		2> $testroot/stderr
+	ret=$?
+	if [ $ret -eq 0 ]; then
+		echo "got send succeeded unexpectedly" >&2
+		test_done "$testroot" 1
+		return 1
+	fi
+
+	grep ^gotsh: $testroot/stderr > $testroot/stderr.filtered
+	cat > $testroot/stderr.expected <<EOF
+gotsh: refs/heads/protected/foo: reference is protected
+EOF
+	cmp -s $testroot/stderr.expected $testroot/stderr.filtered
+	ret=$?
+	if [ $ret -ne 0 ]; then
+		diff -u $testroot/stderr.expected $testroot/stderr
+		test_done "$testroot" 1
+		return 1
+	fi
+
+	test_done "$testroot" 0
+}
+
 test_parseargs "$@"
 run_test test_create_protected_branch
 run_test test_modify_protected_tag_namespace
 run_test test_delete_protected_branch
 run_test test_modify_protected_branch
+run_test test_modify_protected_branch_namespace
