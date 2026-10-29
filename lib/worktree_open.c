@@ -117,7 +117,7 @@ done:
 
 static const struct got_error *
 open_worktree(struct got_worktree **worktree, const char *path,
-    const char *meta_dir, int flags)
+    const char *meta_dir, int lock_flag)
 {
 	const struct got_error *err = NULL;
 	char *path_meta;
@@ -150,7 +150,7 @@ open_worktree(struct got_worktree **worktree, const char *path,
 		goto done;
 	}
 
-	fd = open(path_lock, O_RDWR | flags | O_NONBLOCK | O_CLOEXEC);
+	fd = open(path_lock, O_RDWR | lock_flag | O_NONBLOCK | O_CLOEXEC);
 	if (fd == -1) {
 		err = (errno == EWOULDBLOCK ? got_error(GOT_ERR_WORKTREE_BUSY)
 		    : got_error_from_errno2("open", path_lock));
@@ -281,7 +281,7 @@ done:
 
 static const struct got_error *
 find_worktree(struct got_worktree **worktree, const char *path,
-    const char *meta_dir, int flags)
+    const char *meta_dir, int lock_flag)
 {
 	const struct got_error *err = NULL;
 	char *worktree_path;
@@ -301,7 +301,7 @@ find_worktree(struct got_worktree **worktree, const char *path,
 		if (meta_dir == NULL) {
 			for (i = 0; i < nitems(meta_dirs); i++) {
 				err = open_worktree(worktree, worktree_path,
-				    meta_dirs[i], flags);
+				    meta_dirs[i], lock_flag);
 				if (err == NULL ||
 				    err->code == GOT_ERR_WORKTREE_BUSY)
 					break;
@@ -313,7 +313,7 @@ find_worktree(struct got_worktree **worktree, const char *path,
 			}
 		} else
 			err = open_worktree(worktree, worktree_path, meta_dir,
-			    flags);
+			    lock_flag);
 		if (err && !(err->code == GOT_ERR_ERRNO && errno == ENOENT)) {
 			free(worktree_path);
 			return err;
