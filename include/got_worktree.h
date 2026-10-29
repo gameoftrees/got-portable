@@ -66,6 +66,10 @@ const struct got_error *got_worktree_init(const char *, struct got_reference *,
 const struct got_error *got_worktree_open(struct got_worktree **,
     const char *path, const char *meta_dir);
 
+/* As got_worktree_open except take a shared lock. */
+const struct got_error *got_worktree_open_shared(struct got_worktree **,
+    const char *path, const char *meta_dir);
+
 /* Dispose of an open work tree. */
 const struct got_error *got_worktree_close(struct got_worktree *);
 
