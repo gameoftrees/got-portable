@@ -280,7 +280,7 @@ done:
 }
 
 static const struct got_error *
-got_worktree_open_flags(struct got_worktree **worktree, const char *path,
+worktree_open_flags(struct got_worktree **worktree, const char *path,
     const char *meta_dir, int flags)
 {
 	const struct got_error *err = NULL;
@@ -344,14 +344,14 @@ const struct got_error *
 got_worktree_open(struct got_worktree **worktree, const char *path,
     const char *meta_dir)
 {
-	return got_worktree_open_flags(worktree, path, meta_dir, O_EXLOCK);
+	return worktree_open_flags(worktree, path, meta_dir, O_EXLOCK);
 }
 
 const struct got_error *
 got_worktree_open_shared(struct got_worktree **worktree, const char *path,
     const char *meta_dir)
 {
-	return got_worktree_open_flags(worktree, path, meta_dir, O_SHLOCK);
+	return worktree_open_flags(worktree, path, meta_dir, O_SHLOCK);
 }
 
 const struct got_error *
