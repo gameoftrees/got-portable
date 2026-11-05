@@ -39,6 +39,7 @@ got:
 - add a dry-run mode to 'got update', e.g. as 'got update -n'
 - make commands which do not modify the work tree run fine if the work tree
   stored on a read-only filesystem; currently fails when opening .got/lock
+- add support for TLS certificate pinning for clone/fetch via HTTPS
 
 tog:
 - make 'tog log' respond to key presses while 'loading...' history; loading

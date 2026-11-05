@@ -74,6 +74,10 @@
 #define O_EXLOCK 0
 #endif
 
+#ifndef O_SHLOCK
+#define O_SHLOCK 0
+#endif
+
 #ifndef HAVE_FLOCK
 #define LOCK_SH 0
 #define LOCK_EX 0

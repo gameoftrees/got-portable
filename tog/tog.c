@@ -3204,7 +3204,7 @@ tog_worktree_status(struct tog_log_thread_args *ta)
 		if (cwd == NULL)
 			return got_error_from_errno("getcwd");
 
-		err = got_worktree_open(&wt, cwd, NULL);
+		err = got_worktree_open_shared(&wt, cwd, NULL);
 		if (err != NULL) {
 			if (err->code == GOT_ERR_NOT_WORKTREE) {
 				/*
@@ -5075,7 +5075,7 @@ input_log_view(struct tog_view **new_view, struct tog_view *view, int ch)
 		if (cwd) {
 			struct got_worktree *worktree;
 
-			err = got_worktree_open(&worktree, cwd, NULL);
+			err = got_worktree_open_shared(&worktree, cwd, NULL);
 			free(cwd);
 			cwd = NULL;
 			if (err && err->code != GOT_ERR_NOT_WORKTREE)
@@ -5345,7 +5345,7 @@ cmd_log(int argc, char *argv[])
 			error = got_error_from_errno("getcwd");
 			goto done;
 		}
-		error = got_worktree_open(&worktree, cwd, NULL);
+		error = got_worktree_open_shared(&worktree, cwd, NULL);
 		if (error && error->code != GOT_ERR_NOT_WORKTREE)
 			goto done;
 		if (worktree)
@@ -6443,7 +6443,7 @@ tog_diff_worktree(struct tog_diff_view_state *s, FILE *f,
 	if (err != NULL)
 		goto done;
 
-	err = got_worktree_open(&worktree, cwd, NULL);
+	err = got_worktree_open_shared(&worktree, cwd, NULL);
 	if (err != NULL) {
 		if (err->code == GOT_ERR_WORKTREE_BUSY) {
 			int n;
@@ -7561,7 +7561,7 @@ cmd_diff(int argc, char *argv[])
 		cwd = getcwd(NULL, 0);
 		if (cwd == NULL)
 			return got_error_from_errno("getcwd");
-		error = got_worktree_open(&worktree, cwd, NULL);
+		error = got_worktree_open_shared(&worktree, cwd, NULL);
 		if (error && error->code != GOT_ERR_NOT_WORKTREE)
 			goto done;
 		if (worktree)
@@ -8877,7 +8877,7 @@ cmd_blame(int argc, char *argv[])
 		cwd = getcwd(NULL, 0);
 		if (cwd == NULL)
 			return got_error_from_errno("getcwd");
-		error = got_worktree_open(&worktree, cwd, NULL);
+		error = got_worktree_open_shared(&worktree, cwd, NULL);
 		if (error && error->code != GOT_ERR_NOT_WORKTREE)
 			goto done;
 		if (worktree)
@@ -9883,7 +9883,7 @@ cmd_tree(int argc, char *argv[])
 		cwd = getcwd(NULL, 0);
 		if (cwd == NULL)
 			return got_error_from_errno("getcwd");
-		error = got_worktree_open(&worktree, cwd, NULL);
+		error = got_worktree_open_shared(&worktree, cwd, NULL);
 		if (error && error->code != GOT_ERR_NOT_WORKTREE)
 			goto done;
 		if (worktree)
@@ -10718,7 +10718,7 @@ cmd_ref(int argc, char *argv[])
 		cwd = getcwd(NULL, 0);
 		if (cwd == NULL)
 			return got_error_from_errno("getcwd");
-		error = got_worktree_open(&worktree, cwd, NULL);
+		error = got_worktree_open_shared(&worktree, cwd, NULL);
 		if (error && error->code != GOT_ERR_NOT_WORKTREE)
 			goto done;
 		if (worktree)
@@ -11562,7 +11562,7 @@ tog_log_with_path(int argc, char *argv[])
 	if (error != NULL)
 		goto done;
 
-	error = got_worktree_open(&worktree, cwd, NULL);
+	error = got_worktree_open_shared(&worktree, cwd, NULL);
 	if (error && error->code != GOT_ERR_NOT_WORKTREE)
 		goto done;
 

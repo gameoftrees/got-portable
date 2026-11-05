@@ -3804,16 +3804,19 @@ main(int argc, char **argv)
 
 	event_init();
 
-	switch (proc_id) {
-	case GOTD_PROC_GOTD:
+	if (proc_id == GOTD_PROC_RELOAD)
+		proc_id = GOTD_PROC_GOTD;
+
+	if (proc_id == GOTD_PROC_GOTD) {
 		/* Drop root privileges. */
 		if (setgid(pw->pw_gid) == -1)
 			fatal("setgid %d failed", pw->pw_gid);
 		if (setuid(pw->pw_uid) == -1)
 			fatal("setuid %d failed", pw->pw_uid);
-		/* FALLTHROUGH */
-	case GOTD_PROC_RELOAD:
-		proc_id = GOTD_PROC_GOTD;
+	}
+
+	switch (proc_id) {
+	case GOTD_PROC_GOTD:
 		if (verbosity) {
 			log_info("socket: %s", gotd.unix_socket_path);
 			log_info("user: %s", pw->pw_name);
