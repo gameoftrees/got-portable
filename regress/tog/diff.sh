@@ -593,8 +593,8 @@ commit - $id_mid
 commit + $id_head
 blob - $beta_mid
 blob + $beta_head
---- beta
-+++ beta
+--- beta$(printf '\t')
++++ beta$(printf '\t')
 @@ -1 +1 @@
 -beta
 +modified beta
@@ -636,15 +636,15 @@ commit - $id_root
 commit + $id_head
 blob - $alpha_root
 blob + $alpha_mid
---- alpha
-+++ alpha
+--- alpha$(printf '\t')
++++ alpha$(printf '\t')
 @@ -1 +1 @@
 -alpha
 +modified alpha
 blob - $beta_root
 blob + $beta_head
---- beta
-+++ beta
+--- beta$(printf '\t')
++++ beta$(printf '\t')
 @@ -1 +1 @@
 -beta
 +modified beta

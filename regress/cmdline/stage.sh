@@ -941,8 +941,8 @@ test_stage_diff() {
 		>> $testroot/stdout.expected
 	echo ' (staged)' >> $testroot/stdout.expected
 	echo 'file + alpha' >> $testroot/stdout.expected
-	echo '--- alpha' >> $testroot/stdout.expected
-	echo '+++ alpha' >> $testroot/stdout.expected
+	printf '--- alpha\t\n' >> $testroot/stdout.expected
+	printf '+++ alpha\t\n' >> $testroot/stdout.expected
 	echo '@@ -1 +1 @@' >> $testroot/stdout.expected
 	echo '-modified file' >> $testroot/stdout.expected
 	echo '+modified file again' >> $testroot/stdout.expected
@@ -952,8 +952,8 @@ test_stage_diff() {
 		>> $testroot/stdout.expected
 	echo " (staged)" >> $testroot/stdout.expected
 	echo 'file + foo' >> $testroot/stdout.expected
-	echo '--- foo' >> $testroot/stdout.expected
-	echo '+++ foo' >> $testroot/stdout.expected
+	printf '--- foo\t\n' >> $testroot/stdout.expected
+	printf '+++ foo\t\n' >> $testroot/stdout.expected
 	echo '@@ -1 +1 @@' >> $testroot/stdout.expected
 	echo '-new file' >> $testroot/stdout.expected
 	echo '+new file changed' >> $testroot/stdout.expected
@@ -977,8 +977,8 @@ test_stage_diff() {
 	echo -n 'blob + ' >> $testroot/stdout.expected
 	(cd $testroot/wt && got stage -l alpha) | cut -d' ' -f 1 \
 		>> $testroot/stdout.expected
-	echo '--- alpha' >> $testroot/stdout.expected
-	echo '+++ alpha' >> $testroot/stdout.expected
+	printf '--- alpha\t\n' >> $testroot/stdout.expected
+	printf '+++ alpha\t\n' >> $testroot/stdout.expected
 	echo '@@ -1 +1 @@' >> $testroot/stdout.expected
 	echo '-alpha' >> $testroot/stdout.expected
 	echo '+modified file' >> $testroot/stdout.expected
@@ -987,8 +987,8 @@ test_stage_diff() {
 	got tree -r $testroot/repo -i | grep 'beta$' | cut -d' ' -f 1 \
 		>> $testroot/stdout.expected
 	echo 'blob + /dev/null' >> $testroot/stdout.expected
-	echo '--- beta' >> $testroot/stdout.expected
-	echo '+++ /dev/null' >> $testroot/stdout.expected
+	printf '--- beta\t\n' >> $testroot/stdout.expected
+	printf '+++ /dev/null\t\n' >> $testroot/stdout.expected
 	echo '@@ -1 +0,0 @@' >> $testroot/stdout.expected
 	echo '-beta' >> $testroot/stdout.expected
 	echo "commit - $head_commit" >> $testroot/stdout.expected
@@ -996,8 +996,8 @@ test_stage_diff() {
 	echo -n 'blob + ' >> $testroot/stdout.expected
 	(cd $testroot/wt && got stage -l foo) | cut -d' ' -f 1 \
 		>> $testroot/stdout.expected
-	echo '--- /dev/null' >> $testroot/stdout.expected
-	echo '+++ foo' >> $testroot/stdout.expected
+	printf '--- /dev/null\t\n' >> $testroot/stdout.expected
+	printf '+++ foo\t\n' >> $testroot/stdout.expected
 	echo '@@ -0,0 +1 @@' >> $testroot/stdout.expected
 	echo '+new file' >> $testroot/stdout.expected
 
@@ -1393,8 +1393,8 @@ test_stage_commit() {
 		>> $testroot/stdout.expected
 	echo -n 'blob + ' >> $testroot/stdout.expected
 	cat $testroot/blob_id_alpha >> $testroot/stdout.expected
-	echo '--- alpha' >> $testroot/stdout.expected
-	echo '+++ alpha' >> $testroot/stdout.expected
+	printf '--- alpha\t\n' >> $testroot/stdout.expected
+	printf '+++ alpha\t\n' >> $testroot/stdout.expected
 	echo '@@ -1 +1 @@' >> $testroot/stdout.expected
 	echo '-alpha' >> $testroot/stdout.expected
 	echo '+modified file' >> $testroot/stdout.expected
@@ -1404,16 +1404,16 @@ test_stage_commit() {
 		>> $testroot/stdout.expected
 	echo " (mode 644)" >> $testroot/stdout.expected
 	echo 'blob + /dev/null' >> $testroot/stdout.expected
-	echo '--- beta' >> $testroot/stdout.expected
-	echo '+++ /dev/null' >> $testroot/stdout.expected
+	printf '--- beta\t\n' >> $testroot/stdout.expected
+	printf '+++ /dev/null\t\n' >> $testroot/stdout.expected
 	echo '@@ -1 +0,0 @@' >> $testroot/stdout.expected
 	echo '-beta' >> $testroot/stdout.expected
 	echo 'blob - /dev/null' >> $testroot/stdout.expected
 	echo -n 'blob + ' >> $testroot/stdout.expected
 	cat $testroot/blob_id_foo | tr -d '\n' >> $testroot/stdout.expected
 	echo " (mode 644)" >> $testroot/stdout.expected
-	echo '--- /dev/null' >> $testroot/stdout.expected
-	echo '+++ foo' >> $testroot/stdout.expected
+	printf '--- /dev/null\t\n' >> $testroot/stdout.expected
+	printf '+++ foo\t\n' >> $testroot/stdout.expected
 	echo '@@ -0,0 +1 @@' >> $testroot/stdout.expected
 	echo '+new file' >> $testroot/stdout.expected
 
@@ -1607,8 +1607,8 @@ EOF
 	echo -n 'blob + ' >> $testroot/stdout.expected
 	(cd $testroot/wt && got stage -l numbers) | cut -d' ' -f 1 \
 		>> $testroot/stdout.expected
-	echo "--- numbers" >> $testroot/stdout.expected
-	echo "+++ numbers" >> $testroot/stdout.expected
+	printf '--- numbers\t\n' >> $testroot/stdout.expected
+	printf '+++ numbers\t\n' >> $testroot/stdout.expected
 	echo "@@ -4,7 +4,7 @@" >> $testroot/stdout.expected
 	echo " 4" >> $testroot/stdout.expected
 	echo " 5" >> $testroot/stdout.expected
@@ -1714,8 +1714,8 @@ EOF
 	echo -n 'blob + ' >> $testroot/stdout.expected
 	(cd $testroot/wt && got stage -l numbers) | cut -d' ' -f 1 \
 		>> $testroot/stdout.expected
-	echo "--- numbers" >> $testroot/stdout.expected
-	echo "+++ numbers" >> $testroot/stdout.expected
+	printf '--- numbers\t\n' >> $testroot/stdout.expected
+	printf '+++ numbers\t\n' >> $testroot/stdout.expected
 	echo "@@ -13,4 +13,4 @@" >> $testroot/stdout.expected
 	echo " 13" >> $testroot/stdout.expected
 	echo " 14" >> $testroot/stdout.expected
@@ -1869,8 +1869,8 @@ EOF
 	echo -n 'blob + ' >> $testroot/stdout.expected
 	(cd $testroot/wt && got stage -l numbers) | cut -d' ' -f 1 \
 		>> $testroot/stdout.expected
-	echo "--- numbers" >> $testroot/stdout.expected
-	echo "+++ numbers" >> $testroot/stdout.expected
+	printf '--- numbers\t\n' >> $testroot/stdout.expected
+	printf '+++ numbers\t\n' >> $testroot/stdout.expected
 	cat >> $testroot/stdout.expected <<EOF
 @@ -4,7 +4,7 @@
  4
@@ -1906,8 +1906,8 @@ EOF
 		tr -d '\n' >> $testroot/stdout.expected
 	echo " (staged)" >> $testroot/stdout.expected
 	echo 'file + numbers' >> $testroot/stdout.expected
-	echo "--- numbers" >> $testroot/stdout.expected
-	echo "+++ numbers" >> $testroot/stdout.expected
+	printf '--- numbers\t\n' >> $testroot/stdout.expected
+	printf '+++ numbers\t\n' >> $testroot/stdout.expected
 	cat >> $testroot/stdout.expected <<EOF
 @@ -1,5 +1,5 @@
  1
@@ -1972,8 +1972,8 @@ test_stage_patch_added() {
 	echo -n 'blob + ' >> $testroot/stdout.expected
 	(cd $testroot/wt && got stage -l epsilon/new) | cut -d' ' -f 1 \
 		>> $testroot/stdout.expected
-	echo "--- /dev/null" >> $testroot/stdout.expected
-	echo "+++ epsilon/new" >> $testroot/stdout.expected
+	printf '--- /dev/null\t\n' >> $testroot/stdout.expected
+	printf '+++ epsilon/new\t\n' >> $testroot/stdout.expected
 	echo "@@ -0,0 +1 @@" >> $testroot/stdout.expected
 	echo "+new" >> $testroot/stdout.expected
 	cmp -s $testroot/stdout.expected $testroot/stdout
@@ -2097,8 +2097,8 @@ test_stage_patch_removed() {
 	(cd $testroot/wt && got stage -l beta) | cut -d' ' -f 1 \
 		>> $testroot/stdout.expected
 	echo 'blob + /dev/null' >> $testroot/stdout.expected
-	echo "--- beta" >> $testroot/stdout.expected
-	echo "+++ /dev/null" >> $testroot/stdout.expected
+	printf '--- beta\t\n' >> $testroot/stdout.expected
+	printf '+++ /dev/null\t\n' >> $testroot/stdout.expected
 	echo "@@ -1 +0,0 @@" >> $testroot/stdout.expected
 	echo "-beta" >> $testroot/stdout.expected
 	cmp -s $testroot/stdout.expected $testroot/stdout
@@ -2322,8 +2322,8 @@ EOF
 	echo -n 'blob + ' >> $testroot/stdout.expected
 	(cd $testroot/wt && got stage -l numbers) | cut -d' ' -f 1 \
 		>> $testroot/stdout.expected
-	echo "--- numbers" >> $testroot/stdout.expected
-	echo "+++ numbers" >> $testroot/stdout.expected
+	printf '--- numbers\t\n' >> $testroot/stdout.expected
+	printf '+++ numbers\t\n' >> $testroot/stdout.expected
 	echo "@@ -1,5 +1,5 @@" >> $testroot/stdout.expected
 	echo " 1" >> $testroot/stdout.expected
 	echo "-2" >> $testroot/stdout.expected
@@ -2518,8 +2518,8 @@ EOF
 	echo -n 'blob + ' >> $testroot/stdout.expected
 	(cd $testroot/wt && got stage -l alpha.link) | cut -d' ' -f 1 \
 		>> $testroot/stdout.expected
-	echo '--- alpha.link' >> $testroot/stdout.expected
-	echo '+++ alpha.link' >> $testroot/stdout.expected
+	printf '--- alpha.link\t\n' >> $testroot/stdout.expected
+	printf '+++ alpha.link\t\n' >> $testroot/stdout.expected
 	echo '@@ -1 +1 @@' >> $testroot/stdout.expected
 	echo '-alpha' >> $testroot/stdout.expected
 	echo '\ No newline at end of file' >> $testroot/stdout.expected
@@ -2530,8 +2530,8 @@ EOF
 	echo -n 'blob + ' >> $testroot/stdout.expected
 	(cd $testroot/wt && got stage -l dotgotbar.link) | cut -d' ' -f 1 \
 		>> $testroot/stdout.expected
-	echo '--- /dev/null' >> $testroot/stdout.expected
-	echo '+++ dotgotbar.link' >> $testroot/stdout.expected
+	printf '--- /dev/null\t\n' >> $testroot/stdout.expected
+	printf '+++ dotgotbar.link\t\n' >> $testroot/stdout.expected
 	echo '@@ -0,0 +1 @@' >> $testroot/stdout.expected
 	echo '+.got/bar' >> $testroot/stdout.expected
 	echo '\ No newline at end of file' >> $testroot/stdout.expected
@@ -2540,8 +2540,8 @@ EOF
 	echo -n 'blob + ' >> $testroot/stdout.expected
 	(cd $testroot/wt && got stage -l dotgotfoo.link) | cut -d' ' -f 1 \
 		>> $testroot/stdout.expected
-	echo '--- /dev/null' >> $testroot/stdout.expected
-	echo '+++ dotgotfoo.link' >> $testroot/stdout.expected
+	printf '--- /dev/null\t\n' >> $testroot/stdout.expected
+	printf '+++ dotgotfoo.link\t\n' >> $testroot/stdout.expected
 	echo '@@ -0,0 +1 @@' >> $testroot/stdout.expected
 	echo '+this is regular file foo' >> $testroot/stdout.expected
 	echo "commit - $head_commit" >> $testroot/stdout.expected
@@ -2551,8 +2551,8 @@ EOF
 	echo -n 'blob + ' >> $testroot/stdout.expected
 	(cd $testroot/wt && got stage -l epsilon/beta.link) | cut -d' ' -f 1 \
 		>> $testroot/stdout.expected
-	echo '--- epsilon/beta.link' >> $testroot/stdout.expected
-	echo '+++ epsilon/beta.link' >> $testroot/stdout.expected
+	printf '--- epsilon/beta.link\t\n' >> $testroot/stdout.expected
+	printf '+++ epsilon/beta.link\t\n' >> $testroot/stdout.expected
 	echo '@@ -1 +1 @@' >> $testroot/stdout.expected
 	echo '-../beta' >> $testroot/stdout.expected
 	echo '\ No newline at end of file' >> $testroot/stdout.expected
@@ -2565,8 +2565,8 @@ EOF
 	echo -n 'blob + ' >> $testroot/stdout.expected
 	(cd $testroot/wt && got stage -l epsilon.link) | cut -d' ' -f 1 \
 		>> $testroot/stdout.expected
-	echo '--- epsilon.link' >> $testroot/stdout.expected
-	echo '+++ epsilon.link' >> $testroot/stdout.expected
+	printf '--- epsilon.link\t\n' >> $testroot/stdout.expected
+	printf '+++ epsilon.link\t\n' >> $testroot/stdout.expected
 	echo '@@ -1 +1 @@' >> $testroot/stdout.expected
 	echo '-epsilon' >> $testroot/stdout.expected
 	echo '\ No newline at end of file' >> $testroot/stdout.expected
@@ -2577,8 +2577,8 @@ EOF
 	got tree -r $testroot/repo -i | grep 'nonexistent.link@ -> nonexistent$' | \
 		cut -d' ' -f 1 >> $testroot/stdout.expected
 	echo 'blob + /dev/null' >> $testroot/stdout.expected
-	echo '--- nonexistent.link' >> $testroot/stdout.expected
-	echo '+++ /dev/null' >> $testroot/stdout.expected
+	printf '--- nonexistent.link\t\n' >> $testroot/stdout.expected
+	printf '+++ /dev/null\t\n' >> $testroot/stdout.expected
 	echo '@@ -1 +0,0 @@' >> $testroot/stdout.expected
 	echo '-nonexistent' >> $testroot/stdout.expected
 	echo '\ No newline at end of file' >> $testroot/stdout.expected
@@ -2587,8 +2587,8 @@ EOF
 	echo -n 'blob + ' >> $testroot/stdout.expected
 	(cd $testroot/wt && got stage -l zeta.link) | cut -d' ' -f 1 \
 		>> $testroot/stdout.expected
-	echo '--- /dev/null' >> $testroot/stdout.expected
-	echo '+++ zeta.link' >> $testroot/stdout.expected
+	printf '--- /dev/null\t\n' >> $testroot/stdout.expected
+	printf '+++ zeta.link\t\n' >> $testroot/stdout.expected
 	echo '@@ -0,0 +1 @@' >> $testroot/stdout.expected
 	echo '+gamma/delta' >> $testroot/stdout.expected
 	echo '\ No newline at end of file' >> $testroot/stdout.expected
@@ -2849,8 +2849,8 @@ EOF
 	echo -n 'blob + ' >> $testroot/stdout.expected
 	(cd $testroot/wt && got stage -l alpha.link) | cut -d' ' -f 1 \
 		>> $testroot/stdout.expected
-	echo '--- alpha.link' >> $testroot/stdout.expected
-	echo '+++ alpha.link' >> $testroot/stdout.expected
+	printf '--- alpha.link\t\n' >> $testroot/stdout.expected
+	printf '+++ alpha.link\t\n' >> $testroot/stdout.expected
 	echo '@@ -1 +1 @@' >> $testroot/stdout.expected
 	echo '-alpha' >> $testroot/stdout.expected
 	echo '\ No newline at end of file' >> $testroot/stdout.expected
@@ -2861,8 +2861,8 @@ EOF
 	echo -n 'blob + ' >> $testroot/stdout.expected
 	(cd $testroot/wt && got stage -l dotgotfoo.link) | cut -d' ' -f 1 \
 		>> $testroot/stdout.expected
-	echo '--- /dev/null' >> $testroot/stdout.expected
-	echo '+++ dotgotfoo.link' >> $testroot/stdout.expected
+	printf '--- /dev/null\t\n' >> $testroot/stdout.expected
+	printf '+++ dotgotfoo.link\t\n' >> $testroot/stdout.expected
 	echo '@@ -0,0 +1 @@' >> $testroot/stdout.expected
 	echo '+this is regular file foo' >> $testroot/stdout.expected
 	echo "commit - $head_commit" >> $testroot/stdout.expected
@@ -2872,8 +2872,8 @@ EOF
 	echo -n 'blob + ' >> $testroot/stdout.expected
 	(cd $testroot/wt && got stage -l epsilon.link) | cut -d' ' -f 1 \
 		>> $testroot/stdout.expected
-	echo '--- epsilon.link' >> $testroot/stdout.expected
-	echo '+++ epsilon.link' >> $testroot/stdout.expected
+	printf '--- epsilon.link\t\n' >> $testroot/stdout.expected
+	printf '+++ epsilon.link\t\n' >> $testroot/stdout.expected
 	echo '@@ -1 +1 @@' >> $testroot/stdout.expected
 	echo '-epsilon' >> $testroot/stdout.expected
 	echo '\ No newline at end of file' >> $testroot/stdout.expected
@@ -2884,8 +2884,8 @@ EOF
 	got tree -r $testroot/repo -i | grep 'nonexistent.link@ -> nonexistent$' | \
 		cut -d' ' -f 1 >> $testroot/stdout.expected
 	echo 'blob + /dev/null' >> $testroot/stdout.expected
-	echo '--- nonexistent.link' >> $testroot/stdout.expected
-	echo '+++ /dev/null' >> $testroot/stdout.expected
+	printf '--- nonexistent.link\t\n' >> $testroot/stdout.expected
+	printf '+++ /dev/null\t\n' >> $testroot/stdout.expected
 	echo '@@ -1 +0,0 @@' >> $testroot/stdout.expected
 	echo '-nonexistent' >> $testroot/stdout.expected
 	echo '\ No newline at end of file' >> $testroot/stdout.expected
@@ -2894,8 +2894,8 @@ EOF
 	echo -n 'blob + ' >> $testroot/stdout.expected
 	(cd $testroot/wt && got stage -l zeta.link) | cut -d' ' -f 1 \
 		>> $testroot/stdout.expected
-	echo '--- /dev/null' >> $testroot/stdout.expected
-	echo '+++ zeta.link' >> $testroot/stdout.expected
+	printf '--- /dev/null\t\n' >> $testroot/stdout.expected
+	printf '+++ zeta.link\t\n' >> $testroot/stdout.expected
 	echo '@@ -0,0 +1 @@' >> $testroot/stdout.expected
 	echo '+gamma/delta' >> $testroot/stdout.expected
 	echo '\ No newline at end of file' >> $testroot/stdout.expected

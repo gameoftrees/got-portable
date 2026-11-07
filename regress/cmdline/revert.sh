@@ -574,8 +574,8 @@ EOF
 		>> $testroot/stdout.expected
 	echo 'file + numbers' >> $testroot/stdout.expected
 	cat >> $testroot/stdout.expected <<EOF
---- numbers
-+++ numbers
+--- numbers$(printf '\t')
++++ numbers$(printf '\t')
 @@ -4,7 +4,7 @@
  4
  5
@@ -677,8 +677,8 @@ EOF
 		>> $testroot/stdout.expected
 	echo 'file + numbers' >> $testroot/stdout.expected
 	cat >> $testroot/stdout.expected <<EOF
---- numbers
-+++ numbers
+--- numbers$(printf '\t')
++++ numbers$(printf '\t')
 @@ -1,5 +1,5 @@
  1
 -2
@@ -747,8 +747,8 @@ EOF
 		>> $testroot/stdout.expected
 	echo 'file + numbers' >> $testroot/stdout.expected
 	cat >> $testroot/stdout.expected <<EOF
---- numbers
-+++ numbers
+--- numbers$(printf '\t')
++++ numbers$(printf '\t')
 @@ -1,5 +1,5 @@
  1
 -2
@@ -1945,8 +1945,8 @@ test_revert_staged_file() {
 	commit - $commit_id
 	blob - $blobid_zeta
 	blob + $stageid_zeta
-	--- epsilon/zeta
-	+++ epsilon/zeta
+	--- epsilon/zeta$(printf '\t')
+	+++ epsilon/zeta$(printf '\t')
 	@@ -1,10 +1,10 @@
 	-line 0
 	+line 0a
@@ -2056,8 +2056,8 @@ test_revert_partially_staged_file() {
 	commit - $commit_id
 	blob - $blobid_zeta
 	blob + $stageid_zeta
-	--- epsilon/zeta
-	+++ epsilon/zeta
+	--- epsilon/zeta$(printf '\t')
+	+++ epsilon/zeta$(printf '\t')
 	@@ -1,4 +1,4 @@
 	-line 0
 	+line 0a

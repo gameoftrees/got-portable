@@ -305,6 +305,7 @@ test_done()
 		if [ -z "$GOT_TEST_QUIET" ]; then
 			echo "ok"
 		fi
+		return 0
 	elif echo "$result" | grep -q "^xfail"; then
 		# expected test failure; test reproduces an unfixed bug
 		echo "$result"
@@ -312,6 +313,7 @@ test_done()
 	else
 		echo "test failed; leaving test data in $testroot"
 	fi
+	exit 1
 }
 
 test_memleak_done()
