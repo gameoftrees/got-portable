@@ -151,6 +151,75 @@ EOF
 	test_done $testroot $ret
 }
 
+test_patch_filename_with_whitespaces() {
+	local testroot=`test_init patch_filename_with_whitespaces`
+
+	got checkout $testroot/repo $testroot/wt >/dev/null
+	ret=$?
+	if [ $ret -ne 0 ]; then
+		test_done $testroot $ret
+		return 1
+	fi
+
+	# add a file with a whitespace in its name
+	cat <<EOF > $testroot/wt/patch
+--- /dev/null
++++ iota file$(printf '\t')
+@@ -0,0 +1 @@
++iota is my favourite character
+EOF
+
+	(cd $testroot/wt && got patch < patch) > $testroot/stdout
+	if [ $ret -ne 0 ]; then
+		test_done "$testroot" $ret
+		return 1
+	fi
+
+	echo 'A  iota file' > $testroot/stdout.expected
+	cmp -s $testroot/stdout.expected $testroot/stdout
+	ret=$?
+	if [ $ret -ne 0 ]; then
+		diff -u $testroot/stdout.expected $testroot/stdout
+		test_done $testroot $ret
+		return 1
+	fi
+
+	echo 'iota is my favourite character' > $testroot/wt/iota.expected
+	cmp -s $testroot/wt/iota.expected $testroot/wt/'iota file'
+	ret=$?
+	if [ $ret -ne 0 ]; then
+		diff -u $testroot/wt/iota.expected $testroot/wt/iota
+		test_done "$testroot" $ret
+		return 1
+	fi
+
+	# now change it
+	cat <<EOF > $testroot/wt/patch
+--- iota file$(printf '\t')
++++ iota file$(printf '\t')
+@@ -1 +1 @@
+-iota is my favourite character
++iota is no longer my favourite character
+EOF
+
+	(cd $testroot/wt && got patch < patch) > $testroot/stdout
+	if [ $ret -ne 0 ]; then
+		test_done "$testroot" $ret
+		return 1
+	fi
+
+	echo 'M  iota file' > $testroot/stdout.expected
+	cmp -s $testroot/stdout.expected $testroot/stdout
+	ret=$?
+	if [ $ret -ne 0 ]; then
+		diff -u $testroot/stdout.expected $testroot/stdout
+		test_done $testroot $ret
+		return 1
+	fi
+
+	test_done $testroot $ret
+}
+
 test_patch_dont_apply() {
 	local testroot=`test_init patch_dont_apply`
 
@@ -2149,6 +2218,7 @@ test_patch_commit_keywords() {
 
 test_parseargs "$@"
 run_test test_patch_basic
+run_test test_patch_filename_with_whitespaces
 run_test test_patch_dont_apply
 run_test test_patch_malformed
 run_test test_patch_no_patch
