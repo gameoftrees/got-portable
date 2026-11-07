@@ -2026,7 +2026,7 @@ EOF
 }
 
 test_diff_dir_to_file() {
-	local testroot=`test_init diff_file_to_dir`
+	local testroot=`test_init diff_dir_to_file`
 	local commit_id0=`git_show_head $testroot/repo`
 	local epsilon_zeta_blobid=`get_blob_id $testroot/repo epsilon zeta`
 
