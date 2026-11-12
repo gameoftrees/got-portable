@@ -19,6 +19,7 @@
 #include <sys/queue.h>
 #include <sys/tree.h>
 #include <sys/uio.h>
+#include <sys/stat.h>
 
 #include <sha1.h>
 #include <sha2.h>
@@ -49,6 +50,8 @@
 #include "got_lib_pack.h"
 #include "got_lib_pack_create.h"
 #include "got_lib_repository.h"
+
+#include "murmurhash2.h"
 
 struct send_id_arg {
 	struct imsgbuf *ibuf;
@@ -587,7 +590,6 @@ done:
 struct load_packed_obj_arg {
 	/* output parameters: */
 	struct got_object_id *id;
-	char *dpath;
 	time_t mtime;
 
 	/* input parameters: */
@@ -618,21 +620,21 @@ load_packed_commit_id(void *arg, time_t mtime, struct got_object_id *id,
 
 	return got_pack_add_object(a->want_meta,
 	    a->want_meta ? a->idset : a->idset_exclude,
-	    id, "", GOT_OBJ_TYPE_COMMIT, mtime, a->seed, a->loose_obj_only,
+	    id, 0, GOT_OBJ_TYPE_COMMIT, mtime, a->seed, a->loose_obj_only,
 	    repo, a->ncolored, a->nfound, a->ntrees,
 	    a->progress_cb, a->progress_arg, a->rl);
 }
 
 static const struct got_error *
-load_packed_tree_ids(void *arg, struct got_tree_object *tree, time_t mtime,
-    struct got_object_id *id, const char *dpath, struct got_repository *repo)
+load_packed_trees(void *arg, struct got_tree_object *tree, time_t mtime,
+    struct got_object_id *id, uint32_t path_hash, struct got_repository *repo)
 {
 	const struct got_error *err;
 	struct load_packed_obj_arg *a = arg;
-	const char *relpath;
+	int i;
 
 	/*
-	 * When we receive a tree's ID and path but not the tree itself,
+	 * When we receive a tree's ID but not the tree itself then
 	 * this tree object was not found in the pack file. This is the
 	 * last time we are being called for this optimized traversal.
 	 * Return from here and switch to loading objects the slow way.
@@ -642,17 +644,6 @@ load_packed_tree_ids(void *arg, struct got_tree_object *tree, time_t mtime,
 		a->id = got_object_id_dup(id);
 		if (a->id == NULL) {
 			err = got_error_from_errno("got_object_id_dup");
-			free(a->dpath);
-			a->dpath = NULL;
-			return err;
-		}
-
-		free(a->dpath);
-		a->dpath = strdup(dpath);
-		if (a->dpath == NULL) {
-			err = got_error_from_errno("strdup");
-			free(a->id);
-			a->id = NULL;
 			return err;
 		}
 
@@ -664,23 +655,58 @@ load_packed_tree_ids(void *arg, struct got_tree_object *tree, time_t mtime,
 	    got_object_idset_contains(a->idset_exclude, id))
 		return NULL;
 
-	relpath = dpath;
-	while (relpath[0] == '/')
-		relpath++;
-
 	err = got_pack_add_object(a->want_meta,
 	    a->want_meta ? a->idset : a->idset_exclude,
-	    id, relpath, GOT_OBJ_TYPE_TREE, mtime, a->seed,
+	    id, path_hash, GOT_OBJ_TYPE_TREE, mtime, a->seed,
 	    a->loose_obj_only, repo, a->ncolored, a->nfound, a->ntrees,
 	    a->progress_cb, a->progress_arg, a->rl);
 	if (err)
 		return err;
 
-	return got_pack_load_tree_entries(NULL, a->want_meta, a->idset,
-	    a->idset_exclude, tree, id, dpath, mtime, a->seed, repo,
-	    a->loose_obj_only, a->ncolored, a->nfound, a->ntrees,
-	    a->progress_cb, a->progress_arg, a->rl,
-	    a->cancel_cb, a->cancel_arg);
+	(*a->ntrees)++;
+	err = got_pack_report_progress(a->progress_cb, a->progress_arg, a->rl,
+	    *a->ncolored, *a->nfound, *a->ntrees, 0L, 0, 0, 0, 0, 0);
+	if (err)
+		return err;
+
+	for (i = 0; i < got_object_tree_get_nentries(tree); i++) {
+		struct got_tree_entry *e;
+		struct got_object_id *id;
+		mode_t mode;
+
+		if (a->cancel_cb) {
+			err = (*a->cancel_cb)(a->cancel_arg);
+			if (err)
+				return err;
+		}
+
+		e = got_object_tree_get_entry(tree, i);
+		if (e == NULL) /* should not happen */
+			return got_error(GOT_ERR_NO_TREE_ENTRY);
+
+		id = got_tree_entry_get_id(e);
+
+		if (got_object_tree_entry_is_submodule(e) ||
+		    got_object_idset_contains(a->idset, id) ||
+		    got_object_idset_contains(a->idset_exclude, id))
+			continue;
+
+		mode = got_tree_entry_get_mode(e);
+		if (S_ISREG(mode) || S_ISLNK(mode)) {
+			err = got_pack_add_object(a->want_meta,
+			    a->want_meta ? a->idset : a->idset_exclude,
+			    id, got_tree_entry_get_path_hash(e),
+			    GOT_OBJ_TYPE_BLOB, mtime, a->seed,
+			    a->loose_obj_only, repo,
+			    a->ncolored, a->nfound, a->ntrees,
+			    a->progress_cb, a->progress_arg, a->rl);
+			if (err)
+				return err;
+		}
+
+	}
+
+	return NULL;
 }
 
 const struct got_error *
@@ -714,8 +740,8 @@ got_pack_load_packed_object_ids(int *found_all_objects,
 
 	/* Attempt to load objects via got-read-pack, as far as possible. */
 	err = got_object_enumerate(found_all_objects, load_packed_commit_id,
-	   load_packed_tree_ids, &lpa, ours, nours, theirs, ntheirs,
-	   packidx, repo);
+	   load_packed_trees, &lpa, ours, nours, theirs, ntheirs,
+	   packidx, seed, repo);
 	if (err)
 		return err;
 
@@ -728,10 +754,9 @@ got_pack_load_packed_object_ids(int *found_all_objects,
 	 * Continue loading trees the slow way.
 	 */
 	err = got_pack_load_tree(want_meta, idset, idset_exclude,
-	    lpa.id, lpa.dpath, lpa.mtime, seed, repo, loose_obj_only,
+	    lpa.id, "/", lpa.mtime, seed, repo, loose_obj_only,
 	    ncolored, nfound, ntrees, progress_cb, progress_arg, rl,
 	    cancel_cb, cancel_arg);
 	free(lpa.id);
-	free(lpa.dpath);
 	return err;
 }

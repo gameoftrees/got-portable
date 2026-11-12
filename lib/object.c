@@ -224,6 +224,12 @@ got_tree_entry_get_id(struct got_tree_entry *te)
 	return &te->id;
 }
 
+uint32_t
+got_tree_entry_get_path_hash(struct got_tree_entry *te)
+{
+	return te->path_hash;
+}
+
 const struct got_error *
 got_object_blob_read_to_str(char **s, struct got_blob_object *blob)
 {

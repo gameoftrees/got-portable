@@ -53,6 +53,8 @@
 
 #include "got_privsep.h"
 
+#include "murmurhash2.h"
+
 #ifndef MIN
 #define	MIN(_a,_b) ((_a) < (_b) ? (_a) : (_b))
 #endif
@@ -2772,32 +2774,110 @@ got_privsep_recv_traversed_commits(struct got_commit_object **changed_commit,
 	return err;
 }
 
+static const struct got_error *
+send_enumerated_tree_entries_batch(struct imsgbuf *ibuf,
+    struct got_parsed_tree_entry *entries, int idx0, int idxN, size_t len)
+{
+	struct ibuf *wbuf;
+	struct got_imsg_enumerated_tree_entries ientries;
+	int i;
+
+	memset(&ientries, 0, sizeof(ientries));
+
+	wbuf = imsg_create(ibuf, GOT_IMSG_ENUMERATED_TREE_ENTRIES, 0, 0, len);
+	if (wbuf == NULL)
+		return got_error_from_errno("imsg_create TREE_ENTRY");
+
+	ientries.nentries = idxN - idx0 + 1;
+	if (imsg_add(wbuf, &ientries, sizeof(ientries)) == -1)
+		return got_error_from_errno("imsg_add TREE_ENTRY");
+
+	for (i = idx0; i <= idxN; i++) {
+		static const char gap[12]; /* for sha1 inside sha256 align */
+		struct got_parsed_tree_entry *pte = &entries[i];
+
+		/*
+		 * Keep in sync with struct got_imsg_enumerated_tree_entry
+		 * definition!
+		 */
+		if (imsg_add(wbuf, pte->id, pte->digest_len) == -1)
+			return got_error_from_errno("imsg_add TREE_ENTRY");
+		if (pte->algo == GOT_HASH_SHA1 &&
+		    imsg_add(wbuf, gap, sizeof(gap)) == -1)
+			return got_error_from_errno("imsg_add TREE_ENTRY");
+		if (imsg_add(wbuf, &pte->mode, sizeof(pte->mode)) == -1)
+			return got_error_from_errno("imsg_add TREE_ENTRY");
+		if (imsg_add(wbuf, &pte->path_hash,
+		    sizeof(pte->path_hash)) == -1)
+			return got_error_from_errno("imsg_add TREE_ENTRY");
+	}
+
+	imsg_close(ibuf, wbuf);
+	return NULL;
+}
+
+static const struct got_error *
+send_enumerated_tree_entries(struct imsgbuf *ibuf,
+    struct got_parsed_tree_entry *entries, int nentries)
+{
+	const struct got_error *err = NULL;
+	int i, j;
+	size_t entries_len = sizeof(struct got_imsg_enumerated_tree_entries);
+
+	i = 0;
+	for (j = 0; j < nentries; j++) {
+		size_t len = sizeof(struct got_imsg_enumerated_tree_entry);
+
+		if (j > 0 &&
+		    entries_len + len > MAX_IMSGSIZE - IMSG_HEADER_SIZE) {
+			err = send_enumerated_tree_entries_batch(ibuf, entries,
+			    i, j - 1, entries_len);
+			if (err)
+				return err;
+			i = j;
+			entries_len = sizeof(
+			    struct got_imsg_enumerated_tree_entries);
+		}
+
+		entries_len += len;
+	}
+
+	if (j > 0) {
+		err = send_enumerated_tree_entries_batch(ibuf, entries,
+		    i, j - 1, entries_len);
+		if (err)
+			return err;
+	}
+
+	return NULL;
+}
+
 const struct got_error *
 got_privsep_send_enumerated_tree(size_t *totlen, struct imsgbuf *ibuf,
-    struct got_object_id *tree_id, const char *path,
+    struct got_object_id *tree_id, const char *path, uint32_t seed,
     struct got_parsed_tree_entry *entries, int nentries)
 {
 	const struct got_error *err = NULL;
 	struct ibuf *wbuf;
-	size_t path_len = strlen(path);
-	size_t msglen;
+	uint32_t path_hash = murmurhash2(path, strlen(path), seed);
 
-	msglen = sizeof(struct got_imsg_enumerated_tree) + path_len;
-	wbuf = imsg_create(ibuf, GOT_IMSG_ENUMERATED_TREE, 0, 0, msglen);
+	wbuf = imsg_create(ibuf, GOT_IMSG_ENUMERATED_TREE, 0, 0,
+	    sizeof(struct got_imsg_enumerated_tree));
 	if (wbuf == NULL)
 		return got_error_from_errno("imsg_create ENUMERATED_TREE");
 
+	/* Keep in sync with struct got_imsg_enumerated_tree! */
 	if (imsg_add(wbuf, tree_id, sizeof(*tree_id)) == -1)
 		return got_error_from_errno("imsg_add ENUMERATED_TREE");
 	if (imsg_add(wbuf, &nentries, sizeof(nentries)) == -1)
 		return got_error_from_errno("imsg_add ENUMERATED_TREE");
-	if (imsg_add(wbuf, path, path_len) == -1)
+	if (imsg_add(wbuf, &path_hash, sizeof(path_hash)) == -1)
 		return got_error_from_errno("imsg_add ENUMERATED_TREE");
 
 	imsg_close(ibuf, wbuf);
 
 	if (entries) {
-		err = send_tree_entries(ibuf, entries, nentries);
+		err = send_enumerated_tree_entries(ibuf, entries, nentries);
 		if (err)
 			return err;
 	}
@@ -2806,10 +2886,10 @@ got_privsep_send_enumerated_tree(size_t *totlen, struct imsgbuf *ibuf,
 }
 
 const struct got_error *
-got_privsep_send_object_enumeration_request(struct imsgbuf *ibuf)
+got_privsep_send_object_enumeration_request(struct imsgbuf *ibuf, uint32_t seed)
 {
 	if (imsg_compose(ibuf, GOT_IMSG_OBJECT_ENUMERATION_REQUEST,
-	    0, 0, -1, NULL, 0) == -1)
+	    0, 0, -1, &seed, sizeof(seed)) == -1)
 		return got_error_from_errno("imsg_compose "
 		    "OBJECT_ENUMERATION_REQUEST");
 
@@ -2860,12 +2940,62 @@ got_privsep_send_enumerated_commit(struct imsgbuf *ibuf,
 	return NULL;
 }
 
+static const struct got_error *
+recv_enumerated_tree_entries(void *data, size_t datalen,
+    struct got_tree_object *tree, int *nentries, int algo)
+{
+	const struct got_error *err = NULL;
+	struct got_imsg_enumerated_tree_entries *ientries;
+	struct got_tree_entry *te;
+	size_t te_offset;
+	size_t i;
+
+	if (datalen <= sizeof(*ientries) ||
+	    datalen > MAX_IMSGSIZE - IMSG_HEADER_SIZE)
+		return got_error(GOT_ERR_PRIVSEP_LEN);
+
+	ientries = (struct got_imsg_enumerated_tree_entries *)data;
+	if (ientries->nentries > INT_MAX) {
+		return got_error_msg(GOT_ERR_NO_SPACE,
+		    "too many tree entries");
+	}
+
+	te_offset = sizeof(*ientries);
+	for (i = 0; i < ientries->nentries; i++) {
+		struct got_imsg_enumerated_tree_entry ite;
+		uint8_t *buf = (uint8_t *)data + te_offset;
+
+		if (te_offset + sizeof(ite) > datalen) {
+			err = got_error(GOT_ERR_PRIVSEP_LEN);
+			break;
+		}
+
+		/* Might not be aligned, size is ~40 bytes. */
+		memcpy(&ite, buf, sizeof(ite));
+
+		if (*nentries >= tree->nentries) {
+			err = got_error(GOT_ERR_PRIVSEP_LEN);
+			break;
+		}
+		te = &tree->entries[*nentries];
+		memcpy(te->id.hash, ite.id, sizeof(te->id.hash));
+		te->id.algo = algo;
+		te->mode = ite.mode;
+		te->idx = *nentries;
+		(*nentries)++;
+
+		te_offset += sizeof(ite);
+	}
+
+	return err;
+}
+
 const struct got_error *
 got_privsep_recv_enumerated_objects(int *found_all_objects,
     struct imsgbuf *ibuf,
     got_object_enumerate_commit_cb cb_commit,
     got_object_enumerate_tree_cb cb_tree, void *cb_arg,
-    struct got_repository *repo)
+    struct got_repository *repo, enum got_hash_algorithm algo)
 {
 	const struct got_error *err = NULL;
 	struct imsg imsg;
@@ -2876,8 +3006,8 @@ got_privsep_recv_enumerated_objects(int *found_all_objects,
 	struct got_tree_object tree;
 	struct got_imsg_enumerated_tree *itree;
 	struct got_object_id tree_id;
-	char *path = NULL, *canon_path = NULL;
-	size_t datalen, path_len;
+	uint32_t path_hash = 0;
+	size_t datalen;
 	int nentries = -1;
 	int done = 0;
 
@@ -2911,47 +3041,18 @@ got_privsep_recv_enumerated_objects(int *found_all_objects,
 				err = got_error(GOT_ERR_PRIVSEP_MSG);
 				break;
 			}
-			if (datalen < sizeof(*itree)) {
+			if (datalen != sizeof(*itree)) {
 				err = got_error(GOT_ERR_PRIVSEP_LEN);
 				break;
 			}
 			itree = imsg.data;
-			path_len = datalen - sizeof(*itree);
-			if (path_len == 0) {
-				err = got_error(GOT_ERR_PRIVSEP_LEN);
-				break;
-			}
 			memcpy(&tree_id, &itree->id, sizeof(tree_id));
-			free(path);
-			path = strndup(imsg.data + sizeof(*itree), path_len);
-			if (path == NULL) {
-				err = got_error_from_errno("strndup");
+			if (tree_id.algo != algo) {
+				err = got_error(GOT_ERR_HASH_ALGO);
 				break;
 			}
-			free(canon_path);
-			canon_path = malloc(path_len + 1);
-			if (canon_path == NULL) {
-				err = got_error_from_errno("malloc");
-				break;
-			}
-			if (!got_path_is_absolute(path)) {
-				err = got_error(GOT_ERR_BAD_PATH);
-				break;
-			}
-			if (got_path_is_root_dir(path)) {
-				/* XXX check what got_canonpath() does wrong */
-				canon_path[0] = '/';
-				canon_path[1] = '\0';
-			} else {
-				err = got_canonpath(path, canon_path,
-				    path_len + 1);
-				if (err)
-					break;
-			}
-			if (strcmp(path, canon_path) != 0) {
-				err = got_error(GOT_ERR_BAD_PATH);
-				break;
-			}
+			memcpy(&path_hash, &itree->path_hash,
+			    sizeof(path_hash));
 			if (nentries != -1) {
 				err = got_error(GOT_ERR_PRIVSEP_MSG);
 				break;
@@ -2963,7 +3064,7 @@ got_privsep_recv_enumerated_objects(int *found_all_objects,
 			if (itree->nentries == -1) {
 				/* Tree was not found in pack file. */
 				err = cb_tree(cb_arg, NULL, mtime, &tree_id,
-				    path, repo);
+				    path_hash, repo);
 				break;
 			}
 			if (itree->nentries > INT_MAX) {
@@ -2978,7 +3079,7 @@ got_privsep_recv_enumerated_objects(int *found_all_objects,
 			}
 			if (itree->nentries == 0) {
 				err = cb_tree(cb_arg, &tree, mtime, &tree_id,
-				    path, repo);
+				    path_hash, repo);
 				if (err)
 					break;
 
@@ -2991,19 +3092,19 @@ got_privsep_recv_enumerated_objects(int *found_all_objects,
 				nentries = 0;
 			}
 			break;
-		case GOT_IMSG_TREE_ENTRIES:
+		case GOT_IMSG_ENUMERATED_TREE_ENTRIES:
 			/* Should be preceeded by GOT_IMSG_ENUMERATED_TREE. */
 			if (nentries <= -1) {
 				err = got_error(GOT_ERR_PRIVSEP_MSG);
 				break;
 			}
-			err = recv_tree_entries(imsg.data, datalen,
-			    &tree, &nentries);
+			err = recv_enumerated_tree_entries(imsg.data, datalen,
+			    &tree, &nentries, algo);
 			if (err)
 				break;
 			if (tree.nentries == nentries) {
 				err = cb_tree(cb_arg, &tree, mtime, &tree_id,
-				    path, repo);
+				    path_hash, repo);
 				if (err)
 					break;
 
@@ -3015,7 +3116,7 @@ got_privsep_recv_enumerated_objects(int *found_all_objects,
 			break;
 		case GOT_IMSG_TREE_ENUMERATION_DONE:
 			/* All trees have been found and traversed. */
-			if (!have_commit || path == NULL || nentries != -1) {
+			if (!have_commit || nentries != -1) {
 				err = got_error(GOT_ERR_PRIVSEP_MSG);
 				break;
 			}
@@ -3041,8 +3142,6 @@ got_privsep_recv_enumerated_objects(int *found_all_objects,
 			break;
 	}
 
-	free(path);
-	free(canon_path);
 	free(tree.entries);
 	return err;
 }

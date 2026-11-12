@@ -33,6 +33,7 @@ struct got_parsed_tree_entry {
 	uint8_t *id; /* Points to ID in parsed tree buffer. */
 	size_t digest_len;
 	int algo;
+	uint32_t path_hash;
 };
 const struct got_error *got_object_parse_tree_entry(
     struct got_parsed_tree_entry *, size_t *, char *, size_t, size_t, enum got_hash_algorithm);
