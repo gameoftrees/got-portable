@@ -1572,7 +1572,7 @@ recv_tree_entries(void *data, size_t datalen, struct got_tree_object *tree,
 		const char *te_name;
 		uint8_t *buf = (uint8_t *)data + te_offset;
 
-		if (te_offset >= datalen) {
+		if (te_offset + sizeof(ite) > datalen) {
 			err = got_error(GOT_ERR_PRIVSEP_LEN);
 			break;
 		}
