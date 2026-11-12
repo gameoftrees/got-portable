@@ -78,7 +78,7 @@
 
 static const struct got_error *
 alloc_meta(struct got_pack_meta **new, struct got_object_id *id,
-    uint32_t path_hash, int obj_type, time_t mtime, uint32_t seed)
+    uint32_t path_hash, int obj_type, time_t mtime)
 {
 	struct got_pack_meta *m;
 
@@ -747,7 +747,7 @@ search_packidx(int *found, struct got_object_id *id,
 const struct got_error *
 got_pack_add_object(int want_meta, struct got_object_idset *idset,
     struct got_object_id *id, uint32_t path_hash, int obj_type,
-    time_t mtime, uint32_t seed, int loose_obj_only,
+    time_t mtime, int loose_obj_only,
     struct got_repository *repo, int *ncolored, int *nfound, int *ntrees,
     got_pack_progress_cb progress_cb, void *progress_arg,
     struct got_ratelimit *rl)
@@ -765,7 +765,7 @@ got_pack_add_object(int want_meta, struct got_object_idset *idset,
 	}
 
 	if (want_meta) {
-		err = alloc_meta(&m, id, path_hash, obj_type, mtime, seed);
+		err = alloc_meta(&m, id, path_hash, obj_type, mtime);
 		if (err)
 			return err;
 
@@ -891,7 +891,7 @@ got_pack_load_tree_entries(struct got_object_id_queue *ids, int want_meta,
 			path_hash = murmurhash2(p, strlen(p), seed);
 			err = got_pack_add_object(want_meta,
 			    want_meta ? idset : idset_exclude, id, path_hash,
-			    GOT_OBJ_TYPE_BLOB, mtime, seed, loose_obj_only,
+			    GOT_OBJ_TYPE_BLOB, mtime, loose_obj_only,
 			    repo, ncolored, nfound, ntrees,
 			    progress_cb, progress_arg, rl);
 			if (err)
@@ -959,7 +959,7 @@ got_pack_load_tree(int want_meta, struct got_object_idset *idset,
 		err = got_pack_add_object(want_meta,
 		    want_meta ? idset : idset_exclude,
 		    &qid->id, path_hash, GOT_OBJ_TYPE_TREE,
-		    mtime, seed, loose_obj_only, repo,
+		    mtime, loose_obj_only, repo,
 		    ncolored, nfound, ntrees, progress_cb, progress_arg, rl);
 		if (err) {
 			free(qid->data);
@@ -1053,7 +1053,7 @@ load_commit(int want_meta, struct got_object_idset *idset,
 		err = got_pack_add_object(want_meta,
 		    want_meta ? idset : idset_exclude,
 		    &qid->id, 0, GOT_OBJ_TYPE_COMMIT,
-		    got_object_commit_get_committer_time(commit), seed,
+		    got_object_commit_get_committer_time(commit),
 		    loose_obj_only, repo,
 		    ncolored, nfound, ntrees, progress_cb, progress_arg, rl);
 		if (err)
@@ -1128,7 +1128,7 @@ load_tag(int want_meta, struct got_object_idset *idset,
 
 	err = got_pack_add_object(want_meta,
 	    want_meta ? idset : idset_exclude, id, 0, GOT_OBJ_TYPE_TAG,
-	    got_object_tag_get_tagger_time(tag), seed, loose_obj_only, repo,
+	    got_object_tag_get_tagger_time(tag), loose_obj_only, repo,
 	    ncolored, nfound, ntrees, progress_cb, progress_arg, rl);
 	if (err)
 		goto done;

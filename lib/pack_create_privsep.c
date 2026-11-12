@@ -593,7 +593,6 @@ struct load_packed_obj_arg {
 	time_t mtime;
 
 	/* input parameters: */
-	uint32_t seed;
 	int want_meta;
 	struct got_object_idset *idset;
 	struct got_object_idset *idset_exclude;
@@ -620,7 +619,7 @@ load_packed_commit_id(void *arg, time_t mtime, struct got_object_id *id,
 
 	return got_pack_add_object(a->want_meta,
 	    a->want_meta ? a->idset : a->idset_exclude,
-	    id, 0, GOT_OBJ_TYPE_COMMIT, mtime, a->seed, a->loose_obj_only,
+	    id, 0, GOT_OBJ_TYPE_COMMIT, mtime, a->loose_obj_only,
 	    repo, a->ncolored, a->nfound, a->ntrees,
 	    a->progress_cb, a->progress_arg, a->rl);
 }
@@ -657,7 +656,7 @@ load_packed_trees(void *arg, struct got_tree_object *tree, time_t mtime,
 
 	err = got_pack_add_object(a->want_meta,
 	    a->want_meta ? a->idset : a->idset_exclude,
-	    id, path_hash, GOT_OBJ_TYPE_TREE, mtime, a->seed,
+	    id, path_hash, GOT_OBJ_TYPE_TREE, mtime,
 	    a->loose_obj_only, repo, a->ncolored, a->nfound, a->ntrees,
 	    a->progress_cb, a->progress_arg, a->rl);
 	if (err)
@@ -696,7 +695,7 @@ load_packed_trees(void *arg, struct got_tree_object *tree, time_t mtime,
 			err = got_pack_add_object(a->want_meta,
 			    a->want_meta ? a->idset : a->idset_exclude,
 			    id, got_tree_entry_get_path_hash(e),
-			    GOT_OBJ_TYPE_BLOB, mtime, a->seed,
+			    GOT_OBJ_TYPE_BLOB, mtime,
 			    a->loose_obj_only, repo,
 			    a->ncolored, a->nfound, a->ntrees,
 			    a->progress_cb, a->progress_arg, a->rl);
@@ -724,7 +723,6 @@ got_pack_load_packed_object_ids(int *found_all_objects,
 	struct load_packed_obj_arg lpa;
 
 	memset(&lpa, 0, sizeof(lpa));
-	lpa.seed = seed;
 	lpa.want_meta = want_meta;
 	lpa.idset = idset;
 	lpa.idset_exclude = idset_exclude;

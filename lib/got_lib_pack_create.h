@@ -140,7 +140,7 @@ got_pack_load_tree(int want_meta, struct got_object_idset *idset,
 const struct got_error *
 got_pack_add_object(int want_meta, struct got_object_idset *idset,
     struct got_object_id *id, uint32_t path_hash, int obj_type,
-    time_t mtime, uint32_t seed, int loose_obj_only,
+    time_t mtime, int loose_obj_only,
     struct got_repository *repo, int *ncolored, int *nfound, int *ntrees,
     got_pack_progress_cb progress_cb, void *progress_arg,
     struct got_ratelimit *rl);
