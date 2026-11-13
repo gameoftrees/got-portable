@@ -252,7 +252,7 @@ output_unidiff_chunk(struct diff_output_info *outinfo, FILE *dest,
 	}
 
 	if (print_header && !(state->header_printed)) {
-		rc = fprintf(dest, "--- %s\n",
+		rc = fprintf(dest, "--- %s\t\n",
 		    diff_output_get_label_left(info));
 		if (rc < 0)
 			return errno;
@@ -267,7 +267,7 @@ output_unidiff_chunk(struct diff_output_info *outinfo, FILE *dest,
 				return ENOMEM;
 			*typep = DIFF_LINE_MINUS;
 		}
-		rc = fprintf(dest, "+++ %s\n",
+		rc = fprintf(dest, "+++ %s\t\n",
 		    diff_output_get_label_right(info));
 		if (rc < 0)
 			return errno;

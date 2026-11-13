@@ -580,8 +580,8 @@ EOF
 diff 63581804340e880bf611c6a4a59eda26c503799f 84451b3ef755f3226d0d79af367632e5f3a830e7
 blob - b53ca469a18871cc2f6af334dab25028599c6488
 blob + c787aadf05e2afab61bd34976f7349912252e6da
---- got_blame.h
-+++ got_blame.h
+--- got_blame.h$(printf '\t')
++++ got_blame.h$(printf '\t')
 @@ -14,5 +14,22 @@
   * OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
   */
@@ -613,8 +613,8 @@ EOF
 diff 75b7a700d9d14ef8eb902961255212acbedef164 d68a0a7de13af722c55099582019c03240e13320
 blob - c787aadf05e2afab61bd34976f7349912252e6da
 blob + 5255d076c915accf159940978b821d06803ff2f8
---- got_blame.h
-+++ got_blame.h
+--- got_blame.h$(printf '\t')
++++ got_blame.h$(printf '\t')
 @@ -28,6 +28,15 @@ const struct got_error *got_blame(const char *, struct
   * The callback receives the provided void * argument, the total number
   * of lines of the annotated file, a line number, and the ID of the commit
@@ -639,8 +639,8 @@ EOF
 diff 3f60a8ef49086101685260fcb829f578cdf6d320 3bf198ba335fa30c8d16efb5c8e496200ac99c05
 blob - 5255d076c915accf159940978b821d06803ff2f8
 blob + 39623c468e733ee08abb50eafe29202b2b0a04ef
---- got_blame.h
-+++ got_blame.h
+--- got_blame.h$(printf '\t')
++++ got_blame.h$(printf '\t')
 @@ -30,8 +30,8 @@ const struct got_error *got_blame(const char *, struct
   * which last changed this line.
   *
@@ -660,8 +660,8 @@ EOF
 diff 28315671b93d195163b0468fcb3879e29b25759c e27a7222faaa171dcb086ea0b566dc7bebb74a0b
 blob - 39623c468e733ee08abb50eafe29202b2b0a04ef
 blob + 6075cadbd177e1802679c7353515bf4ceebb51d0
---- got_blame.h
-+++ got_blame.h
+--- got_blame.h$(printf '\t')
++++ got_blame.h$(printf '\t')
 @@ -15,14 +15,7 @@
   */
 

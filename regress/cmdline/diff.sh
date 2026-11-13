@@ -40,8 +40,8 @@ test_diff_basic() {
 	got tree -r $testroot/repo -i | grep 'alpha$' | cut -d' ' -f 1 \
 		>> $testroot/stdout.expected
 	echo 'file + alpha' >> $testroot/stdout.expected
-	echo '--- alpha' >> $testroot/stdout.expected
-	echo '+++ alpha' >> $testroot/stdout.expected
+	printf '--- alpha\t\n' >> $testroot/stdout.expected
+	printf '+++ alpha\t\n' >> $testroot/stdout.expected
 	echo '@@ -1 +1 @@' >> $testroot/stdout.expected
 	echo '-alpha' >> $testroot/stdout.expected
 	echo '+modified alpha' >> $testroot/stdout.expected
@@ -50,15 +50,15 @@ test_diff_basic() {
 	got tree -r $testroot/repo -i | grep 'beta$' | cut -d' ' -f 1 \
 		>> $testroot/stdout.expected
 	echo 'file + /dev/null' >> $testroot/stdout.expected
-	echo '--- beta' >> $testroot/stdout.expected
-	echo '+++ /dev/null' >> $testroot/stdout.expected
+	printf '--- beta\t\n' >> $testroot/stdout.expected
+	printf '+++ /dev/null\t\n' >> $testroot/stdout.expected
 	echo '@@ -1 +0,0 @@' >> $testroot/stdout.expected
 	echo '-beta' >> $testroot/stdout.expected
 	echo "commit - $head_rev" >> $testroot/stdout.expected
 	echo 'blob - /dev/null' >> $testroot/stdout.expected
 	echo 'file + new (mode 644)' >> $testroot/stdout.expected
-	echo '--- /dev/null' >> $testroot/stdout.expected
-	echo '+++ new' >> $testroot/stdout.expected
+	printf '--- /dev/null\t\n' >> $testroot/stdout.expected
+	printf '+++ new\t\n' >> $testroot/stdout.expected
 	echo '@@ -0,0 +1 @@' >> $testroot/stdout.expected
 	echo '+new file' >> $testroot/stdout.expected
 
@@ -127,8 +127,8 @@ test_diff_basic() {
 	got tree -r $testroot/repo -i | grep 'alpha$' | cut -d' ' -f 1 \
 		>> $testroot/stdout.expected
 	echo 'file + alpha' >> $testroot/stdout.expected
-	echo '--- alpha' >> $testroot/stdout.expected
-	echo '+++ alpha' >> $testroot/stdout.expected
+	printf '--- alpha\t\n' >> $testroot/stdout.expected
+	printf '+++ alpha\t\n' >> $testroot/stdout.expected
 	echo '@@ -1 +1 @@' >> $testroot/stdout.expected
 	echo '-alpha' >> $testroot/stdout.expected
 	echo '+modified alpha' >> $testroot/stdout.expected
@@ -137,8 +137,8 @@ test_diff_basic() {
 	got tree -r $testroot/repo -i | grep 'beta$' | cut -d' ' -f 1 \
 		>> $testroot/stdout.expected
 	echo 'file + /dev/null' >> $testroot/stdout.expected
-	echo '--- beta' >> $testroot/stdout.expected
-	echo '+++ /dev/null' >> $testroot/stdout.expected
+	printf '--- beta\t\n' >> $testroot/stdout.expected
+	printf '+++ /dev/null\t\n' >> $testroot/stdout.expected
 	echo '@@ -1 +0,0 @@' >> $testroot/stdout.expected
 	echo '-beta' >> $testroot/stdout.expected
 	echo "commit - $head_rev" >> $testroot/stdout.expected
@@ -146,16 +146,16 @@ test_diff_basic() {
 	got tree -r $testroot/repo -i epsilon | grep 'zeta$' | cut -d' ' -f 1 \
 		>> $testroot/stdout.expected
 	echo 'file + epsilon/zeta' >> $testroot/stdout.expected
-	echo '--- epsilon/zeta' >> $testroot/stdout.expected
-	echo '+++ epsilon/zeta' >> $testroot/stdout.expected
+	printf '--- epsilon/zeta\t\n' >> $testroot/stdout.expected
+	printf '+++ epsilon/zeta\t\n' >> $testroot/stdout.expected
 	echo '@@ -1 +1 @@' >> $testroot/stdout.expected
 	echo '-zeta' >> $testroot/stdout.expected
 	echo '+modified zeta' >> $testroot/stdout.expected
 	echo "commit - $head_rev" >> $testroot/stdout.expected
 	echo 'blob - /dev/null' >> $testroot/stdout.expected
 	echo 'file + new (mode 644)' >> $testroot/stdout.expected
-	echo '--- /dev/null' >> $testroot/stdout.expected
-	echo '+++ new' >> $testroot/stdout.expected
+	printf '--- /dev/null\t\n' >> $testroot/stdout.expected
+	printf '+++ new\t\n' >> $testroot/stdout.expected
 	echo '@@ -0,0 +1 @@' >> $testroot/stdout.expected
 	echo '+new file' >> $testroot/stdout.expected
 
@@ -275,15 +275,15 @@ test_diff_basic() {
 	echo "commit - $head_rev" >> $testroot/stdout.expected
 	echo 'blob - /dev/null' >> $testroot/stdout.expected
 	echo 'file + master (mode 644)' >> $testroot/stdout.expected
-	echo '--- /dev/null' >> $testroot/stdout.expected
-	echo '+++ master' >> $testroot/stdout.expected
+	printf '--- /dev/null\t\n' >> $testroot/stdout.expected
+	printf '+++ master\t\n' >> $testroot/stdout.expected
 	echo '@@ -0,0 +1 @@' >> $testroot/stdout.expected
 	echo '+master' >> $testroot/stdout.expected
 	echo "commit - $head_rev" >> $testroot/stdout.expected
 	echo 'blob - /dev/null' >> $testroot/stdout.expected
 	echo 'file + new (mode 644)' >> $testroot/stdout.expected
-	echo '--- /dev/null' >> $testroot/stdout.expected
-	echo '+++ new' >> $testroot/stdout.expected
+	printf '--- /dev/null\t\n' >> $testroot/stdout.expected
+	printf '+++ new\t\n' >> $testroot/stdout.expected
 	echo '@@ -0,0 +1 @@' >> $testroot/stdout.expected
 	echo '+new file' >> $testroot/stdout.expected
 	cmp -s $testroot/stdout.expected $testroot/stdout
@@ -318,8 +318,8 @@ test_diff_basic() {
 	echo "commit - $head_rev" >> $testroot/stdout.expected
 	echo 'blob - /dev/null' >> $testroot/stdout.expected
 	echo 'file + new (mode 644)' >> $testroot/stdout.expected
-	echo '--- /dev/null' >> $testroot/stdout.expected
-	echo '+++ new' >> $testroot/stdout.expected
+	printf '--- /dev/null\t\n' >> $testroot/stdout.expected
+	printf '+++ new\t\n' >> $testroot/stdout.expected
 	echo '@@ -0,0 +1 @@' >> $testroot/stdout.expected
 	echo '+new file' >> $testroot/stdout.expected
 	(cd $testroot/wt && got diff new > $testroot/stdout)
@@ -372,8 +372,8 @@ test_diff_basic() {
 	echo "commit - $head_rev" >> $testroot/stdout.expected
 	echo 'blob - /dev/null' >> $testroot/stdout.expected
 	echo 'file + new (mode 644)' >> $testroot/stdout.expected
-	echo '--- /dev/null' >> $testroot/stdout.expected
-	echo '+++ new' >> $testroot/stdout.expected
+	printf '--- /dev/null\t\n' >> $testroot/stdout.expected
+	printf '+++ new\t\n' >> $testroot/stdout.expected
 	echo '@@ -0,0 +1 @@' >> $testroot/stdout.expected
 	echo '+new file' >> $testroot/stdout.expected
 	cmp -s $testroot/stdout.expected $testroot/stdout
@@ -408,8 +408,8 @@ test_diff_basic() {
 	cat <<EOF >$testroot/diff.expected
 blob - $alpha_blobid
 blob + $alpha_new_blobid
---- $alpha_blobid
-+++ $alpha_new_blobid
+--- $alpha_blobid$(printf '\t')
++++ $alpha_new_blobid$(printf '\t')
 @@ -1 +1 @@
 -alpha
 +modified alpha
@@ -425,6 +425,80 @@ EOF
 	fi
 
 	test_done "$testroot" "$ret"
+}
+
+test_diff_filename_with_whitespaces() {
+	local testroot=`test_init diff_filename_with_whitespaces`
+	local head_rev=`git_show_head $testroot/repo`
+
+	got checkout $testroot/repo $testroot/wt > /dev/null
+	ret=$?
+	if [ $ret -ne 0 ]; then
+		test_done "$testroot" "$ret"
+		return 1
+	fi
+
+	# add a file with whitespaces in its name
+	(cd "$testroot/wt" && echo iota > 'iota file' && \
+		got add 'iota file') >/dev/null
+	ret=$?
+	if [ $ret -ne 0 ]; then
+		echo "failed to add iota file" >&2
+		test_done "$testroot" "$ret"
+		return 1
+	fi
+
+	cat <<EOF > $testroot/stdout.expected
+diff $testroot/wt
+path + $testroot/wt
+commit - $head_rev
+blob - /dev/null
+file + iota file (mode 644)
+--- /dev/null$(printf '\t')
++++ iota file$(printf '\t')
+@@ -0,0 +1 @@
++iota
+EOF
+
+	(cd $testroot/wt && got diff > $testroot/stdout)
+	cmp -s $testroot/stdout.expected $testroot/stdout
+	ret=$?
+	if [ $ret -ne 0 ]; then
+		diff -u $testroot/stdout.expected $testroot/stdout
+		test_done "$testroot" "$ret"
+		return 1
+	fi
+
+	(cd $testroot/wt && got ci -m 'checkpoint') >/dev/null
+
+	head_rev=`git_show_head $testroot/repo`
+	local iota_blobid=`get_blob_id $testroot/repo "" "iota file"`
+
+	(cd $testroot/wt && echo 'new iota' > 'iota file')
+
+	cat <<EOF > $testroot/stdout.expected
+diff $testroot/wt
+path + $testroot/wt
+commit - $head_rev
+blob - $iota_blobid
+file + iota file
+--- iota file$(printf '\t')
++++ iota file$(printf '\t')
+@@ -1 +1 @@
+-iota
++new iota
+EOF
+
+	(cd $testroot/wt && got diff > $testroot/stdout)
+	cmp -s $testroot/stdout.expected $testroot/stdout
+	ret=$?
+	if [ $ret -ne 0 ]; then
+		diff -u $testroot/stdout.expected $testroot/stdout
+		test_done "$testroot" "$ret"
+		return 1
+	fi
+
+	test_done "$testroot" 0
 }
 
 test_diff_shows_conflict() {
@@ -487,8 +561,8 @@ test_diff_shows_conflict() {
 	got tree -r $testroot/repo -i | grep 'numbers$' | cut -d' ' -f 1 \
 		>> $testroot/stdout.expected
 	echo 'file + numbers' >> $testroot/stdout.expected
-	echo '--- numbers' >> $testroot/stdout.expected
-	echo '+++ numbers' >> $testroot/stdout.expected
+	printf '--- numbers\t\n' >> $testroot/stdout.expected
+	printf '+++ numbers\t\n' >> $testroot/stdout.expected
 	echo '@@ -1,8 +1,20 @@' >> $testroot/stdout.expected
 	echo ' 1' >> $testroot/stdout.expected
 	echo "+<<<<<<< merged change: commit $head_rev" \
@@ -553,8 +627,8 @@ test_diff_tag() {
 	echo -n 'blob + ' >> $testroot/stdout.expected
 	got tree -r $testroot/repo -i | grep 'alpha$' | cut -d' ' -f 1 \
 		>> $testroot/stdout.expected
-	echo '--- alpha' >> $testroot/stdout.expected
-	echo '+++ alpha' >> $testroot/stdout.expected
+	printf '--- alpha\t\n' >> $testroot/stdout.expected
+	printf '+++ alpha\t\n' >> $testroot/stdout.expected
 	echo '@@ -1 +1 @@' >> $testroot/stdout.expected
 	echo '-alpha' >> $testroot/stdout.expected
 	echo '+modified alpha' >> $testroot/stdout.expected
@@ -576,8 +650,8 @@ test_diff_tag() {
 	got tree -r $testroot/repo -i -c $commit_id2 | grep 'new$' | \
 		cut -d' ' -f 1 | tr -d '\n' >> $testroot/stdout.expected
 	echo " (mode 644)" >> $testroot/stdout.expected
-	echo '--- /dev/null' >> $testroot/stdout.expected
-	echo '+++ new' >> $testroot/stdout.expected
+	printf '--- /dev/null\t\n' >> $testroot/stdout.expected
+	printf '+++ new\t\n' >> $testroot/stdout.expected
 	echo '@@ -0,0 +1 @@' >> $testroot/stdout.expected
 	echo '+new file' >> $testroot/stdout.expected
 
@@ -618,8 +692,8 @@ test_diff_lightweight_tag() {
 	echo -n 'blob + ' >> $testroot/stdout.expected
 	got tree -r $testroot/repo -i | grep 'alpha$' | cut -d' ' -f 1 \
 		>> $testroot/stdout.expected
-	echo '--- alpha' >> $testroot/stdout.expected
-	echo '+++ alpha' >> $testroot/stdout.expected
+	printf '--- alpha\t\n' >> $testroot/stdout.expected
+	printf '+++ alpha\t\n' >> $testroot/stdout.expected
 	echo '@@ -1 +1 @@' >> $testroot/stdout.expected
 	echo '-alpha' >> $testroot/stdout.expected
 	echo '+modified alpha' >> $testroot/stdout.expected
@@ -641,8 +715,8 @@ test_diff_lightweight_tag() {
 	got tree -r $testroot/repo -i -c $commit_id2 | grep 'new$' | \
 		cut -d' ' -f 1 | tr -d '\n' >> $testroot/stdout.expected
 	echo " (mode 644)" >> $testroot/stdout.expected
-	echo '--- /dev/null' >> $testroot/stdout.expected
-	echo '+++ new' >> $testroot/stdout.expected
+	printf '--- /dev/null\t\n' >> $testroot/stdout.expected
+	printf '+++ new\t\n' >> $testroot/stdout.expected
 	echo '@@ -0,0 +1 @@' >> $testroot/stdout.expected
 	echo '+new file' >> $testroot/stdout.expected
 
@@ -757,8 +831,8 @@ test_diff_symlinks_in_work_tree() {
 		grep 'alpha.link@ -> alpha$' | \
 		cut -d' ' -f 1 >> $testroot/stdout.expected
 	echo 'file + alpha.link' >> $testroot/stdout.expected
-	echo '--- alpha.link' >> $testroot/stdout.expected
-	echo '+++ alpha.link' >> $testroot/stdout.expected
+	printf '--- alpha.link\t\n' >> $testroot/stdout.expected
+	printf '+++ alpha.link\t\n' >> $testroot/stdout.expected
 	echo '@@ -1 +1 @@' >> $testroot/stdout.expected
 	echo '-alpha' >> $testroot/stdout.expected
 	echo '\ No newline at end of file' >> $testroot/stdout.expected
@@ -770,8 +844,8 @@ test_diff_symlinks_in_work_tree() {
 		grep 'dotgotfoo.link@ -> .got/foo$' | \
 		cut -d' ' -f 1 >> $testroot/stdout.expected
 	echo 'file + dotgotfoo.link' >> $testroot/stdout.expected
-	echo '--- dotgotfoo.link' >> $testroot/stdout.expected
-	echo '+++ dotgotfoo.link' >> $testroot/stdout.expected
+	printf '--- dotgotfoo.link\t\n' >> $testroot/stdout.expected
+	printf '+++ dotgotfoo.link\t\n' >> $testroot/stdout.expected
 	echo '@@ -1 +1 @@' >> $testroot/stdout.expected
 	echo '-.got/foo' >> $testroot/stdout.expected
 	echo '\ No newline at end of file' >> $testroot/stdout.expected
@@ -783,8 +857,8 @@ test_diff_symlinks_in_work_tree() {
 		grep 'beta.link@ -> ../beta$' | \
 		cut -d' ' -f 1 >> $testroot/stdout.expected
 	echo 'file + epsilon/beta.link' >> $testroot/stdout.expected
-	echo '--- epsilon/beta.link' >> $testroot/stdout.expected
-	echo '+++ epsilon/beta.link' >> $testroot/stdout.expected
+	printf '--- epsilon/beta.link\t\n' >> $testroot/stdout.expected
+	printf '+++ epsilon/beta.link\t\n' >> $testroot/stdout.expected
 	echo '@@ -1 +1 @@' >> $testroot/stdout.expected
 	echo '-../beta' >> $testroot/stdout.expected
 	echo '\ No newline at end of file' >> $testroot/stdout.expected
@@ -796,8 +870,8 @@ test_diff_symlinks_in_work_tree() {
 		grep 'epsilon.link@ -> epsilon$' | \
 		cut -d' ' -f 1 >> $testroot/stdout.expected
 	echo 'file + epsilon.link' >> $testroot/stdout.expected
-	echo '--- epsilon.link' >> $testroot/stdout.expected
-	echo '+++ epsilon.link' >> $testroot/stdout.expected
+	printf '--- epsilon.link\t\n' >> $testroot/stdout.expected
+	printf '+++ epsilon.link\t\n' >> $testroot/stdout.expected
 	echo '@@ -1 +1 @@' >> $testroot/stdout.expected
 	echo '-epsilon' >> $testroot/stdout.expected
 	echo '\ No newline at end of file' >> $testroot/stdout.expected
@@ -809,16 +883,16 @@ test_diff_symlinks_in_work_tree() {
 		grep 'nonexistent.link@ -> nonexistent$' | \
 		cut -d' ' -f 1 >> $testroot/stdout.expected
 	echo 'file + /dev/null' >> $testroot/stdout.expected
-	echo '--- nonexistent.link' >> $testroot/stdout.expected
-	echo '+++ /dev/null' >> $testroot/stdout.expected
+	printf '--- nonexistent.link\t\n' >> $testroot/stdout.expected
+	printf '+++ /dev/null\t\n' >> $testroot/stdout.expected
 	echo '@@ -1 +0,0 @@' >> $testroot/stdout.expected
 	echo '-nonexistent' >> $testroot/stdout.expected
 	echo '\ No newline at end of file' >> $testroot/stdout.expected
 	echo "commit - $commit_id1" >> $testroot/stdout.expected
 	echo 'blob - /dev/null' >> $testroot/stdout.expected
 	echo 'file + zeta.link (mode 120000)' >> $testroot/stdout.expected
-	echo '--- /dev/null' >> $testroot/stdout.expected
-	echo '+++ zeta.link' >> $testroot/stdout.expected
+	printf '--- /dev/null\t\n' >> $testroot/stdout.expected
+	printf '+++ zeta.link\t\n' >> $testroot/stdout.expected
 	echo '@@ -0,0 +1 @@' >> $testroot/stdout.expected
 	echo '+epsilon/zeta' >> $testroot/stdout.expected
 	echo '\ No newline at end of file' >> $testroot/stdout.expected
@@ -867,8 +941,8 @@ test_diff_symlinks_in_repo() {
 	got tree -r $testroot/repo -c $commit_id2 -i | \
 		grep 'alpha.link@ -> beta$' | \
 		cut -d' ' -f 1 >> $testroot/stdout.expected
-	echo '--- alpha.link' >> $testroot/stdout.expected
-	echo '+++ alpha.link' >> $testroot/stdout.expected
+	printf '--- alpha.link\t\n' >> $testroot/stdout.expected
+	printf '+++ alpha.link\t\n' >> $testroot/stdout.expected
 	echo '@@ -1 +1 @@' >> $testroot/stdout.expected
 	echo '-alpha' >> $testroot/stdout.expected
 	echo '\ No newline at end of file' >> $testroot/stdout.expected
@@ -882,8 +956,8 @@ test_diff_symlinks_in_repo() {
 	got tree -r $testroot/repo -c $commit_id2 -i | \
 		grep 'dotgotfoo.link@ -> .got/bar$' | \
 		cut -d' ' -f 1 >> $testroot/stdout.expected
-	echo '--- dotgotfoo.link' >> $testroot/stdout.expected
-	echo '+++ dotgotfoo.link' >> $testroot/stdout.expected
+	printf '--- dotgotfoo.link\t\n' >> $testroot/stdout.expected
+	printf '+++ dotgotfoo.link\t\n' >> $testroot/stdout.expected
 	echo '@@ -1 +1 @@' >> $testroot/stdout.expected
 	echo '-.got/foo' >> $testroot/stdout.expected
 	echo '\ No newline at end of file' >> $testroot/stdout.expected
@@ -897,8 +971,8 @@ test_diff_symlinks_in_repo() {
 	got tree -r $testroot/repo -c $commit_id2 -i epsilon | \
 		grep 'beta.link@ -> ../gamma/delta$' | \
 		cut -d' ' -f 1 >> $testroot/stdout.expected
-	echo '--- epsilon/beta.link' >> $testroot/stdout.expected
-	echo '+++ epsilon/beta.link' >> $testroot/stdout.expected
+	printf '--- epsilon/beta.link\t\n' >> $testroot/stdout.expected
+	printf '+++ epsilon/beta.link\t\n' >> $testroot/stdout.expected
 	echo '@@ -1 +1 @@' >> $testroot/stdout.expected
 	echo '-../beta' >> $testroot/stdout.expected
 	echo '\ No newline at end of file' >> $testroot/stdout.expected
@@ -912,8 +986,8 @@ test_diff_symlinks_in_repo() {
 	got tree -r $testroot/repo -c $commit_id2 -i | \
 		grep 'epsilon.link@ -> gamma$' | \
 		cut -d' ' -f 1 >> $testroot/stdout.expected
-	echo '--- epsilon.link' >> $testroot/stdout.expected
-	echo '+++ epsilon.link' >> $testroot/stdout.expected
+	printf '--- epsilon.link\t\n' >> $testroot/stdout.expected
+	printf '+++ epsilon.link\t\n' >> $testroot/stdout.expected
 	echo '@@ -1 +1 @@' >> $testroot/stdout.expected
 	echo '-epsilon' >> $testroot/stdout.expected
 	echo '\ No newline at end of file' >> $testroot/stdout.expected
@@ -925,8 +999,8 @@ test_diff_symlinks_in_repo() {
 		cut -d' ' -f 1 | sed -e 's/$/ (mode 120000)/' \
 		>> $testroot/stdout.expected
 	echo 'blob + /dev/null' >> $testroot/stdout.expected
-	echo '--- nonexistent.link' >> $testroot/stdout.expected
-	echo '+++ /dev/null' >> $testroot/stdout.expected
+	printf '--- nonexistent.link\t\n' >> $testroot/stdout.expected
+	printf '+++ /dev/null\t\n' >> $testroot/stdout.expected
 	echo '@@ -1 +0,0 @@' >> $testroot/stdout.expected
 	echo '-nonexistent' >> $testroot/stdout.expected
 	echo '\ No newline at end of file' >> $testroot/stdout.expected
@@ -936,8 +1010,8 @@ test_diff_symlinks_in_repo() {
 		grep 'zeta.link@ -> epsilon/zeta$' | \
 		cut -d' ' -f 1 | sed -e 's/$/ (mode 120000)/' \
 		>> $testroot/stdout.expected
-	echo '--- /dev/null' >> $testroot/stdout.expected
-	echo '+++ zeta.link' >> $testroot/stdout.expected
+	printf '--- /dev/null\t\n' >> $testroot/stdout.expected
+	printf '+++ zeta.link\t\n' >> $testroot/stdout.expected
 	echo '@@ -0,0 +1 @@' >> $testroot/stdout.expected
 	echo '+epsilon/zeta' >> $testroot/stdout.expected
 	echo '\ No newline at end of file' >> $testroot/stdout.expected
@@ -986,8 +1060,8 @@ test_diff_binary_files() {
 	echo "commit - $head_rev" >> $testroot/stdout.expected
 	echo 'blob - /dev/null' >> $testroot/stdout.expected
 	echo 'file + foo (mode 644)' >> $testroot/stdout.expected
-	echo '--- /dev/null' >> $testroot/stdout.expected
-	echo '+++ foo' >> $testroot/stdout.expected
+	printf '--- /dev/null\t\n' >> $testroot/stdout.expected
+	printf '+++ foo\t\n' >> $testroot/stdout.expected
 	echo '@@ -0,0 +1 @@' >> $testroot/stdout.expected
 	printf '+\377\377\0\0\377\377\0\0\n' >> $testroot/stdout.expected
 	printf '\\ No newline at end of file\n' >> $testroot/stdout.expected
@@ -1013,8 +1087,8 @@ test_diff_binary_files() {
 	got tree -r $testroot/repo -i | grep 'foo$' | cut -d' ' -f 1 \
 		>> $testroot/stdout.expected
 	echo 'file + foo' >> $testroot/stdout.expected
-	echo '--- foo' >> $testroot/stdout.expected
-	echo '+++ foo' >> $testroot/stdout.expected
+	printf '--- foo\t\n' >> $testroot/stdout.expected
+	printf '+++ foo\t\n' >> $testroot/stdout.expected
 	echo '@@ -1 +1 @@' >> $testroot/stdout.expected
 	printf -- '-\377\377\0\0\377\377\0\0\n' >> $testroot/stdout.expected
 	printf '\\ No newline at end of file\n' >> $testroot/stdout.expected
@@ -1058,21 +1132,21 @@ test_diff_commits() {
 	echo "commit + $commit_id1" >> $testroot/stdout.expected
 	echo "blob - $alpha_id0" >> $testroot/stdout.expected
 	echo "blob + $alpha_id1" >> $testroot/stdout.expected
-	echo '--- alpha' >> $testroot/stdout.expected
-	echo '+++ alpha' >> $testroot/stdout.expected
+	printf '--- alpha\t\n' >> $testroot/stdout.expected
+	printf '+++ alpha\t\n' >> $testroot/stdout.expected
 	echo '@@ -1 +1 @@' >> $testroot/stdout.expected
 	echo '-alpha' >> $testroot/stdout.expected
 	echo '+modified alpha' >> $testroot/stdout.expected
 	echo "blob - $beta_id0 (mode 644)" >> $testroot/stdout.expected
 	echo 'blob + /dev/null' >> $testroot/stdout.expected
-	echo '--- beta' >> $testroot/stdout.expected
-	echo '+++ /dev/null' >> $testroot/stdout.expected
+	printf '--- beta\t\n' >> $testroot/stdout.expected
+	printf '+++ /dev/null\t\n' >> $testroot/stdout.expected
 	echo '@@ -1 +0,0 @@' >> $testroot/stdout.expected
 	echo '-beta' >> $testroot/stdout.expected
 	echo 'blob - /dev/null' >> $testroot/stdout.expected
 	echo "blob + $new_id1 (mode 644)" >> $testroot/stdout.expected
-	echo '--- /dev/null' >> $testroot/stdout.expected
-	echo '+++ new' >> $testroot/stdout.expected
+	printf '--- /dev/null\t\n' >> $testroot/stdout.expected
+	printf '+++ new\t\n' >> $testroot/stdout.expected
 	echo '@@ -0,0 +1 @@' >> $testroot/stdout.expected
 	echo '+new file' >> $testroot/stdout.expected
 
@@ -1102,21 +1176,21 @@ test_diff_commits() {
 	echo "commit + $commit_id1" >> $testroot/stdout.expected
 	echo "blob - $alpha_id0" >> $testroot/stdout.expected
 	echo "blob + $alpha_id1" >> $testroot/stdout.expected
-	echo '--- alpha' >> $testroot/stdout.expected
-	echo '+++ alpha' >> $testroot/stdout.expected
+	printf '--- alpha\t\n' >> $testroot/stdout.expected
+	printf '+++ alpha\t\n' >> $testroot/stdout.expected
 	echo '@@ -1 +1 @@' >> $testroot/stdout.expected
 	echo '-alpha' >> $testroot/stdout.expected
 	echo '+modified alpha' >> $testroot/stdout.expected
 	echo "blob - $beta_id0 (mode 644)" >> $testroot/stdout.expected
 	echo 'blob + /dev/null' >> $testroot/stdout.expected
-	echo '--- beta' >> $testroot/stdout.expected
-	echo '+++ /dev/null' >> $testroot/stdout.expected
+	printf '--- beta\t\n' >> $testroot/stdout.expected
+	printf '+++ /dev/null\t\n' >> $testroot/stdout.expected
 	echo '@@ -1 +0,0 @@' >> $testroot/stdout.expected
 	echo '-beta' >> $testroot/stdout.expected
 	echo 'blob - /dev/null' >> $testroot/stdout.expected
 	echo "blob + $new_id1 (mode 644)" >> $testroot/stdout.expected
-	echo '--- /dev/null' >> $testroot/stdout.expected
-	echo '+++ new' >> $testroot/stdout.expected
+	printf '--- /dev/null\t\n' >> $testroot/stdout.expected
+	printf '+++ new\t\n' >> $testroot/stdout.expected
 	echo '@@ -0,0 +1 @@' >> $testroot/stdout.expected
 	echo '+new file' >> $testroot/stdout.expected
 	(cd $testroot/wt && got diff -c $commit_id0 -c $commit_id1 \
@@ -1135,8 +1209,8 @@ test_diff_commits() {
 	echo "commit + $commit_id1" >> $testroot/stdout.expected
 	echo "blob - $alpha_id0" >> $testroot/stdout.expected
 	echo "blob + $alpha_id1" >> $testroot/stdout.expected
-	echo '--- alpha' >> $testroot/stdout.expected
-	echo '+++ alpha' >> $testroot/stdout.expected
+	printf '--- alpha\t\n' >> $testroot/stdout.expected
+	printf '+++ alpha\t\n' >> $testroot/stdout.expected
 	echo '@@ -1 +1 @@' >> $testroot/stdout.expected
 	echo '-alpha' >> $testroot/stdout.expected
 	echo '+modified alpha' >> $testroot/stdout.expected
@@ -1165,14 +1239,14 @@ test_diff_commits() {
 	echo "commit + $commit_id1" >> $testroot/stdout.expected
 	echo "blob - $beta_id0 (mode 644)" >> $testroot/stdout.expected
 	echo 'blob + /dev/null' >> $testroot/stdout.expected
-	echo '--- beta' >> $testroot/stdout.expected
-	echo '+++ /dev/null' >> $testroot/stdout.expected
+	printf '--- beta\t\n' >> $testroot/stdout.expected
+	printf '+++ /dev/null\t\n' >> $testroot/stdout.expected
 	echo '@@ -1 +0,0 @@' >> $testroot/stdout.expected
 	echo '-beta' >> $testroot/stdout.expected
 	echo 'blob - /dev/null' >> $testroot/stdout.expected
 	echo "blob + $new_id1 (mode 644)" >> $testroot/stdout.expected
-	echo '--- /dev/null' >> $testroot/stdout.expected
-	echo '+++ new' >> $testroot/stdout.expected
+	printf '--- /dev/null\t\n' >> $testroot/stdout.expected
+	printf '+++ new\t\n' >> $testroot/stdout.expected
 	echo '@@ -0,0 +1 @@' >> $testroot/stdout.expected
 	echo '+new file' >> $testroot/stdout.expected
 	(cd $testroot/repo && got diff -c $commit_id0 -c $commit_id1 \
@@ -1330,8 +1404,8 @@ test_diff_crlf() {
 	printf 'one\r\ntwain\r\nthree\r\n' > $testroot/wt/crlf
 	(cd $testroot/wt && got diff | sed -n '/^---/,$l' > $testroot/stdout)
 	cat <<\EOF > $testroot/stdout.expected
---- crlf$
-+++ crlf$
+--- crlf\t$
++++ crlf\t$
 @@ -1,3 +1,3 @@$
  one\r$
 -two\r$
@@ -1379,8 +1453,8 @@ path + $testroot/wt
 commit - $commit_id
 blob - /dev/null
 file + xfile (mode 755)
---- /dev/null
-+++ xfile
+--- /dev/null$(printf '\t')
++++ xfile$(printf '\t')
 @@ -0,0 +1 @@
 +xfile
 EOF
@@ -1432,21 +1506,21 @@ EOF
 	echo "commit + $commit_id1" >> $testroot/stdout.expected
 	echo "blob - $alpha_id0" >> $testroot/stdout.expected
 	echo "blob + $alpha_id1" >> $testroot/stdout.expected
-	echo '--- alpha' >> $testroot/stdout.expected
-	echo '+++ alpha' >> $testroot/stdout.expected
+	printf '--- alpha\t\n' >> $testroot/stdout.expected
+	printf '+++ alpha\t\n' >> $testroot/stdout.expected
 	echo '@@ -1 +1 @@' >> $testroot/stdout.expected
 	echo '-alpha' >> $testroot/stdout.expected
 	echo '+modified alpha' >> $testroot/stdout.expected
 	echo "blob - $beta_id0 (mode 644)" >> $testroot/stdout.expected
 	echo 'blob + /dev/null' >> $testroot/stdout.expected
-	echo '--- beta' >> $testroot/stdout.expected
-	echo '+++ /dev/null' >> $testroot/stdout.expected
+	printf '--- beta\t\n' >> $testroot/stdout.expected
+	printf '+++ /dev/null\t\n' >> $testroot/stdout.expected
 	echo '@@ -1 +0,0 @@' >> $testroot/stdout.expected
 	echo '-beta' >> $testroot/stdout.expected
 	echo 'blob - /dev/null' >> $testroot/stdout.expected
 	echo "blob + $new_id1 (mode 644)" >> $testroot/stdout.expected
-	echo '--- /dev/null' >> $testroot/stdout.expected
-	echo '+++ new' >> $testroot/stdout.expected
+	printf '--- /dev/null\t\n' >> $testroot/stdout.expected
+	printf '+++ new\t\n' >> $testroot/stdout.expected
 	echo '@@ -0,0 +1 @@' >> $testroot/stdout.expected
 	echo '+new file' >> $testroot/stdout.expected
 
@@ -1486,21 +1560,21 @@ EOF
 	echo "commit + $commit_id1" >> $testroot/stdout.expected
 	echo "blob - $alpha_id0" >> $testroot/stdout.expected
 	echo "blob + $alpha_id1" >> $testroot/stdout.expected
-	echo '--- alpha' >> $testroot/stdout.expected
-	echo '+++ alpha' >> $testroot/stdout.expected
+	printf '--- alpha\t\n' >> $testroot/stdout.expected
+	printf '+++ alpha\t\n' >> $testroot/stdout.expected
 	echo '@@ -1 +1 @@' >> $testroot/stdout.expected
 	echo '-alpha' >> $testroot/stdout.expected
 	echo '+modified alpha' >> $testroot/stdout.expected
 	echo "blob - $beta_id0 (mode 644)" >> $testroot/stdout.expected
 	echo 'blob + /dev/null' >> $testroot/stdout.expected
-	echo '--- beta' >> $testroot/stdout.expected
-	echo '+++ /dev/null' >> $testroot/stdout.expected
+	printf '--- beta\t\n' >> $testroot/stdout.expected
+	printf '+++ /dev/null\t\n' >> $testroot/stdout.expected
 	echo '@@ -1 +0,0 @@' >> $testroot/stdout.expected
 	echo '-beta' >> $testroot/stdout.expected
 	echo 'blob - /dev/null' >> $testroot/stdout.expected
 	echo "blob + $new_id1 (mode 644)" >> $testroot/stdout.expected
-	echo '--- /dev/null' >> $testroot/stdout.expected
-	echo '+++ new' >> $testroot/stdout.expected
+	printf '--- /dev/null\t\n' >> $testroot/stdout.expected
+	printf '+++ new\t\n' >> $testroot/stdout.expected
 	echo '@@ -0,0 +1 @@' >> $testroot/stdout.expected
 	echo '+new file' >> $testroot/stdout.expected
 	(cd $testroot/wt && got diff -d -c $commit_id0 -c $commit_id1 \
@@ -1527,8 +1601,8 @@ EOF
 	echo "commit + $commit_id1" >> $testroot/stdout.expected
 	echo "blob - $alpha_id0" >> $testroot/stdout.expected
 	echo "blob + $alpha_id1" >> $testroot/stdout.expected
-	echo '--- alpha' >> $testroot/stdout.expected
-	echo '+++ alpha' >> $testroot/stdout.expected
+	printf '--- alpha\t\n' >> $testroot/stdout.expected
+	printf '+++ alpha\t\n' >> $testroot/stdout.expected
 	echo '@@ -1 +1 @@' >> $testroot/stdout.expected
 	echo '-alpha' >> $testroot/stdout.expected
 	echo '+modified alpha' >> $testroot/stdout.expected
@@ -1567,14 +1641,14 @@ EOF
 	echo "commit + $commit_id1" >> $testroot/stdout.expected
 	echo "blob - $beta_id0 (mode 644)" >> $testroot/stdout.expected
 	echo 'blob + /dev/null' >> $testroot/stdout.expected
-	echo '--- beta' >> $testroot/stdout.expected
-	echo '+++ /dev/null' >> $testroot/stdout.expected
+	printf '--- beta\t\n' >> $testroot/stdout.expected
+	printf '+++ /dev/null\t\n' >> $testroot/stdout.expected
 	echo '@@ -1 +0,0 @@' >> $testroot/stdout.expected
 	echo '-beta' >> $testroot/stdout.expected
 	echo 'blob - /dev/null' >> $testroot/stdout.expected
 	echo "blob + $new_id1 (mode 644)" >> $testroot/stdout.expected
-	echo '--- /dev/null' >> $testroot/stdout.expected
-	echo '+++ new' >> $testroot/stdout.expected
+	printf '--- /dev/null\t\n' >> $testroot/stdout.expected
+	printf '+++ new\t\n' >> $testroot/stdout.expected
 	echo '@@ -0,0 +1 @@' >> $testroot/stdout.expected
 	echo '+new file' >> $testroot/stdout.expected
 	(cd $testroot/repo && got diff -d -c $commit_id0 -c $commit_id1 \
@@ -1621,8 +1695,8 @@ EOF
 	got tree -r $testroot/repo -i | grep 'alpha$' | cut -d' ' -f 1 \
 		>> $testroot/stdout.expected
 	echo 'file + alpha' >> $testroot/stdout.expected
-	echo '--- alpha' >> $testroot/stdout.expected
-	echo '+++ alpha' >> $testroot/stdout.expected
+	printf '--- alpha\t\n' >> $testroot/stdout.expected
+	printf '+++ alpha\t\n' >> $testroot/stdout.expected
 	echo '@@ -1 +1 @@' >> $testroot/stdout.expected
 	echo '-alpha' >> $testroot/stdout.expected
 	echo '+modified alpha' >> $testroot/stdout.expected
@@ -1631,15 +1705,15 @@ EOF
 	got tree -r $testroot/repo -i | grep 'beta$' | cut -d' ' -f 1 \
 		>> $testroot/stdout.expected
 	echo 'file + /dev/null' >> $testroot/stdout.expected
-	echo '--- beta' >> $testroot/stdout.expected
-	echo '+++ /dev/null' >> $testroot/stdout.expected
+	printf '--- beta\t\n' >> $testroot/stdout.expected
+	printf '+++ /dev/null\t\n' >> $testroot/stdout.expected
 	echo '@@ -1 +0,0 @@' >> $testroot/stdout.expected
 	echo '-beta' >> $testroot/stdout.expected
 	echo "commit - $head_rev" >> $testroot/stdout.expected
 	echo 'blob - /dev/null' >> $testroot/stdout.expected
 	echo 'file + new (mode 644)' >> $testroot/stdout.expected
-	echo '--- /dev/null' >> $testroot/stdout.expected
-	echo '+++ new' >> $testroot/stdout.expected
+	printf '--- /dev/null\t\n' >> $testroot/stdout.expected
+	printf '+++ new\t\n' >> $testroot/stdout.expected
 	echo '@@ -0,0 +1 @@' >> $testroot/stdout.expected
 	echo '+new file' >> $testroot/stdout.expected
 
@@ -1673,8 +1747,8 @@ EOF
 	got tree -r $testroot/repo -i | grep 'alpha$' | cut -d' ' -f 1 \
 		>> $testroot/stdout.expected
 	echo 'file + alpha' >> $testroot/stdout.expected
-	echo '--- alpha' >> $testroot/stdout.expected
-	echo '+++ alpha' >> $testroot/stdout.expected
+	printf '--- alpha\t\n' >> $testroot/stdout.expected
+	printf '+++ alpha\t\n' >> $testroot/stdout.expected
 	echo '@@ -1 +1 @@' >> $testroot/stdout.expected
 	echo '-alpha' >> $testroot/stdout.expected
 	echo '+modified alpha' >> $testroot/stdout.expected
@@ -1683,8 +1757,8 @@ EOF
 	got tree -r $testroot/repo -i | grep 'beta$' | cut -d' ' -f 1 \
 		>> $testroot/stdout.expected
 	echo 'file + /dev/null' >> $testroot/stdout.expected
-	echo '--- beta' >> $testroot/stdout.expected
-	echo '+++ /dev/null' >> $testroot/stdout.expected
+	printf '--- beta\t\n' >> $testroot/stdout.expected
+	printf '+++ /dev/null\t\n' >> $testroot/stdout.expected
 	echo '@@ -1 +0,0 @@' >> $testroot/stdout.expected
 	echo '-beta' >> $testroot/stdout.expected
 	echo "commit - $head_rev" >> $testroot/stdout.expected
@@ -1692,16 +1766,16 @@ EOF
 	got tree -r $testroot/repo -i epsilon | grep 'zeta$' | cut -d' ' -f 1 \
 		>> $testroot/stdout.expected
 	echo 'file + epsilon/zeta' >> $testroot/stdout.expected
-	echo '--- epsilon/zeta' >> $testroot/stdout.expected
-	echo '+++ epsilon/zeta' >> $testroot/stdout.expected
+	printf '--- epsilon/zeta\t\n' >> $testroot/stdout.expected
+	printf '+++ epsilon/zeta\t\n' >> $testroot/stdout.expected
 	echo '@@ -1 +1 @@' >> $testroot/stdout.expected
 	echo '-zeta' >> $testroot/stdout.expected
 	echo '+modified zeta' >> $testroot/stdout.expected
 	echo "commit - $head_rev" >> $testroot/stdout.expected
 	echo 'blob - /dev/null' >> $testroot/stdout.expected
 	echo 'file + new (mode 644)' >> $testroot/stdout.expected
-	echo '--- /dev/null' >> $testroot/stdout.expected
-	echo '+++ new' >> $testroot/stdout.expected
+	printf '--- /dev/null\t\n' >> $testroot/stdout.expected
+	printf '+++ new\t\n' >> $testroot/stdout.expected
 	echo '@@ -0,0 +1 @@' >> $testroot/stdout.expected
 	echo '+new file' >> $testroot/stdout.expected
 
@@ -1756,15 +1830,15 @@ EOF
 	echo "commit - $head_rev" >> $testroot/stdout.expected
 	echo 'blob - /dev/null' >> $testroot/stdout.expected
 	echo 'file + master (mode 644)' >> $testroot/stdout.expected
-	echo '--- /dev/null' >> $testroot/stdout.expected
-	echo '+++ master' >> $testroot/stdout.expected
+	printf '--- /dev/null\t\n' >> $testroot/stdout.expected
+	printf '+++ master\t\n' >> $testroot/stdout.expected
 	echo '@@ -0,0 +1 @@' >> $testroot/stdout.expected
 	echo '+master' >> $testroot/stdout.expected
 	echo "commit - $head_rev" >> $testroot/stdout.expected
 	echo 'blob - /dev/null' >> $testroot/stdout.expected
 	echo 'file + new (mode 644)' >> $testroot/stdout.expected
-	echo '--- /dev/null' >> $testroot/stdout.expected
-	echo '+++ new' >> $testroot/stdout.expected
+	printf '--- /dev/null\t\n' >> $testroot/stdout.expected
+	printf '+++ new\t\n' >> $testroot/stdout.expected
 	echo '@@ -0,0 +1 @@' >> $testroot/stdout.expected
 	echo '+new file' >> $testroot/stdout.expected
 	cmp -s $testroot/stdout.expected $testroot/stdout
@@ -1797,8 +1871,8 @@ diffstat $alpha_blobid $alpha_new_blobid
 
 blob - $alpha_blobid
 blob + $alpha_new_blobid
---- $alpha_blobid
-+++ $alpha_new_blobid
+--- $alpha_blobid$(printf '\t')
++++ $alpha_new_blobid$(printf '\t')
 @@ -1 +1 @@
 -alpha
 +modified alpha
@@ -1891,41 +1965,41 @@ test_diff_long_path_diffstat() {
 	commit + $(cd "$testroot/wt" && got br -l | fgrep '*' | cut -d' ' -f3)
 	blob - $blobid_alpha
 	blob + $(get_blob_id "$testroot/repo" "" alpha longpath)
-	--- alpha
-	+++ alpha
+	--- alpha$(printf '\t')
+	+++ alpha$(printf '\t')
 	@@ -1 +1 @@
 	-alpha
 	+xalpha
 	blob - $blobid_beta
 	blob + $(get_blob_id "$testroot/repo" "" beta longpath)
-	--- beta
-	+++ beta
+	--- beta$(printf '\t')
+	+++ beta$(printf '\t')
 	@@ -1 +1 @@
 	-beta
 	+xbeta
 	blob - $blobid_zeta
 	blob + $(get_blob_id "$testroot/repo" "epsilon" zeta longpath)
-	--- epsilon/zeta
-	+++ epsilon/zeta
+	--- epsilon/zeta$(printf '\t')
+	+++ epsilon/zeta$(printf '\t')
 	@@ -1 +1 @@
 	-zeta
 	+xzeta
 	blob - /dev/null
 	blob + $blobid_longerpath (mode 644)
-	--- /dev/null
-	+++ $longerpath
+	--- /dev/null$(printf '\t')
+	+++ $longerpath$(printf '\t')
 	@@ -0,0 +1 @@
 	+longerpath
 	blob - /dev/null
 	blob + $blobid_longpath (mode 644)
-	--- /dev/null
-	+++ $longpath
+	--- /dev/null$(printf '\t')
+	+++ $longpath$(printf '\t')
 	@@ -0,0 +1 @@
 	+longpath
 	blob - $blobid_delta
 	blob + $(get_blob_id "$testroot/repo" "gamma" delta longpath)
-	--- gamma/delta
-	+++ gamma/delta
+	--- gamma/delta$(printf '\t')
+	+++ gamma/delta$(printf '\t')
 	@@ -1 +1 @@
 	-delta
 	+xdelta
@@ -1967,14 +2041,14 @@ commit - $commit_id0
 commit + $commit_id1
 blob - $alpha_blobid (mode 644)
 blob + /dev/null
---- alpha
-+++ /dev/null
+--- alpha$(printf '\t')
++++ /dev/null$(printf '\t')
 @@ -1 +0,0 @@
 -alpha
 blob - /dev/null
 blob + $alpha_eta_blobid (mode 644)
---- /dev/null
-+++ alpha/eta
+--- /dev/null$(printf '\t')
++++ alpha/eta$(printf '\t')
 @@ -0,0 +1 @@
 +eta
 EOF
@@ -2026,7 +2100,7 @@ EOF
 }
 
 test_diff_dir_to_file() {
-	local testroot=`test_init diff_file_to_dir`
+	local testroot=`test_init diff_dir_to_file`
 	local commit_id0=`git_show_head $testroot/repo`
 	local epsilon_zeta_blobid=`get_blob_id $testroot/repo epsilon zeta`
 
@@ -2050,14 +2124,14 @@ commit - $commit_id0
 commit + $commit_id1
 blob - $epsilon_zeta_blobid (mode 644)
 blob + /dev/null
---- epsilon/zeta
-+++ /dev/null
+--- epsilon/zeta$(printf '\t')
++++ /dev/null$(printf '\t')
 @@ -1 +0,0 @@
 -zeta
 blob - /dev/null
 blob + $epsilon_blobid (mode 644)
---- /dev/null
-+++ epsilon
+--- /dev/null$(printf '\t')
++++ epsilon$(printf '\t')
 @@ -0,0 +1 @@
 +epsilon
 EOF
@@ -2128,8 +2202,8 @@ commit - /dev/null
 commit + $commit_id
 blob - /dev/null
 blob + $alpha_blobid (mode 644)
---- /dev/null
-+++ alpha
+--- /dev/null$(printf '\t')
++++ alpha$(printf '\t')
 @@ -0,0 +1 @@
 +alpha
 EOF
@@ -2215,8 +2289,8 @@ test_diff_commit_keywords() {
 	echo "commit + $(pop_idx 8 $@)" >> $testroot/stdout.expected
 	echo "blob - $(pop_idx 4 $beta_ids)" >> $testroot/stdout.expected
 	echo "blob + $(pop_idx 5 $beta_ids)" >> $testroot/stdout.expected
-	echo '--- beta' >> $testroot/stdout.expected
-	echo '+++ beta' >> $testroot/stdout.expected
+	printf '--- beta\t\n' >> $testroot/stdout.expected
+	printf '+++ beta\t\n' >> $testroot/stdout.expected
 	echo '@@ -1 +1 @@' >> $testroot/stdout.expected
 	echo '-beta change 5' >> $testroot/stdout.expected
 	echo '+beta change 7' >> $testroot/stdout.expected
@@ -2251,8 +2325,8 @@ test_diff_commit_keywords() {
 	echo "commit + $(pop_idx 2 $@)" >> $testroot/stdout.expected
 	echo "blob - $(pop_idx 1 $beta_ids)" >> $testroot/stdout.expected
 	echo "blob + $(pop_idx 2 $beta_ids)" >> $testroot/stdout.expected
-	echo '--- beta' >> $testroot/stdout.expected
-	echo '+++ beta' >> $testroot/stdout.expected
+	printf '--- beta\t\n' >> $testroot/stdout.expected
+	printf '+++ beta\t\n' >> $testroot/stdout.expected
 	echo '@@ -1 +1 @@' >> $testroot/stdout.expected
 	echo '-beta' >> $testroot/stdout.expected
 	echo '+beta change 1' >> $testroot/stdout.expected
@@ -2279,8 +2353,8 @@ test_diff_commit_keywords() {
 	echo "commit + $(pop_idx 4 $@)" >> $testroot/stdout.expected
 	echo "blob - $(pop_idx 2 $beta_ids)" >> $testroot/stdout.expected
 	echo "blob + $(pop_idx 3 $beta_ids)" >> $testroot/stdout.expected
-	echo '--- beta' >> $testroot/stdout.expected
-	echo '+++ beta' >> $testroot/stdout.expected
+	printf '--- beta\t\n' >> $testroot/stdout.expected
+	printf '+++ beta\t\n' >> $testroot/stdout.expected
 	echo '@@ -1 +1 @@' >> $testroot/stdout.expected
 	echo '-beta change 1' >> $testroot/stdout.expected
 	echo '+beta change 3' >> $testroot/stdout.expected
@@ -2308,8 +2382,8 @@ test_diff_commit_keywords() {
 	echo "commit + $(pop_idx 9 $@)" >> $testroot/stdout.expected
 	echo "blob - $(pop_idx 4 $alpha_ids)" >> $testroot/stdout.expected
 	echo "blob + $(pop_idx 5 $alpha_ids)" >> $testroot/stdout.expected
-	echo '--- alpha' >> $testroot/stdout.expected
-	echo '+++ alpha' >> $testroot/stdout.expected
+	printf '--- alpha\t\n' >> $testroot/stdout.expected
+	printf '+++ alpha\t\n' >> $testroot/stdout.expected
 	echo '@@ -1 +1 @@' >> $testroot/stdout.expected
 	echo '-alpha change 6' >> $testroot/stdout.expected
 	echo '+alpha change 8' >> $testroot/stdout.expected
@@ -2336,15 +2410,15 @@ test_diff_commit_keywords() {
 	echo "commit + $(pop_idx 9 $@)" >> $testroot/stdout.expected
 	echo "blob - $(pop_idx 2 $alpha_ids)" >> $testroot/stdout.expected
 	echo "blob + $(pop_idx 5 $alpha_ids)" >> $testroot/stdout.expected
-	echo '--- alpha' >> $testroot/stdout.expected
-	echo '+++ alpha' >> $testroot/stdout.expected
+	printf '--- alpha\t\n' >> $testroot/stdout.expected
+	printf '+++ alpha\t\n' >> $testroot/stdout.expected
 	echo '@@ -1 +1 @@' >> $testroot/stdout.expected
 	echo '-alpha change 2' >> $testroot/stdout.expected
 	echo '+alpha change 8' >> $testroot/stdout.expected
 	echo "blob - $(pop_idx 2 $beta_ids)" >> $testroot/stdout.expected
 	echo "blob + $(pop_idx 5 $beta_ids)" >> $testroot/stdout.expected
-	echo '--- beta' >> $testroot/stdout.expected
-	echo '+++ beta' >> $testroot/stdout.expected
+	printf '--- beta\t\n' >> $testroot/stdout.expected
+	printf '+++ beta\t\n' >> $testroot/stdout.expected
 	echo '@@ -1 +1 @@' >> $testroot/stdout.expected
 	echo '-beta change 1' >> $testroot/stdout.expected
 	echo '+beta change 7' >> $testroot/stdout.expected
@@ -2371,15 +2445,15 @@ test_diff_commit_keywords() {
 	echo "commit + $(pop_idx 8 $@)" >> $testroot/stdout.expected
 	echo "blob - $(pop_idx 3 $alpha_ids)" >> $testroot/stdout.expected
 	echo "blob + $(pop_idx 4 $alpha_ids)" >> $testroot/stdout.expected
-	echo '--- alpha' >> $testroot/stdout.expected
-	echo '+++ alpha' >> $testroot/stdout.expected
+	printf '--- alpha\t\n' >> $testroot/stdout.expected
+	printf '+++ alpha\t\n' >> $testroot/stdout.expected
 	echo '@@ -1 +1 @@' >> $testroot/stdout.expected
 	echo '-alpha change 4' >> $testroot/stdout.expected
 	echo '+alpha change 6' >> $testroot/stdout.expected
 	echo "blob - $(pop_idx 4 $beta_ids)" >> $testroot/stdout.expected
 	echo "blob + $(pop_idx 5 $beta_ids)" >> $testroot/stdout.expected
-	echo '--- beta' >> $testroot/stdout.expected
-	echo '+++ beta' >> $testroot/stdout.expected
+	printf '--- beta\t\n' >> $testroot/stdout.expected
+	printf '+++ beta\t\n' >> $testroot/stdout.expected
 	echo '@@ -1 +1 @@' >> $testroot/stdout.expected
 	echo '-beta change 5' >> $testroot/stdout.expected
 	echo '+beta change 7' >> $testroot/stdout.expected
@@ -2448,24 +2522,24 @@ test_diff_mixed_worktree() {
 	commit - $baseid_alpha
 	blob - $blobid_alpha
 	file + alpha
-	--- alpha
-	+++ alpha
+	--- alpha$(printf '\t')
+	+++ alpha$(printf '\t')
 	@@ -1 +1 @@
 	-'alpha
 	+alpha
 	commit - $baseid_beta
 	blob - $blobid_beta
 	file + beta
-	--- beta
-	+++ beta
+	--- beta$(printf '\t')
+	+++ beta$(printf '\t')
 	@@ -1 +1 @@
 	-beta
 	+'beta
 	commit - $baseid_new
 	blob - /dev/null
 	file + new (mode 644)
-	--- /dev/null
-	+++ new
+	--- /dev/null$(printf '\t')
+	+++ new$(printf '\t')
 	@@ -0,0 +1 @@
 	+new
 	EOF
@@ -2490,16 +2564,16 @@ test_diff_mixed_worktree() {
 	commit - $baseid_alpha
 	blob - $blobid_alpha
 	blob + $stageid_alpha
-	--- alpha
-	+++ alpha
+	--- alpha$(printf '\t')
+	+++ alpha$(printf '\t')
 	@@ -1 +1 @@
 	-'alpha
 	+alpha
 	commit - $baseid_beta
 	blob - $blobid_beta
 	blob + $stageid_beta
-	--- beta
-	+++ beta
+	--- beta$(printf '\t')
+	+++ beta$(printf '\t')
 	@@ -1 +1 @@
 	-beta
 	+'beta
@@ -2519,6 +2593,7 @@ test_diff_mixed_worktree() {
 
 test_parseargs "$@"
 run_test test_diff_basic
+run_test test_diff_filename_with_whitespaces
 run_test test_diff_shows_conflict
 run_test test_diff_tag
 run_test test_diff_lightweight_tag

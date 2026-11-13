@@ -1363,8 +1363,8 @@ EOF
 	fi
 
 	cat > $testroot/diff.expected <<EOF
---- reference.c
-+++ reference.c
+--- reference.c$(printf '\t')
++++ reference.c$(printf '\t')
 @@ -250,6 +250,7 @@ got_ref_list_free(struct got_reflist_head *refs)
  
          while ((re = TAILQ_FIRST(refs))) {
