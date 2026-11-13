@@ -16,9 +16,7 @@
 
 #include "got_compat.h"
 
-int
+void
 enter_chroot(const char *path)
 {
-	(void)path;
-	return 0;
 }

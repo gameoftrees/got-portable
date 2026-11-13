@@ -22,7 +22,7 @@
 
 #include "log.h"
 
-int
+void
 enter_chroot(const char *path)
 {
 	log_info("chroot into %s", path);
@@ -30,6 +30,4 @@ enter_chroot(const char *path)
 		fatal("chroot");
 	if (chdir("/") == -1)
 		fatal("chdir(\"/\")");
-
-	return 1;
 }

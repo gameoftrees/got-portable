@@ -3044,7 +3044,7 @@ start_child(enum gotd_procid proc_id, const char *repo_path,
     char *argv0, const char *confpath, const char *secretspath,
     int fd, int daemonize, int verbosity)
 {
-	const char	*argv[13];
+	const char	*argv[15];
 	int		 argc = 0;
 	pid_t		 pid;
 
@@ -3096,6 +3096,9 @@ start_child(enum gotd_procid proc_id, const char *repo_path,
 
 	argv[argc++] = "-f";
 	argv[argc++] = confpath;
+
+	argv[argc++] = "-U";
+	argv[argc++] = gotd.user_name;
 
 	if (secretspath) {
 		argv[argc++] = "-s";
@@ -3485,7 +3488,7 @@ main(int argc, char **argv)
 
 	log_init(1, LOG_DAEMON); /* Log to stderr until daemonized. */
 
-	while ((ch = getopt_long(argc, argv, "df:nP:s:T:vV", longopts, NULL)) != -1) {
+	while ((ch = getopt_long(argc, argv, "df:nP:s:T:U:vV", longopts, NULL)) != -1) {
 		switch (ch) {
 		case 'd':
 			daemonize = 0;
@@ -3536,6 +3539,11 @@ main(int argc, char **argv)
 				errx(1, "unknown proc type %s", optarg);
 			}
 			break;
+		case 'U':
+			if (strlcpy(gotd.user_name, optarg,
+			    sizeof(gotd.user_name)) >= sizeof(gotd.user_name))
+				fatal("username too long: %s", optarg);
+			break;
 		case 'v':
 			if (verbosity < 3)
 				verbosity++;
@@ -3560,8 +3568,6 @@ main(int argc, char **argv)
 	}
 	if (geteuid() && proc_id == GOTD_PROC_GOTD)
 		fatalx("need root privileges");
-	if (geteuid() == 0 && proc_id != GOTD_PROC_GOTD)
-		fatalx("must not run as root");
 
 	if (proc_id == GOTD_PROC_GOTD) {
 		const char *p = secretspath ? secretspath : GOTD_SECRETS_PATH;
@@ -3746,6 +3752,15 @@ main(int argc, char **argv)
 		close(GOTD_FILENO_MSG_PIPE);
 
 		reload_reset();
+	} else {
+		pw = getpwnam(gotd.user_name);
+		if (pw == NULL) {
+			uid = strtonum(gotd.user_name, 0, UINT_MAX - 1, &errstr);
+			if (errstr == NULL)
+				pw = getpwuid(uid);
+		}
+		if (pw == NULL)
+			fatalx("user %s not found", gotd.user_name);
 	}
 
 	gotd.argv0 = argv0;
@@ -3800,18 +3815,10 @@ main(int argc, char **argv)
 
 	event_init();
 
-	if (proc_id == GOTD_PROC_RELOAD)
-		proc_id = GOTD_PROC_GOTD;
-
-	if (proc_id == GOTD_PROC_GOTD) {
-		/* Drop root privileges. */
-		if (setgid(pw->pw_gid) == -1)
-			fatal("setgid %d failed", pw->pw_gid);
-		if (setuid(pw->pw_uid) == -1)
-			fatal("setuid %d failed", pw->pw_uid);
-	}
-
 	switch (proc_id) {
+	case GOTD_PROC_RELOAD:
+		proc_id = GOTD_PROC_GOTD;
+		/* FALLTHOUGH */
 	case GOTD_PROC_GOTD:
 		if (verbosity) {
 			log_info("socket: %s", gotd.unix_socket_path);
@@ -3826,6 +3833,8 @@ main(int argc, char **argv)
 #endif
 		break;
 	case GOTD_PROC_LISTEN:
+		enter_chroot(pw->pw_dir);
+		drop_privs(pw);
 #ifndef PROFILE
 		/*
 		 * The "recvfd" promise is only needed during setup and
@@ -3839,11 +3848,11 @@ main(int argc, char **argv)
 		 * sockets by revoking all filesystem access via unveil(2).
 		 */
 		apply_unveil_none();
-
 		listen_main(title);
 		/* NOTREACHED */
 		break;
 	case GOTD_PROC_AUTH:
+		drop_privs(pw);
 #ifndef PROFILE
 		if (pledge("stdio getpw recvfd unix unveil", NULL) == -1)
 			err(1, "pledge");
@@ -3855,11 +3864,11 @@ main(int argc, char **argv)
 		 * files will still work since "getpw" bypasses unveil(2).
 		 */
 		apply_unveil_none();
-
 		auth_main(title);
 		/* NOTREACHED */
 		break;
 	case GOTD_PROC_SESSION_READ:
+		drop_privs(pw);
 #ifndef PROFILE
 		/*
 		 * The "recvfd" promise is only needed during setup and
@@ -3877,6 +3886,7 @@ main(int argc, char **argv)
 		tmp_fd = got_opentempfd();
 		if (tmp_fd == -1)
 			fatal("got_opentempfd");
+		drop_privs(pw);
 #ifndef PROFILE
 		/*
 		 * The "recvfd" promise is only needed during setup and
@@ -3893,22 +3903,17 @@ main(int argc, char **argv)
 		break;
 	case GOTD_PROC_REPO_READ:
 		set_max_datasize();
+		enter_chroot(repo_path);
+		free(repo_path);
+		repo_path = strdup("/");
+		if (repo_path == NULL)
+			fatal("strdup");
+		drop_privs(pw);
 #ifndef PROFILE
 		if (pledge("stdio rpath recvfd unveil", NULL) == -1)
 			err(1, "pledge");
 #endif
 		apply_unveil_repo_readonly(repo_path, 0);
-
-		if (enter_chroot(repo_path)) {
-			log_info("change repo path %s", repo_path);
-			free(repo_path);
-			repo_path = strdup("/");
-			if (repo_path == NULL)
-				fatal("strdup");
-			log_info("repo path is now %s", repo_path);
-		}
-		drop_privs(pw);
-
 		repo_read_main(title, repo_path, pack_fds, temp_fds);
 		/* NOTREACHED */
 		exit(0);
@@ -3933,6 +3938,12 @@ main(int argc, char **argv)
 		tmp_f2 = got_opentemp();
 		if (tmp_f2 == NULL)
 			fatal("got_opentemp");
+		enter_chroot(repo_path);
+		free(repo_path);
+		repo_path = strdup("/");
+		if (repo_path == NULL)
+			fatal("strdup");
+		drop_privs(pw);
 #ifndef PROFILE
 		if (pledge("stdio rpath recvfd unveil", NULL) == -1)
 			err(1, "pledge");
@@ -3943,6 +3954,7 @@ main(int argc, char **argv)
 		/* NOTREACHED */
 		exit(0);
 	case GOTD_PROC_NOTIFY:
+		drop_privs(pw);
 #ifndef PROFILE
 		if (pledge("stdio proc exec recvfd unveil", NULL) == -1)
 			err(1, "pledge");
