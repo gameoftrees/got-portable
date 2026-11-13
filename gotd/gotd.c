@@ -3277,8 +3277,6 @@ start_repo_child(struct gotd_client *client, enum gotd_procid proc_type,
 	if (strlcpy(proc->repo_path, repo->path, sizeof(proc->repo_path)) >=
 	    sizeof(proc->repo_path))
 		fatalx("repository path too long: %s", repo->path);
-	if (realpath(repo->path, proc->repo_path) == NULL)
-		fatal("%s", repo->path);
 	if (socketpair(AF_UNIX, sock_flags,
 	    PF_UNSPEC, proc->pipe) == -1)
 		fatal("socketpair");
@@ -3329,8 +3327,6 @@ start_auth_child(struct gotd_client *client, int required_auth,
 	if (strlcpy(proc->repo_path, repo->path, sizeof(proc->repo_path)) >=
 	    sizeof(proc->repo_path))
 		fatalx("repository path too long: %s", repo->path);
-	if (realpath(repo->path, proc->repo_path) == NULL)
-		fatal("%s", repo->path);
 	if (socketpair(AF_UNIX, sock_flags,
 	    PF_UNSPEC, proc->pipe) == -1)
 		fatal("socketpair");
