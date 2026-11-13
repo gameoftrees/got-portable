@@ -23,7 +23,7 @@
 #include <ctype.h>
 #include <errno.h>
 #include <fcntl.h>
-#if defined(__FreeBSD__) || defined(__APPLE__)
+#if defined(__FreeBSD__) || defined(__APPLE__) || defined(__OpenBSD__)
 #define _XOPEN_SOURCE_EXTENDED /* for ncurses wide-character functions */
 #endif
 #include <curses.h>
