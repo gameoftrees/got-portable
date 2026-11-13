@@ -1,3 +1,16 @@
+* got 0.131; 2026-11-13
+- reword error message: "object format" is actually the "hash algorithm"
+- fix blame regression tests for git >=2.56
+- fix detection of passwd YP entries in gotsys-useradd
+- remove support for .cvsignore files
+- allow the global default hash algorithm to be changed to sha1 in gotsys.conf
+- prevent tog crashing if work tree's base commit ID uses a bad hash algorithm
+- allow work trees to be opened read-only by multiple got commands at a time
+- always print a tab after the file name in unidiff headers, for Larry patch(1)
+- prevent branches in protected branch namespaces from being rewound
+- fix a wrong bounds check in recv_tree_entries()
+- avoid pointless call to getpwnam() when gotd reloads
+
 * got 0.130; 2026-10-14
 - default to using SHA256 object IDs in newly created repositories
 - add SHA256 repository support to gotd, gotsysd, and gotsys.conf
