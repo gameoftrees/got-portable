@@ -452,7 +452,6 @@
 /regress/gotsysd/README
 /regress/gotsysd/build-got.sh
 /regress/gotsysd/common.sh
-/regress/gotsysd/gotwebd-repos-www.conf
 /regress/gotsysd/http-server
 /regress/gotsysd/test_gotsysd.sh
 /regress/gotsysd/test_gotwebd.sh
@@ -518,6 +517,7 @@
 /regress/tog/log.sh
 /regress/tog/ref.sh
 /regress/tog/tree.sh
+/sha1-sha2.txt
 /template
 /template/Makefile
 /template/parse.y
