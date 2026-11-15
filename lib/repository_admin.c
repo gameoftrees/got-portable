@@ -696,7 +696,7 @@ repo_cleanup_lock(struct got_repository *repo, struct got_lockfile **lk)
 static const struct got_error *
 report_cleanup_progress(got_cleanup_progress_cb progress_cb,
     void *progress_arg, struct got_ratelimit *rl,
-    int ncommits, int nloose, int npurged, int nredundant)
+    int nloose, int npurged, int nredundant)
 {
 	const struct got_error *err;
 	int elapsed;
@@ -708,13 +708,12 @@ report_cleanup_progress(got_cleanup_progress_cb progress_cb,
 	if (err || !elapsed)
 		return err;
 
-	return progress_cb(progress_arg, ncommits, nloose, npurged,
-	    nredundant);
+	return progress_cb(progress_arg, nloose, npurged, nredundant);
 }
 
 static const struct got_error *
 get_loose_object_ids(struct got_object_idset **loose_ids,
-    off_t *ondisk_size, int ncommits,
+    off_t *ondisk_size,
     got_cleanup_progress_cb progress_cb, void *progress_arg,
     struct got_ratelimit *rl, struct got_repository *repo)
 {
@@ -804,7 +803,7 @@ get_loose_object_ids(struct got_object_idset **loose_ids,
 			if (err)
 				goto done;
 			err = report_cleanup_progress(progress_cb,
-			    progress_arg, rl, ncommits,
+			    progress_arg, rl,
 			    got_object_idset_num_elements(*loose_ids),
 			    -1, -1);
 			if (err)
@@ -863,7 +862,6 @@ struct purge_loose_object_arg {
 	struct got_ratelimit *rl;
 	struct got_object_idset *traversed_ids;
 	int nloose;
-	int ncommits;
 	int npacked;
 	int npurged;
 	off_t size_purged;
@@ -925,7 +923,7 @@ purge_loose_object(struct got_object_id *id, void *data, void *arg)
 		a->npurged++;
 		a->size_purged += sb.st_size;
 		err = report_cleanup_progress(a->progress_cb, a->progress_arg,
-		    a->rl, a->ncommits, a->nloose, a->npurged, -1);
+		    a->rl, a->nloose, a->npurged, -1);
 		if (err)
 			goto done;
 	}
@@ -941,7 +939,7 @@ done:
 static const struct got_error *
 repo_purge_unreferenced_loose_objects(struct got_repository *repo,
     struct got_object_idset *traversed_ids,
-    off_t *size_before, off_t *size_after, int ncommits, int *nloose,
+    off_t *size_before, off_t *size_after, int *nloose,
     int *npacked, int *npurged, int dry_run, int ignore_mtime,
     time_t max_mtime, struct got_ratelimit *rl,
     got_cleanup_progress_cb progress_cb, void *progress_arg,
@@ -951,7 +949,7 @@ repo_purge_unreferenced_loose_objects(struct got_repository *repo,
 	struct got_object_idset *loose_ids;
 	struct purge_loose_object_arg arg;
 
-	err = get_loose_object_ids(&loose_ids, size_before, ncommits,
+	err = get_loose_object_ids(&loose_ids, size_before,
 	    progress_cb, progress_arg, rl, repo);
 	if (err)
 		return err;
@@ -959,7 +957,7 @@ repo_purge_unreferenced_loose_objects(struct got_repository *repo,
 	if (*nloose == 0) {
 		got_object_idset_free(loose_ids);
 		if (progress_cb) {
-			err = progress_cb(progress_arg, 0, 0, 0, -1);
+			err = progress_cb(progress_arg, 0, 0, -1);
 			if (err)
 				return err;
 		}
@@ -989,8 +987,7 @@ repo_purge_unreferenced_loose_objects(struct got_repository *repo,
 
 	/* Produce a final progress report. */
 	if (progress_cb) {
-		err = progress_cb(progress_arg, ncommits, *nloose,
-		    arg.npurged, -1);
+		err = progress_cb(progress_arg, *nloose, arg.npurged, -1);
 		if (err)
 			goto done;
 	}
@@ -1149,8 +1146,7 @@ repo_purge_redundant_packfiles(struct got_repository *repo,
     struct got_object_idset *traversed_ids,
     off_t *size_before, off_t *size_after, int dry_run, int ignore_mtime,
     time_t max_mtime, struct got_object_id *large_pack_hash,
-    int nloose, int ncommits, int npurged,
-    struct got_ratelimit *rl,
+    int nloose, int npurged, struct got_ratelimit *rl,
     got_cleanup_progress_cb progress_cb, void *progress_arg,
     got_cancel_cb cancel_cb, void *cancel_arg)
 {
@@ -1232,14 +1228,14 @@ repo_purge_redundant_packfiles(struct got_repository *repo,
 		if (!is_redundant)
 			continue;
 		err = report_cleanup_progress(progress_cb, progress_arg,
-		    rl, ncommits, nloose, npurged, ++redundant_packs);
+		    rl, nloose, npurged, ++redundant_packs);
 		if (err)
 			goto done;
 	}
 
 	/* Produce a final progress report. */
 	if (progress_cb) {
-		err = progress_cb(progress_arg, ncommits, nloose, npurged,
+		err = progress_cb(progress_arg, nloose, npurged,
 		    redundant_packs);
 		if (err)
 			goto done;
@@ -1257,7 +1253,7 @@ const struct got_error *
 got_repo_cleanup(struct got_repository *repo,
     off_t *loose_before, off_t *loose_after,
     off_t *pack_before, off_t *pack_after,
-    int *ncommits, int *nloose, int *npacked, int dry_run, int ignore_mtime,
+    int *nloose, int *npacked, int dry_run, int ignore_mtime,
     got_cleanup_progress_cb progress_cb, void *progress_arg,
     got_pack_progress_cb pack_progress_cb, void *pack_progress_arg,
     got_pack_index_progress_cb index_progress_cb, void *index_progress_arg,
@@ -1285,7 +1281,6 @@ got_repo_cleanup(struct got_repository *repo,
 	*loose_after = 0;
 	*pack_before = 0;
 	*pack_after = 0;
-	*ncommits = 0;
 	*nloose = 0;
 	*npacked = 0;
 
@@ -1354,7 +1349,7 @@ got_repo_cleanup(struct got_repository *repo,
 		goto done;
 
 	err = repo_purge_unreferenced_loose_objects(repo, traversed_ids,
-	    loose_before, loose_after, *ncommits, nloose, npacked, &npurged,
+	    loose_before, loose_after, nloose, npacked, &npurged,
 	    dry_run, ignore_mtime, max_mtime, &rl, progress_cb, progress_arg,
 	    cancel_cb, cancel_arg);
 	if (err)
@@ -1362,7 +1357,7 @@ got_repo_cleanup(struct got_repository *repo,
 
 	err = repo_purge_redundant_packfiles(repo, traversed_ids,
 	    pack_before, pack_after, dry_run, ignore_mtime, max_mtime,
-	    &pack_hash, *nloose, *ncommits, npurged,
+	    &pack_hash, *nloose, npurged,
 	    &rl, progress_cb, progress_arg, cancel_cb, cancel_arg);
 	if (err)
 		goto done;

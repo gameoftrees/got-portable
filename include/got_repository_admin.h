@@ -70,7 +70,7 @@ got_repo_list_pack(FILE *packfile, struct got_object_id *pack_hash,
 
 /* A callback function which gets invoked with cleanup information to print. */
 typedef const struct got_error *(*got_cleanup_progress_cb)(void *arg,
-    int ncommits, int nloose, int npurged, int nredundant);
+    int nloose, int npurged, int nredundant);
 
 /*
  * Walk objects reachable via references and, unless the dry-run parameter
@@ -89,8 +89,7 @@ const struct got_error *
 got_repo_cleanup(struct got_repository *repo,
     off_t *loose_before, off_t *loose_after,
     off_t *pack_before, off_t *pack_after,
-    int *ncommits, int *nloose,
-    int *npacked, int dry_run, int ignore_mtime,
+    int *nloose, int *npacked, int dry_run, int ignore_mtime,
     got_cleanup_progress_cb progress_cb, void *progress_arg,
     got_pack_progress_cb pack_progress_cb, void *pack_progress_arg,
     got_pack_index_progress_cb index_progress_cb, void *index_progress_arg,
