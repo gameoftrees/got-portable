@@ -1103,8 +1103,10 @@ load_tag(int want_meta, struct got_object_idset *idset,
     got_pack_progress_cb progress_cb, void *progress_arg,
     struct got_ratelimit *rl, got_cancel_cb cancel_cb, void *cancel_arg)
 {
-	const struct got_error *err;
+	const struct got_error *err = NULL;
 	struct got_tag_object *tag = NULL;
+	struct got_object_id *tag_id = NULL;
+	int obj_type = GOT_OBJ_TYPE_TAG;
 
 	if (got_object_idset_contains(idset, id) ||
 	    got_object_idset_contains(idset_exclude, id))
@@ -1119,36 +1121,61 @@ load_tag(int want_meta, struct got_object_idset *idset,
 			return NULL;
 	}
 
-	err = got_object_open_as_tag(&tag, repo, id);
-	if (err)
-		return err;
+	tag_id = got_object_id_dup(id);
+	if (tag_id == NULL)
+		return got_error_from_errno("got_object_id_dup");
 
-	err = got_pack_add_object(want_meta,
-	    want_meta ? idset : idset_exclude, id, 0, GOT_OBJ_TYPE_TAG,
-	    got_object_tag_get_tagger_time(tag), loose_obj_only, repo,
-	    ncolored, nfound, ntrees, progress_cb, progress_arg, rl);
-	if (err)
-		goto done;
+	while (err == NULL && obj_type == GOT_OBJ_TYPE_TAG) {
+		err = got_object_open_as_tag(&tag, repo, tag_id);
+		if (err)
+			goto done;
 
-	switch (got_object_tag_get_object_type(tag)) {
-	case GOT_OBJ_TYPE_COMMIT:
-		err = load_commit(want_meta, idset, idset_exclude,
-		    got_object_tag_get_object_id(tag), repo, seed,
-		    loose_obj_only, ncolored, nfound, ntrees,
-		    progress_cb, progress_arg, rl, cancel_cb, cancel_arg);
-		break;
-	case GOT_OBJ_TYPE_TREE:
-		err = got_pack_load_tree(want_meta, idset, idset_exclude,
-		    got_object_tag_get_object_id(tag), "",
-		    got_object_tag_get_tagger_time(tag), seed, repo,
-		    loose_obj_only, ncolored, nfound, ntrees,
-		    progress_cb, progress_arg, rl, cancel_cb, cancel_arg);
-		break;
-	default:
-		break;
+		err = got_pack_add_object(want_meta,
+		    want_meta ? idset : idset_exclude, tag_id, 0, obj_type,
+		    got_object_tag_get_tagger_time(tag), loose_obj_only, repo,
+		    ncolored, nfound, ntrees, progress_cb, progress_arg, rl);
+		if (err)
+			goto done;
+
+		obj_type = got_object_tag_get_object_type(tag);
+		switch (obj_type) {
+		case GOT_OBJ_TYPE_COMMIT:
+			err = load_commit(want_meta, idset, idset_exclude,
+			    got_object_tag_get_object_id(tag), repo, seed,
+			    loose_obj_only, ncolored, nfound, ntrees,
+			    progress_cb, progress_arg, rl,
+			    cancel_cb, cancel_arg);
+			break;
+		case GOT_OBJ_TYPE_TREE:
+			err = got_pack_load_tree(want_meta,
+			    idset, idset_exclude,
+			    got_object_tag_get_object_id(tag), "",
+			    got_object_tag_get_tagger_time(tag), seed, repo,
+			    loose_obj_only, ncolored, nfound, ntrees,
+			    progress_cb, progress_arg, rl,
+			    cancel_cb, cancel_arg);
+			break;
+		case GOT_OBJ_TYPE_BLOB:
+			err = got_pack_add_object(0, idset_exclude,
+			    got_object_tag_get_object_id(tag), 0,
+			    GOT_OBJ_TYPE_BLOB,
+			    got_object_tag_get_tagger_time(tag),
+			    loose_obj_only, repo, ncolored, nfound, ntrees,
+			    progress_cb, progress_arg, rl);
+			break;
+		case GOT_OBJ_TYPE_TAG:
+			free(tag_id);
+			tag_id = got_object_id_dup(
+			    got_object_tag_get_object_id(tag));
+			if (tag_id == NULL)
+				err = got_error_from_errno("got_object_id_dup");
+			break;
+		default:
+			break;
+		}
 	}
-
 done:
+	free(tag_id);
 	got_object_tag_close(tag);
 	return err;
 }
@@ -1512,6 +1539,21 @@ load_object_ids(int *ncolored, int *nfound, int *ntrees,
 			    cancel_cb, cancel_arg);
 			if (err)
 				goto done;
+		} else if (obj_type == GOT_OBJ_TYPE_TREE) {
+			err = got_pack_load_tree(0, idset, idset_exclude,
+			    id, "", 0, seed, repo, loose_obj_only,
+			    ncolored, nfound, ntrees,
+			    progress_cb, progress_arg, rl,
+			    cancel_cb, cancel_arg);
+			if (err)
+				goto done;
+		} else if (obj_type == GOT_OBJ_TYPE_BLOB) {
+			err = got_pack_add_object(0, idset_exclude, id, 0,
+			    GOT_OBJ_TYPE_BLOB, 0, loose_obj_only,
+			    repo, ncolored, nfound, ntrees,
+			    progress_cb, progress_arg, rl);
+			if (err)
+				goto done;
 		}
 	}
 
@@ -1551,13 +1593,30 @@ load_object_ids(int *ncolored, int *nfound, int *ntrees,
 				goto done;
 		} else
 			obj_type = m->obj_type;
-		if (obj_type != GOT_OBJ_TYPE_TAG)
-			continue;
-		err = load_tag(1, idset, idset_exclude, id, repo,
-		    seed, loose_obj_only, ncolored, nfound, ntrees,
-		    progress_cb, progress_arg, rl, cancel_cb, cancel_arg);
-		if (err)
-			goto done;
+
+		if (obj_type == GOT_OBJ_TYPE_TAG) {
+			err = load_tag(1, idset, idset_exclude, id, repo,
+			    seed, loose_obj_only, ncolored, nfound, ntrees,
+			    progress_cb, progress_arg, rl,
+			    cancel_cb, cancel_arg);
+			if (err)
+				goto done;
+		} else if (obj_type == GOT_OBJ_TYPE_TREE) {
+			err = got_pack_load_tree(1, idset, idset_exclude, id,
+			    "", 0, seed, repo, loose_obj_only,
+			    ncolored, nfound, ntrees,
+			    progress_cb, progress_arg, rl,
+			    cancel_cb, cancel_arg);
+			if (err)
+				goto done;
+		} else if (obj_type == GOT_OBJ_TYPE_BLOB) {
+			err = got_pack_add_object(1, idset, id, 0,
+			    GOT_OBJ_TYPE_BLOB, 0, loose_obj_only,
+			    repo, ncolored, nfound, ntrees,
+			    progress_cb, progress_arg, rl);
+			if (err)
+				goto done;
+		}
 	}
 done:
 	for (i = 0; i < nobj; i++) {
