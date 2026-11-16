@@ -6,6 +6,12 @@ other than OpenBSD.
 
 All changes are on top of the versioned changes listed in CHANGES.
 
+# got-portable 0.131 (2026-11-16)
+
+* Fix gotd privilege dropping and chroot handling on portable systems.
+* Move privilege dropping out of the per-process switch in gotd's main function.
+* Reduce differences between upstream and portable gotd.c.
+
 # got-portable 0.130.1 (2026-10-26)
 
 This is a bug-fix release to fix the previous got-portable-0.130
