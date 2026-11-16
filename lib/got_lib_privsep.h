@@ -855,8 +855,8 @@ const struct got_error *got_privsep_recv_raw_delta(uint64_t *, uint64_t *,
 const struct got_error *got_privsep_send_object_idlist(struct imsgbuf *,
     struct got_object_id **, size_t);
 const struct got_error *got_privsep_send_object_idlist_done(struct imsgbuf *);
-const struct got_error *got_privsep_recv_object_idlist(int *,
-    struct got_object_id **, size_t *, struct imsgbuf *);
+const struct got_error *got_privsep_recv_object_idlist(struct got_object_id **,
+    size_t *, struct imsgbuf *);
 
 const struct got_error *got_privsep_send_object_id_queue(struct imsgbuf *ibuf,
     struct got_object_id_queue *, size_t);
