@@ -267,7 +267,6 @@ struct got_imsg_commit_object {
 
 struct got_imsg_tree_entry {
 	char id[GOT_HASH_DIGEST_MAXLEN];
-	int algo;
 	mode_t mode;
 	size_t namelen;
 	/* Followed by namelen bytes of entry's name, not NUL-terminated. */
@@ -765,7 +764,7 @@ const struct got_error *got_privsep_send_commit(struct imsgbuf *,
 const struct got_error *got_privsep_recv_commit(struct got_commit_object **,
     struct imsgbuf *);
 const struct got_error *got_privsep_recv_tree(struct got_tree_object **,
-    struct imsgbuf *);
+    struct imsgbuf *, enum got_hash_algorithm);
 struct got_parsed_tree_entry;
 const struct got_error *got_privsep_send_tree(struct imsgbuf *,
     struct got_parsed_tree_entry *, int);
