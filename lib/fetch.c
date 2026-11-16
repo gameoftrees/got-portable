@@ -262,7 +262,8 @@ got_fetch_pack(struct got_object_id **pack_hash, struct got_pathlist_head *refs,
 		goto done;
 	} else if (fetchpid == 0){
 		got_privsep_exec_child(imsg_fetchfds,
-		    GOT_PATH_PROG_FETCH_PACK, tmppackpath);
+		    GOT_PATH_PROG_FETCH_PACK, tmppackpath,
+		    repo ? got_repo_get_hash_algo(repo) : GOT_HASH_SHA1);
 	}
 
 	if (close(imsg_fetchfds[1]) == -1) {
@@ -481,7 +482,8 @@ got_fetch_pack(struct got_object_id **pack_hash, struct got_pathlist_head *refs,
 		goto done;
 	} else if (idxpid == 0)
 		got_privsep_exec_child(imsg_idxfds,
-		    GOT_PATH_PROG_INDEX_PACK, tmppackpath);
+		    GOT_PATH_PROG_INDEX_PACK, tmppackpath,
+		    got_repo_get_hash_algo(repo));
 	if (close(imsg_idxfds[1]) == -1) {
 		err = got_error_from_errno("close");
 		goto done;

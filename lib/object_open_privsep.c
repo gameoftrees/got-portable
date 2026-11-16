@@ -367,7 +367,8 @@ start_child(struct got_repository *repo, int type)
 		return err;
 	}
 	else if (pid == 0) {
-		got_privsep_exec_child(imsg_fds, prog_path, repo->path);
+		got_privsep_exec_child(imsg_fds, prog_path, repo->path,
+		    got_repo_get_hash_algo(repo));
 		/* not reached */
 	}
 

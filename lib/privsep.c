@@ -3831,7 +3831,8 @@ got_privsep_unveil_exec_helpers(void)
 }
 
 void
-got_privsep_exec_child(int imsg_fds[2], const char *path, const char *repo_path)
+got_privsep_exec_child(int imsg_fds[2], const char *path, const char *repo_path,
+    enum got_hash_algorithm algo)
 {
 	if (close(imsg_fds[0]) == -1) {
 		fprintf(stderr, "%s: %s\n", getprogname(), strerror(errno));
@@ -3845,7 +3846,8 @@ got_privsep_exec_child(int imsg_fds[2], const char *path, const char *repo_path)
 
 	closefrom(GOT_IMSG_FD_CHILD + 1);
 
-	if (execl(path, path, repo_path, (char *)NULL) == -1) {
+	if (execl(path, path, "-A", got_hash_algo_name(algo), repo_path,
+	    (char *)NULL) == -1) {
 		fprintf(stderr, "%s: %s: %s\n", getprogname(), path,
 		    strerror(errno));
 		_exit(1);

@@ -95,7 +95,7 @@ got_repo_read_gitconfig(int *gitconfig_repository_format_version,
 		goto done;
 	} else if (pid == 0) {
 		got_privsep_exec_child(imsg_fds, GOT_PATH_PROG_READ_GITCONFIG,
-		    gitconfig_path);
+		    gitconfig_path, GOT_HASH_SHA1 /* not used */);
 		/* not reached */
 	}
 

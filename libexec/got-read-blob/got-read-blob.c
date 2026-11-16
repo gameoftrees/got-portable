@@ -43,6 +43,7 @@
 #include "got_lib_privsep.h"
 
 static volatile sig_atomic_t sigint_received;
+static enum got_hash_algorithm algo = GOT_NUM_HASH_ALGOS;
 
 static void
 catch_sigint(int signo)
@@ -56,9 +57,28 @@ main(int argc, char *argv[])
 	const struct got_error *err = NULL;
 	struct imsgbuf ibuf;
 	size_t datalen;
+	int ch;
 
 	signal(SIGINT, catch_sigint);
 
+	while ((ch = getopt(argc, argv, "A:")) != -1) {
+		switch (ch) {
+		case 'A':
+			if (strcasecmp(optarg, "sha1") == 0)
+				algo = GOT_HASH_SHA1;
+			else if (strcasecmp(optarg, "sha256") == 0)
+				algo = GOT_HASH_SHA256;
+			else
+				errx(1, "bad hash algorithm %s", optarg);
+			break;
+		default:
+			break;
+		}
+	}
+
+	if (algo == GOT_NUM_HASH_ALGOS)
+		errx(1, "no hash algorithm");
+	
 	if (imsgbuf_init(&ibuf, GOT_IMSG_FD_CHILD) == -1) {
 		warn("imsgbuf_init");
 		return 1;

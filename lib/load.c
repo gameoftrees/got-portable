@@ -475,7 +475,8 @@ got_repo_load(FILE *in, struct got_pathlist_head *refs_found,
 		goto done;
 	} else if (idxpid == 0)
 		got_privsep_exec_child(imsg_idxfds,
-		    GOT_PATH_PROG_INDEX_PACK, tmppackpath);
+		    GOT_PATH_PROG_INDEX_PACK, tmppackpath,
+		    got_repo_get_hash_algo(repo));
 	if (close(imsg_idxfds[1]) == -1) {
 		err = got_error_from_errno("close");
 		goto done;

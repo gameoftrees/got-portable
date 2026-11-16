@@ -881,4 +881,5 @@ const struct got_error *got_privsep_recv_painted_commits(
     struct got_object_id_queue *, got_privsep_recv_painted_commit_cb, void *,
     struct imsgbuf *);
 
-void got_privsep_exec_child(int[2], const char *, const char *);
+void got_privsep_exec_child(int[2], const char *, const char *,
+    enum got_hash_algorithm);

@@ -463,7 +463,8 @@ got_send_pack(const char *remote_name, struct got_pathlist_head *branch_names,
 		goto done;
 	} else if (sendpid == 0) {
 		got_privsep_exec_child(imsg_sendfds,
-		    GOT_PATH_PROG_SEND_PACK, got_repo_get_path(repo));
+		    GOT_PATH_PROG_SEND_PACK, got_repo_get_path(repo),
+		    got_repo_get_hash_algo(repo));
 	}
 
 	if (close(imsg_sendfds[1]) == -1) {
