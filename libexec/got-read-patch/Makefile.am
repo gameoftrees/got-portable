@@ -6,6 +6,7 @@ got_read_patch_SOURCES = got-read-patch.c \
 	$(top_srcdir)/lib/error.c \
 	$(top_srcdir)/lib/hash.c \
 	$(top_srcdir)/lib/inflate.c \
+	$(top_srcdir)/lib/murmurhash2.c \
 	$(top_srcdir)/lib/object_parse.c \
 	$(top_srcdir)/lib/object_qid.c \
 	$(top_srcdir)/lib/path.c \

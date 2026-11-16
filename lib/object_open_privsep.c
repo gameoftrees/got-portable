@@ -1281,7 +1281,7 @@ got_object_enumerate(int *found_all_objects,
     got_object_enumerate_tree_cb cb_tree, void *cb_arg,
     struct got_object_id **ours, int nours,
     struct got_object_id **theirs, int ntheirs,
-    struct got_packidx *packidx, struct got_repository *repo)
+    struct got_packidx *packidx, uint32_t seed, struct got_repository *repo)
 {
 	const struct got_error *err = NULL;
 	struct got_pack *pack;
@@ -1306,7 +1306,7 @@ got_object_enumerate(int *found_all_objects,
 	}
 
 	err = got_privsep_send_object_enumeration_request(
-	    pack->privsep_child->ibuf);
+	    pack->privsep_child->ibuf, seed);
 	if (err)
 		goto done;
 
@@ -1327,7 +1327,8 @@ got_object_enumerate(int *found_all_objects,
 		goto done;
 
 	err = got_privsep_recv_enumerated_objects(found_all_objects,
-	    pack->privsep_child->ibuf, cb_commit, cb_tree, cb_arg, repo);
+	    pack->privsep_child->ibuf, cb_commit, cb_tree, cb_arg, repo,
+	    got_repo_get_hash_algo(repo));
 done:
 	free(path_packfile);
 	return err;

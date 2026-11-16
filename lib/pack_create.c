@@ -75,7 +75,7 @@
 
 static const struct got_error *
 alloc_meta(struct got_pack_meta **new, struct got_object_id *id,
-    const char *path, int obj_type, time_t mtime, uint32_t seed)
+    uint32_t path_hash, int obj_type, time_t mtime, uint32_t seed)
 {
 	struct got_pack_meta *m;
 
@@ -87,7 +87,7 @@ alloc_meta(struct got_pack_meta **new, struct got_object_id *id,
 
 	memcpy(&m->id, id, sizeof(m->id));
 
-	m->path_hash = murmurhash2(path, strlen(path), seed);
+	m->path_hash = path_hash;
 	m->obj_type = obj_type;
 	m->mtime = mtime;
 	*new = m;
@@ -743,7 +743,7 @@ search_packidx(int *found, struct got_object_id *id,
 
 const struct got_error *
 got_pack_add_object(int want_meta, struct got_object_idset *idset,
-    struct got_object_id *id, const char *path, int obj_type,
+    struct got_object_id *id, uint32_t path_hash, int obj_type,
     time_t mtime, uint32_t seed, int loose_obj_only,
     struct got_repository *repo, int *ncolored, int *nfound, int *ntrees,
     got_pack_progress_cb progress_cb, void *progress_arg,
@@ -762,7 +762,7 @@ got_pack_add_object(int want_meta, struct got_object_idset *idset,
 	}
 
 	if (want_meta) {
-		err = alloc_meta(&m, id, path, obj_type, mtime, seed);
+		err = alloc_meta(&m, id, path_hash, obj_type, mtime, seed);
 		if (err)
 			return err;
 
@@ -840,13 +840,6 @@ got_pack_load_tree_entries(struct got_object_id_queue *ids, int want_meta,
 		    got_object_idset_contains(idset_exclude, id))
 			continue;
 
-		/*
-		 * If got-read-pack is crawling trees for us then
-		 * we are only here to collect blob IDs.
-		 */
-		if (ids == NULL && S_ISDIR(mode))
-			continue;
-
 		ret = snprintf(p, psize, "%s%s%s", dpath,
 		    got_path_is_root_dir(dpath) ? "" : "/",
 		    got_tree_entry_get_name(e));
@@ -890,8 +883,11 @@ got_pack_load_tree_entries(struct got_object_id_queue *ids, int want_meta,
 			}
 			STAILQ_INSERT_TAIL(ids, qid, entry);
 		} else if (S_ISREG(mode) || S_ISLNK(mode)) {
+			uint32_t path_hash;
+
+			path_hash = murmurhash2(p, strlen(p), seed);
 			err = got_pack_add_object(want_meta,
-			    want_meta ? idset : idset_exclude, id, p,
+			    want_meta ? idset : idset_exclude, id, path_hash,
 			    GOT_OBJ_TYPE_BLOB, mtime, seed, loose_obj_only,
 			    repo, ncolored, nfound, ntrees,
 			    progress_cb, progress_arg, rl);
@@ -937,6 +933,8 @@ got_pack_load_tree(int want_meta, struct got_object_idset *idset,
 
 	while (!STAILQ_EMPTY(&tree_ids)) {
 		const char *path;
+		uint32_t path_hash;
+
 		if (cancel_cb) {
 			err = (*cancel_cb)(cancel_arg);
 			if (err)
@@ -954,9 +952,10 @@ got_pack_load_tree(int want_meta, struct got_object_idset *idset,
 			continue;
 		}
 
+		path_hash = murmurhash2(path, strlen(path), seed);
 		err = got_pack_add_object(want_meta,
 		    want_meta ? idset : idset_exclude,
-		    &qid->id, path, GOT_OBJ_TYPE_TREE,
+		    &qid->id, path_hash, GOT_OBJ_TYPE_TREE,
 		    mtime, seed, loose_obj_only, repo,
 		    ncolored, nfound, ntrees, progress_cb, progress_arg, rl);
 		if (err) {
@@ -1050,7 +1049,7 @@ load_commit(int want_meta, struct got_object_idset *idset,
 
 		err = got_pack_add_object(want_meta,
 		    want_meta ? idset : idset_exclude,
-		    &qid->id, "", GOT_OBJ_TYPE_COMMIT,
+		    &qid->id, 0, GOT_OBJ_TYPE_COMMIT,
 		    got_object_commit_get_committer_time(commit), seed,
 		    loose_obj_only, repo,
 		    ncolored, nfound, ntrees, progress_cb, progress_arg, rl);
@@ -1125,7 +1124,7 @@ load_tag(int want_meta, struct got_object_idset *idset,
 		return err;
 
 	err = got_pack_add_object(want_meta,
-	    want_meta ? idset : idset_exclude, id, "", GOT_OBJ_TYPE_TAG,
+	    want_meta ? idset : idset_exclude, id, 0, GOT_OBJ_TYPE_TAG,
 	    got_object_tag_get_tagger_time(tag), seed, loose_obj_only, repo,
 	    ncolored, nfound, ntrees, progress_cb, progress_arg, rl);
 	if (err)

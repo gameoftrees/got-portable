@@ -75,6 +75,7 @@ struct got_tree_entry {
 	char name[NAME_MAX + 1 /* NUL */];
 	struct got_object_id id;
 	int idx;
+	uint32_t path_hash;
 };
 
 struct got_tree_object {
@@ -142,6 +143,7 @@ const struct got_error *got_object_tag_open(struct got_tag_object **,
     struct got_repository *, struct got_object *);
 const struct got_error *got_object_tree_entry_dup(struct got_tree_entry **,
     struct got_tree_entry *);
+uint32_t got_tree_entry_get_path_hash(struct got_tree_entry *);
 
 const struct got_error *got_traverse_packed_commits(
     struct got_object_id_queue *, struct got_object_id *, const char *,
@@ -150,13 +152,13 @@ const struct got_error *got_traverse_packed_commits(
 typedef const struct got_error *(*got_object_enumerate_commit_cb)(void *,
     time_t, struct got_object_id *, struct got_repository *);
 typedef const struct got_error *(*got_object_enumerate_tree_cb)(void *,
-    struct got_tree_object *, time_t, struct got_object_id *, const char *,
+    struct got_tree_object *, time_t, struct got_object_id *, uint32_t,
     struct got_repository *);
 
 const struct got_error *got_object_enumerate(int *,
     got_object_enumerate_commit_cb, got_object_enumerate_tree_cb, void *,
     struct got_object_id **, int, struct got_object_id **, int,
-    struct got_packidx *, struct got_repository *);
+    struct got_packidx *, uint32_t, struct got_repository *);
 
 const struct got_error *got_object_raw_alloc(struct got_raw_object **,
     uint8_t *, int *, size_t, size_t, off_t);

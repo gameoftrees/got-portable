@@ -146,6 +146,7 @@ enum got_imsg_type {
 	GOT_IMSG_OBJECT_ENUMERATION_REQUEST,
 	GOT_IMSG_ENUMERATED_COMMIT,
 	GOT_IMSG_ENUMERATED_TREE,
+	GOT_IMSG_ENUMERATED_TREE_ENTRIES,
 	GOT_IMSG_TREE_ENUMERATION_DONE,
 	GOT_IMSG_OBJECT_ENUMERATION_DONE,
 	GOT_IMSG_OBJECT_ENUMERATION_INCOMPLETE,
@@ -622,10 +623,22 @@ struct got_imsg_enumerated_commit {
 struct got_imsg_enumerated_tree {
 	struct got_object_id id;	/* tree ID */
 	int nentries;			/* number of tree entries */
+	uint32_t path_hash;
 
-	/* Followed by tree's path in remaining data of imsg buffer. */
+	/* Followed by nentries tree-entries in subsequent messages. */
+} __attribute__((__packed__));
 
-	/* Followed by nentries * GOT_IMSG_TREE_ENTRY messages. */
+/* Structure for GOT_IMSG_ENUMERATED_TREE_ENTRIES */
+struct got_imsg_enumerated_tree_entries {
+	size_t nentries; /* Number of tree entries contained in this message. */
+
+	/* Followed by nentries * struct got_imsg_enumerated_tree_entry */
+};
+
+struct got_imsg_enumerated_tree_entry {
+	char id[GOT_HASH_DIGEST_MAXLEN];
+	mode_t mode;
+	uint32_t path_hash;
 } __attribute__((__packed__));
 
 /*
@@ -815,10 +828,10 @@ const struct got_error *got_privsep_recv_traversed_commits(
     struct got_commit_object **, struct got_object_id_queue *,
     struct imsgbuf *);
 const struct got_error *got_privsep_send_enumerated_tree(size_t *,
-    struct imsgbuf *, struct got_object_id *, const char *,
+    struct imsgbuf *, struct got_object_id *, const char *, uint32_t,
     struct got_parsed_tree_entry *, int);
 const struct got_error *got_privsep_send_object_enumeration_request(
-    struct imsgbuf *);
+    struct imsgbuf *, uint32_t);
 const struct got_error *got_privsep_send_object_enumeration_done(
     struct imsgbuf *);
 const struct got_error *got_privsep_send_object_enumeration_incomplete(
@@ -827,7 +840,8 @@ const struct got_error *got_privsep_send_enumerated_commit(struct imsgbuf *,
     struct got_object_id *, time_t);
 const struct got_error *got_privsep_recv_enumerated_objects(int *,
     struct imsgbuf *, got_object_enumerate_commit_cb,
-    got_object_enumerate_tree_cb, void *, struct got_repository *);
+    got_object_enumerate_tree_cb, void *, struct got_repository *,
+    enum got_hash_algorithm);
 
 const struct got_error *got_privsep_send_raw_delta_req(struct imsgbuf *, int,
     struct got_object_id *);

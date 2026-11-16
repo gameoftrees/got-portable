@@ -7,6 +7,7 @@ got_fetch_http_SOURCES = got-fetch-http.c \
 	$(top_srcdir)/lib/error.c \
 	$(top_srcdir)/lib/hash.c \
 	$(top_srcdir)/lib/inflate.c \
+	$(top_srcdir)/lib/murmurhash2.c \
 	$(top_srcdir)/lib/path.c \
 	$(top_srcdir)/lib/pkt.c \
 	$(top_srcdir)/lib/pollfd.c \

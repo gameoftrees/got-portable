@@ -8,6 +8,7 @@ got_read_pack_SOURCES = got-read-pack.c \
 	$(top_srcdir)/lib/error.c \
 	$(top_srcdir)/lib/hash.c \
 	$(top_srcdir)/lib/inflate.c \
+	$(top_srcdir)/lib/murmurhash2.c \
 	$(top_srcdir)/lib/object_cache.c \
 	$(top_srcdir)/lib/object_idset.c \
 	$(top_srcdir)/lib/object_parse.c \

@@ -48,6 +48,8 @@
 #include "got_lib_privsep.h"
 #include "got_lib_pack.h"
 
+#include "murmurhash2.h"
+
 #ifndef nitems
 #define nitems(_a)	(sizeof((_a)) / sizeof((_a)[0]))
 #endif
@@ -1213,8 +1215,8 @@ struct enumerated_tree {
 
 static const struct got_error *
 enumerate_tree(int *have_all_entries, struct imsgbuf *ibuf, size_t *totlen,
-    struct got_object_id *tree_id,
-    const char *path, struct got_pack *pack, struct got_packidx *packidx,
+    struct got_object_id *tree_id, const char *path, uint32_t seed,
+    struct got_pack *pack, struct got_packidx *packidx,
     struct got_object_cache *objcache, struct got_object_idset *idset,
     struct enumerated_tree **trees, size_t *nalloc, size_t *ntrees)
 {
@@ -1283,6 +1285,7 @@ enumerate_tree(int *have_all_entries, struct imsgbuf *ibuf, size_t *totlen,
 			struct got_object_qid *eqid = NULL;
 			struct got_parsed_tree_entry *pte = &entries[i];
 			char *p;
+			size_t plen;
 
 			if (!S_ISDIR(pte->mode))
 				continue;
@@ -1298,13 +1301,15 @@ enumerate_tree(int *have_all_entries, struct imsgbuf *ibuf, size_t *totlen,
 			eqid->id.algo = pte->algo;
 			memcpy(&eqid->id.hash, pte->id, pte->digest_len);
 
-			if (asprintf(&p, "%s%s%s", path,
+			plen = asprintf(&p, "%s%s%s", path,
 			    got_path_is_root_dir(path) ? "" : "/",
-			    pte->name) == -1) {
+			    pte->name);
+			if (plen == -1) {
 				err = got_error_from_errno("asprintf");
 				got_object_qid_free(eqid);
 				goto done;
 			}
+			pte->path_hash = murmurhash2(p, plen, seed);
 			eqid->data = p;
 			STAILQ_INSERT_TAIL(&ids, eqid, entry);
 		}
@@ -1345,7 +1350,7 @@ enumerate_tree(int *have_all_entries, struct imsgbuf *ibuf, size_t *totlen,
 		for (i = 0; i < *ntrees; i++) {
 			tree = &(*trees)[i];
 			err = got_privsep_send_enumerated_tree(totlen,
-			    ibuf, &tree->id, tree->path, tree->entries,
+			    ibuf, &tree->id, tree->path, seed, tree->entries,
 			    tree->nentries);
 			if (err)
 				goto done;
@@ -1370,7 +1375,7 @@ enumerate_tree(int *have_all_entries, struct imsgbuf *ibuf, size_t *totlen,
 		 * entire tree the slow way.
 		 */
 		err = got_privsep_send_enumerated_tree(totlen, ibuf,
-		    tree_id, "/", NULL, -1);
+		    tree_id, "/", 0, NULL, -1);
 		if (err)
 			goto done;
 	}
@@ -1464,8 +1469,12 @@ enumeration_request(struct imsg *imsg, struct imsgbuf *ibuf,
 	int i, idx, have_all_entries = 1;
 	struct enumerated_tree *trees = NULL;
 	size_t ntrees = 0, nalloc = 16, nids = 0;
+	uint32_t seed;
 
 	STAILQ_INIT(&commit_ids);
+
+	if (imsg_get_data(imsg, &seed, sizeof(seed)) == -1)
+		return got_error(GOT_ERR_PRIVSEP_LEN);
 
 	trees = calloc(nalloc, sizeof(*trees));
 	if (trees == NULL)
@@ -1567,7 +1576,7 @@ enumeration_request(struct imsg *imsg, struct imsgbuf *ibuf,
 		if (idx == -1) {
 			have_all_entries = 0;
 			err = got_privsep_send_enumerated_tree(&totlen, ibuf,
-			    tree_id, "/", NULL, -1);
+			    tree_id, "/", 0, NULL, -1);
 			if (err)
 				goto done;
 			break;
@@ -1585,7 +1594,7 @@ enumeration_request(struct imsg *imsg, struct imsgbuf *ibuf,
 		}
 
 		err = enumerate_tree(&have_all_entries, ibuf, &totlen,
-		    tree_id, "/", pack, packidx, objcache, idset,
+		    tree_id, "/", seed, pack, packidx, objcache, idset,
 		    &trees, &nalloc, &ntrees);
 		if (err)
 			goto done;

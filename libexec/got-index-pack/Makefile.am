@@ -7,6 +7,7 @@ got_index_pack_SOURCES = got-index-pack.c \
 	$(top_srcdir)/lib/delta_cache.c \
 	$(top_srcdir)/lib/error.c \
 	$(top_srcdir)/lib/inflate.c \
+	$(top_srcdir)/lib/murmurhash2.c \
 	$(top_srcdir)/lib/object_idset.c \
 	$(top_srcdir)/lib/object_parse.c \
 	$(top_srcdir)/lib/object_qid.c \
