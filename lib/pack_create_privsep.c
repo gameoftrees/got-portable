@@ -422,6 +422,23 @@ got_pack_paint_commits(int *ncolored, struct got_object_id_queue *ids, int nids,
 
 		/* Use the fast path if we have a suitable pack file. */
 		if (packidx && pack) {
+			if (color == COLOR_KEEP &&
+			    got_object_idset_contains(keep, &qid->id)) {
+				STAILQ_REMOVE_HEAD(ids, entry);
+				nqueued--;
+				got_object_qid_free(qid);
+				qid = NULL;
+				continue;
+			}
+			if (color == COLOR_DROP &&
+			    got_object_idset_contains(drop, &qid->id)) {
+				STAILQ_REMOVE_HEAD(ids, entry);
+				nqueued--;
+				got_object_qid_free(qid);
+				qid = NULL;
+				continue;
+			}
+
 			idx = got_packidx_get_object_idx(packidx, &qid->id);
 			if (idx != -1) {
 				err = got_privsep_init_commit_painting(
