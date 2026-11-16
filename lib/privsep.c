@@ -3325,18 +3325,15 @@ got_privsep_send_object_idlist_done(struct imsgbuf *ibuf)
 	return flush_imsg(ibuf);
 }
 
-const struct got_error *
-got_privsep_recv_object_idlist(int *done, struct got_object_id **ids,
+static const struct got_error *
+recv_object_idlist_chunk(int *done, struct got_object_id **ids,
     size_t *nids, struct imsgbuf *ibuf)
 {
 	const struct got_error *err = NULL;
 	struct imsg imsg;
 	struct got_imsg_object_idlist *idlist;
+	struct got_object_id *new = NULL;
 	size_t datalen;
-
-	*ids = NULL;
-	*done = 0;
-	*nids = 0;
 
 	err = got_privsep_recv_imsg(&imsg, ibuf, 0);
 	if (err)
@@ -3355,14 +3352,16 @@ got_privsep_recv_object_idlist(int *done, struct got_object_id **ids,
 			err = got_error(GOT_ERR_PRIVSEP_LEN);
 			break;
 		}
-		*nids = idlist->nids;
-		*ids = calloc(*nids, sizeof(**ids));
-		if (*ids == NULL) {
-			err = got_error_from_errno("calloc");
+		new = recallocarray(*ids, *nids, *nids + idlist->nids,
+		    sizeof(**ids));
+		if (new == NULL) {
+			err = got_error_from_errno("recallocarray");
 			break;
 		}
-		memcpy(*ids, (uint8_t *)imsg.data + sizeof(*idlist),
-		    *nids * sizeof(**ids));
+		*ids = new;
+		memcpy(*ids + *nids, (uint8_t *)imsg.data + sizeof(*idlist),
+		    idlist->nids * sizeof(**ids));
+		*nids += idlist->nids;
 		break;
 	case GOT_IMSG_OBJ_ID_LIST_DONE:
 		*done = 1;
@@ -3373,6 +3372,27 @@ got_privsep_recv_object_idlist(int *done, struct got_object_id **ids,
 	}
 
 	imsg_free(&imsg);
+
+	if (err) {
+		free(*ids);
+		*ids = NULL;
+		*nids = 0;
+	}
+	return err;
+}
+
+const struct got_error *
+got_privsep_recv_object_idlist(int *done, struct got_object_id **ids,
+    size_t *nids, struct imsgbuf *ibuf)
+{
+	const struct got_error *err = NULL;
+
+	*ids = NULL;
+	*done = 0;
+	*nids = 0;
+
+	while (err == NULL && *done == 0)
+		err = recv_object_idlist_chunk(done, ids, nids, ibuf);
 
 	return err;
 }

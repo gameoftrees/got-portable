@@ -1038,7 +1038,7 @@ recv_object_ids(struct got_object_idset *idset, struct imsgbuf *ibuf)
 	struct got_object_id *ids;
 	size_t nids, i;
 
-	for (;;) {
+	while (!done) {
 		err = got_privsep_recv_object_idlist(&done, &ids, &nids, ibuf);
 		if (err || done)
 			break;
@@ -1066,9 +1066,9 @@ recv_object_id_queue(size_t *nids_total, struct got_object_id_queue *queue,
 	size_t nids, i;
 
 	*nids_total = 0;
-	for (;;) {
+	while (!done) {
 		err = got_privsep_recv_object_idlist(&done, &ids, &nids, ibuf);
-		if (err || done)
+		if (err)
 			break;
 		*nids_total += nids;
 		for (i = 0; i < nids; i++) {
