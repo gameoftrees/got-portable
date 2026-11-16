@@ -1037,62 +1037,52 @@ static const struct got_error *
 recv_object_ids(struct got_object_idset *idset, struct imsgbuf *ibuf)
 {
 	const struct got_error *err = NULL;
-	int done = 0;
 	struct got_object_id *ids;
 	size_t nids, i;
 
-	while (!done) {
-		err = got_privsep_recv_object_idlist(&done, &ids, &nids, ibuf);
-		if (err || done)
+	err = got_privsep_recv_object_idlist(&ids, &nids, ibuf);
+	if (err)
+		return err;
+
+	for (i = 0; i < nids; i++) {
+		err = got_object_idset_add(idset, &ids[i], NULL);
+		if (err)
 			break;
-		for (i = 0; i < nids; i++) {
-			err = got_object_idset_add(idset, &ids[i], NULL);
-			if (err) {
-				free(ids);
-				return err;
-			}
-		}
-		free(ids);
 	}
 
+	free(ids);
 	return err;
 }
 
 static const struct got_error *
-recv_object_id_queue(size_t *nids_total, struct got_object_id_queue *queue,
+recv_object_id_queue(size_t *nids, struct got_object_id_queue *queue,
     void *data, struct got_object_idset *queued_ids, struct imsgbuf *ibuf)
 {
 	const struct got_error *err = NULL;
-	int done = 0;
 	struct got_object_qid *qid;
 	struct got_object_id *ids;
-	size_t nids, i;
+	size_t i;
 
-	*nids_total = 0;
-	while (!done) {
-		err = got_privsep_recv_object_idlist(&done, &ids, &nids, ibuf);
+	err = got_privsep_recv_object_idlist(&ids, nids, ibuf);
+	if (err)
+		return err;
+
+	for (i = 0; i < *nids; i++) {
+		err = got_object_qid_alloc_partial(&qid);
 		if (err)
 			break;
-		*nids_total += nids;
-		for (i = 0; i < nids; i++) {
-			err = got_object_qid_alloc_partial(&qid);
+		memcpy(&qid->id, &ids[i], sizeof(qid->id));
+		if (data)
+			qid->data = data;
+		STAILQ_INSERT_TAIL(queue, qid, entry);
+		if (queued_ids) {
+			err = got_object_idset_add(queued_ids,
+			    &qid->id, NULL);
 			if (err)
-				goto done;
-			memcpy(&qid->id, &ids[i], sizeof(qid->id));
-			if (data)
-				qid->data = data;
-			STAILQ_INSERT_TAIL(queue, qid, entry);
-			if (queued_ids) {
-				err = got_object_idset_add(queued_ids,
-				    &qid->id, NULL);
-				if (err)
-					goto done;
-			}
+				break;
 		}
-		free(ids);
-		ids = NULL;
 	}
-done:
+
 	free(ids);
 	return err;
 }

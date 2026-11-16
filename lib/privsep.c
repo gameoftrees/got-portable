@@ -3383,17 +3383,17 @@ recv_object_idlist_chunk(int *done, struct got_object_id **ids,
 }
 
 const struct got_error *
-got_privsep_recv_object_idlist(int *done, struct got_object_id **ids,
+got_privsep_recv_object_idlist(struct got_object_id **ids,
     size_t *nids, struct imsgbuf *ibuf)
 {
 	const struct got_error *err = NULL;
+	int done = 0;
 
 	*ids = NULL;
-	*done = 0;
 	*nids = 0;
 
-	while (err == NULL && *done == 0)
-		err = recv_object_idlist_chunk(done, ids, nids, ibuf);
+	while (err == NULL && !done)
+		err = recv_object_idlist_chunk(&done, ids, nids, ibuf);
 
 	return err;
 }
