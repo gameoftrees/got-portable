@@ -611,6 +611,7 @@ got_pack_index(struct got_pack *pack, int idxfd, FILE *tmpfile,
     FILE *delta_base_file, FILE *delta_accum_file,
     struct got_object_id *pack_hash_expected,
     got_pack_index_progress_cb progress_cb, void *progress_arg,
+    got_pack_object_verification_cb verification_cb, void *verification_arg,
     struct got_ratelimit *rl)
 {
 	const struct got_error *err;
@@ -770,6 +771,12 @@ got_pack_index(struct got_pack *pack, int idxfd, FILE *tmpfile,
 		    obj->type == GOT_OBJ_TYPE_TREE ||
 		    obj->type == GOT_OBJ_TYPE_COMMIT ||
 		    obj->type == GOT_OBJ_TYPE_TAG) {
+			if (verification_cb) {
+				err = verification_cb(verification_arg,
+				    &obj->id, obj->type, obj->size);
+				if (err)
+					goto done;
+			}
 			obj->valid = 1;
 			nloose++;
 		} else {
@@ -875,7 +882,12 @@ got_pack_index(struct got_pack *pack, int idxfd, FILE *tmpfile,
 				 */
 				continue;
 			}
-
+			if (verification_cb) {
+				err = verification_cb(verification_arg,
+				    &obj->id, obj->type, obj->size);
+				if (err)
+					goto done;
+			}
 			obj->valid = 1;
 			n++;
 			if (have_ref_deltas)

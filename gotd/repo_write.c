@@ -773,6 +773,27 @@ pack_index_progress(void *arg, uint32_t nobj_total, uint32_t nobj_indexed,
 }
 
 static const struct got_error *
+verify_packed_object(void *arg, struct got_object_id *id, int obj_type,
+    uint64_t size)
+{
+	const struct got_error *err;
+	char *id_str;
+	uint64_t *limit = arg;
+
+	if (size <= *limit)
+		return NULL;
+
+	err = got_object_id_str(&id_str, id);
+	if (err)
+		return err;
+
+	err = got_error_fmt(GOT_ERR_OBJ_TOO_LARGE,
+	    "object %s exceeds size limit of %llu bytes", id_str, *limit);
+	free(id_str);
+	return err;
+}
+
+static const struct got_error *
 read_more_pack_stream(int infd, BUF *buf, size_t minsize)
 {
 	const struct got_error *err = NULL;
@@ -1250,6 +1271,7 @@ recv_packfile(int *have_packfile, struct imsg *imsg)
 	off_t pack_filesize = 0;
 	uint32_t nobj = 0;
 	int algo = got_repo_get_hash_algo(repo_write.repo);
+	uint64_t size_limit = UINT64_MAX;
 
 	log_debug("packfile request received");
 
@@ -1362,7 +1384,8 @@ recv_packfile(int *have_packfile, struct imsg *imsg)
 	    (long long)pack->filesize);
 	err = got_pack_index(pack, client->packidx_fd,
 	    tempfiles[0], tempfiles[1], tempfiles[2], &id,
-	    pack_index_progress, NULL, &rl);
+	    pack_index_progress, NULL,
+	    verify_packed_object, &size_limit, &rl);
 	if (err)
 		goto done;
 	log_debug("done indexing pack");

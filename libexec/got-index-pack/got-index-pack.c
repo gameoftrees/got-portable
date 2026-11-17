@@ -222,7 +222,8 @@ main(int argc, char **argv)
 	}
 #endif
 	err = got_pack_index(&pack, idxfd, tmpfiles[0], tmpfiles[1],
-	    tmpfiles[2], &pack_hash, send_index_pack_progress, &ibuf, &rl);
+	    tmpfiles[2], &pack_hash, send_index_pack_progress, &ibuf,
+	    NULL, NULL, &rl);
 done:
 	close_err = got_pack_close(&pack);
 	if (close_err && err == NULL)
