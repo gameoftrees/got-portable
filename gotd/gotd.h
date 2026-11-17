@@ -149,6 +149,8 @@ struct gotd_repo {
 	struct got_pathlist_head notification_ref_namespaces;
 	size_t num_notification_ref_namespaces;
 	struct gotd_notification_targets notification_targets;
+
+	uint64_t object_size;
 };
 TAILQ_HEAD(gotd_repolist, gotd_repo);
 
@@ -284,6 +286,9 @@ enum gotd_imsg_type {
 	GOTD_IMSG_PROTECTED_BRANCH_NAMESPACES_ELEM,
 	GOTD_IMSG_PROTECTED_BRANCHES,
 	GOTD_IMSG_PROTECTED_BRANCHES_ELEM,
+
+	/* Limits enforced on pushed pack files. */
+	GOTD_IMSG_REPO_LIMITS,
 
 	/* Notify child process. */
 	GOTD_IMSG_NOTIFIER_READY,
@@ -598,6 +603,11 @@ struct gotd_imsg_pathlist {
 	size_t nelem;
 
 	/* Followed by nelem path list elements. */
+};
+
+/* Structure for GOTD_IMSG_REPO_LIMITS. */
+struct gotd_imsg_repo_limits {
+	uint64_t object_size;
 };
 
 /*

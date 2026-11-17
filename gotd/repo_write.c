@@ -81,6 +81,7 @@ static struct repo_write {
 	struct got_pathlist_head protected_tag_namespaces;
 	struct got_pathlist_head protected_branch_namespaces;
 	struct got_pathlist_head protected_branches;
+	uint64_t object_size;
 	struct {
 		FILE *f1;
 		FILE *f2;
@@ -780,7 +781,7 @@ verify_packed_object(void *arg, struct got_object_id *id, int obj_type,
 	char *id_str;
 	uint64_t *limit = arg;
 
-	if (size <= *limit)
+	if (*limit == 0 || size <= *limit)
 		return NULL;
 
 	err = got_object_id_str(&id_str, id);
@@ -1271,7 +1272,6 @@ recv_packfile(int *have_packfile, struct imsg *imsg)
 	off_t pack_filesize = 0;
 	uint32_t nobj = 0;
 	int algo = got_repo_get_hash_algo(repo_write.repo);
-	uint64_t size_limit = UINT64_MAX;
 
 	log_debug("packfile request received");
 
@@ -1385,7 +1385,7 @@ recv_packfile(int *have_packfile, struct imsg *imsg)
 	err = got_pack_index(pack, client->packidx_fd,
 	    tempfiles[0], tempfiles[1], tempfiles[2], &id,
 	    pack_index_progress, NULL,
-	    verify_packed_object, &size_limit, &rl);
+	    verify_packed_object, &repo_write.object_size, &rl);
 	if (err)
 		goto done;
 	log_debug("done indexing pack");
@@ -2967,6 +2967,18 @@ repo_write_dispatch(int fd, short event, void *arg)
 				repo_write.nprotected_refs_needed = 0;
 			}
 			break;
+		case GOTD_IMSG_REPO_LIMITS: {
+			struct gotd_imsg_repo_limits ilimits;
+
+			if (imsg.hdr.len - IMSG_HEADER_SIZE !=
+			    sizeof(ilimits)) {
+				err = got_error(GOT_ERR_PRIVSEP_LEN);
+				break;
+			}
+			memcpy(&ilimits, imsg.data, sizeof(ilimits));
+			repo_write.object_size = ilimits.object_size;
+			break;
+		}
 		case GOTD_IMSG_CONNECT_REPO_CHILD:
 			err = recv_connect(&imsg);
 			break;

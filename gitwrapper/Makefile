@@ -3,6 +3,13 @@
 
 .include "../got-version.mk"
 
+.if defined(PROFILE)
+LDADD = -lutil_p -lc_p
+.else
+LDADD = -lutil
+.endif
+DPADD = ${LIBUTIL}
+
 .if ${GOT_RELEASE} == "Yes"
 BINDIR ?=	${PREFIX}/bin
 .endif

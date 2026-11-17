@@ -170,6 +170,25 @@ Group names may be matched by prepending a colon
 to
 .Ar identity .
 Numeric IDs are also accepted.
+.It Ic limit objectsize Ar size
+Reject attempts to send objects larger than
+.Ar size
+to the repository.
+If a pack file sent by a client contains objects which exceeds this limit
+the client's request will be rejected.
+The
+.Ar size
+may be given in bytes or with a suffix of
+.Sq K ,
+.Sq M ,
+.Sq G ,
+or
+.Sq T
+for kilobytes, megabytes, gigabytes, or terabytes, respectively.
+By default, file sizes are not limited.
+.Pp
+Only files contained in a new pack are checked.
+Files which already exist in the repository are not affected.
 .It Ic path Ar path
 Set the path to the Git repository.
 Must be specified.
@@ -532,6 +551,8 @@ repository "src" {
 
 	protect branch "main"
 	protect tag namespace "refs/tags/"
+
+	limit objectsize 10M
 }
 
 # This repository can be accessed via
