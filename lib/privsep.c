@@ -1474,8 +1474,6 @@ send_tree_entries_batch(struct imsgbuf *ibuf,
 		if (pte->algo == GOT_HASH_SHA1 &&
 		    imsg_add(wbuf, gap, sizeof(gap)) == -1)
 			return got_error_from_errno("imsg_add TREE_ENTRY");
-		if (imsg_add(wbuf, &pte->algo, sizeof(pte->algo)) == -1)
-			return got_error_from_errno("imsg_add TREE_ENTRY");
 		if (imsg_add(wbuf, &pte->mode, sizeof(pte->mode)) == -1)
 			return got_error_from_errno("imsg_add TREE_ENTRY");
 		if (imsg_add(wbuf, &pte->namelen, sizeof(pte->namelen)) == -1)
@@ -1549,7 +1547,7 @@ got_privsep_send_tree(struct imsgbuf *ibuf,
 
 static const struct got_error *
 recv_tree_entries(void *data, size_t datalen, struct got_tree_object *tree,
-    int *nentries)
+    int *nentries, enum got_hash_algorithm algo)
 {
 	const struct got_error *err = NULL;
 	struct got_imsg_tree_entries *ientries;
@@ -1599,7 +1597,7 @@ recv_tree_entries(void *data, size_t datalen, struct got_tree_object *tree,
 		memcpy(te->name, te_name, ite.namelen);
 		te->name[ite.namelen] = '\0';
 		memcpy(te->id.hash, ite.id, sizeof(te->id.hash));
-		te->id.algo = ite.algo;
+		te->id.algo = algo;
 		te->mode = ite.mode;
 		te->idx = *nentries;
 		(*nentries)++;
@@ -1611,7 +1609,8 @@ recv_tree_entries(void *data, size_t datalen, struct got_tree_object *tree,
 }
 
 const struct got_error *
-got_privsep_recv_tree(struct got_tree_object **tree, struct imsgbuf *ibuf)
+got_privsep_recv_tree(struct got_tree_object **tree, struct imsgbuf *ibuf,
+    enum got_hash_algorithm algo)
 {
 	const struct got_error *err = NULL;
 	const size_t min_datalen = sizeof(struct got_imsg_tree_object);
@@ -1669,7 +1668,7 @@ got_privsep_recv_tree(struct got_tree_object **tree, struct imsgbuf *ibuf)
 				break;
 			}
 			err = recv_tree_entries(imsg.data, datalen,
-			    *tree, &nentries);
+			    *tree, &nentries, algo);
 			break;
 		default:
 			err = got_error(GOT_ERR_PRIVSEP_MSG);
@@ -3830,7 +3829,8 @@ got_privsep_unveil_exec_helpers(void)
 }
 
 void
-got_privsep_exec_child(int imsg_fds[2], const char *path, const char *repo_path)
+got_privsep_exec_child(int imsg_fds[2], const char *path, const char *repo_path,
+    enum got_hash_algorithm algo)
 {
 	if (close(imsg_fds[0]) == -1) {
 		fprintf(stderr, "%s: %s\n", getprogname(), strerror(errno));
@@ -3844,7 +3844,8 @@ got_privsep_exec_child(int imsg_fds[2], const char *path, const char *repo_path)
 
 	closefrom(GOT_IMSG_FD_CHILD + 1);
 
-	if (execl(path, path, repo_path, (char *)NULL) == -1) {
+	if (execl(path, path, "-A", got_hash_algo_name(algo), repo_path,
+	    (char *)NULL) == -1) {
 		fprintf(stderr, "%s: %s: %s\n", getprogname(), path,
 		    strerror(errno));
 		_exit(1);

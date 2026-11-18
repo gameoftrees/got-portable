@@ -64,6 +64,7 @@
 
 struct got_object *indexed;
 static int chattygot;
+static enum got_hash_algorithm algo = GOT_NUM_HASH_ALGOS;
 
 static const struct got_capability got_capabilities[] = {
 	{ GOT_CAPA_AGENT, "got/" GOT_VERSION_STR },
@@ -971,11 +972,29 @@ main(int argc, char **argv)
 	size_t datalen, i;
 	struct got_pathlist_entry *new;
 	char *remote_head = NULL, *worktree_branch = NULL;
+	int ch;
 #if 0
 	static int attached;
 	while (!attached)
 		sleep (1);
 #endif
+	while ((ch = getopt(argc, argv, "A:")) != -1) {
+		switch (ch) {
+		case 'A':
+			if (strcasecmp(optarg, "sha1") == 0)
+				algo = GOT_HASH_SHA1;
+			else if (strcasecmp(optarg, "sha256") == 0)
+				algo = GOT_HASH_SHA256;
+			else
+				errx(1, "bad hash algorithm %s", optarg);
+			break;
+		default:
+			break;
+		}
+	}
+
+	if (algo == GOT_NUM_HASH_ALGOS)
+		errx(1, "no hash algorithm");
 
 	RB_INIT(&have_refs);
 	RB_INIT(&wanted_branches);

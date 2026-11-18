@@ -366,7 +366,8 @@ start_child(struct got_repository *repo, int type)
 		return err;
 	}
 	else if (pid == 0) {
-		got_privsep_exec_child(imsg_fds, prog_path, repo->path);
+		got_privsep_exec_child(imsg_fds, prog_path, repo->path,
+		    got_repo_get_hash_algo(repo));
 		/* not reached */
 	}
 
@@ -693,7 +694,8 @@ request_packed_tree(struct got_tree_object **tree, struct got_pack *pack,
 	if (err)
 		return err;
 
-	return got_privsep_recv_tree(tree, pack->privsep_child->ibuf);
+	return got_privsep_recv_tree(tree, pack->privsep_child->ibuf,
+	    pack->algo);
 }
 
 static const struct got_error *
@@ -726,7 +728,7 @@ request_tree(struct got_tree_object **tree, struct got_repository *repo,
 	if (err)
 		return err;
 
-	return got_privsep_recv_tree(tree, ibuf);
+	return got_privsep_recv_tree(tree, ibuf, got_repo_get_hash_algo(repo));
 }
 
 static const struct got_error *

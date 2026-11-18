@@ -396,7 +396,8 @@ got_repo_index_pack(char **idxpath, FILE *packfile,
 		goto done;
 	} else if (idxpid == 0)
 		got_privsep_exec_child(imsg_idxfds,
-		    GOT_PATH_PROG_INDEX_PACK, packfile_path);
+		    GOT_PATH_PROG_INDEX_PACK, packfile_path,
+		    got_repo_get_hash_algo(repo));
 	if (close(imsg_idxfds[1]) == -1) {
 		err = got_error_from_errno("close");
 		goto done;

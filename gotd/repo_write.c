@@ -79,6 +79,7 @@ static struct repo_write {
 	struct got_pathlist_head protected_tag_namespaces;
 	struct got_pathlist_head protected_branch_namespaces;
 	struct got_pathlist_head protected_branches;
+	uint64_t object_size;
 	struct {
 		FILE *f1;
 		FILE *f2;
@@ -771,6 +772,27 @@ pack_index_progress(void *arg, uint32_t nobj_total, uint32_t nobj_indexed,
 }
 
 static const struct got_error *
+verify_packed_object(void *arg, struct got_object_id *id, int obj_type,
+    uint64_t size)
+{
+	const struct got_error *err;
+	char *id_str;
+	uint64_t *limit = arg;
+
+	if (*limit == 0 || size <= *limit)
+		return NULL;
+
+	err = got_object_id_str(&id_str, id);
+	if (err)
+		return err;
+
+	err = got_error_fmt(GOT_ERR_OBJ_TOO_LARGE,
+	    "object %s exceeds size limit of %llu bytes", id_str, *limit);
+	free(id_str);
+	return err;
+}
+
+static const struct got_error *
 read_more_pack_stream(int infd, BUF *buf, size_t minsize)
 {
 	const struct got_error *err = NULL;
@@ -1360,7 +1382,8 @@ recv_packfile(int *have_packfile, struct imsg *imsg)
 	    (long long)pack->filesize);
 	err = got_pack_index(pack, client->packidx_fd,
 	    tempfiles[0], tempfiles[1], tempfiles[2], &id,
-	    pack_index_progress, NULL, &rl);
+	    pack_index_progress, NULL,
+	    verify_packed_object, &repo_write.object_size, &rl);
 	if (err)
 		goto done;
 	log_debug("done indexing pack");
@@ -2942,6 +2965,18 @@ repo_write_dispatch(int fd, short event, void *arg)
 				repo_write.nprotected_refs_needed = 0;
 			}
 			break;
+		case GOTD_IMSG_REPO_LIMITS: {
+			struct gotd_imsg_repo_limits ilimits;
+
+			if (imsg.hdr.len - IMSG_HEADER_SIZE !=
+			    sizeof(ilimits)) {
+				err = got_error(GOT_ERR_PRIVSEP_LEN);
+				break;
+			}
+			memcpy(&ilimits, imsg.data, sizeof(ilimits));
+			repo_write.object_size = ilimits.object_size;
+			break;
+		}
 		case GOTD_IMSG_CONNECT_REPO_CHILD:
 			err = recv_connect(&imsg);
 			break;

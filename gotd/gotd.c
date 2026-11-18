@@ -2936,6 +2936,29 @@ send_protected_refs(struct gotd_imsgev *iev, const char *repo_name)
 	return NULL;
 }
 
+static const struct got_error *
+send_repo_limits(struct gotd_imsgev *iev, const char *repo_name)
+{
+	struct gotd_imsg_repo_limits ilimits;
+	struct gotd_repo *repo;
+
+	repo = gotd_find_repo_by_name(repo_name, &gotd.repos);
+	if (repo == NULL)
+		return got_error(GOT_ERR_NOT_GIT_REPO);
+
+	if (repo->object_size == 0)
+		return NULL;
+
+	memset(&ilimits, 0, sizeof(ilimits));
+	ilimits.object_size = repo->object_size;
+
+	if (gotd_imsg_compose_event(iev, GOTD_IMSG_REPO_LIMITS,
+	    GOTD_PROC_GOTD, -1, &ilimits, sizeof(ilimits)) == -1)
+		return got_error_from_errno("imsg compose REPO_LIMITS");
+
+	return NULL;
+}
+
 static void
 gotd_dispatch_repo_child(int fd, short event, void *arg)
 {
@@ -2993,6 +3016,9 @@ gotd_dispatch_repo_child(int fd, short event, void *arg)
 		case GOTD_IMSG_REPO_CHILD_READY:
 			if (client_is_writing(client)) {
 				err = send_protected_refs(iev, proc->repo_name);
+				if (err)
+					break;
+				err = send_repo_limits(iev, proc->repo_name);
 				if (err)
 					break;
 			}

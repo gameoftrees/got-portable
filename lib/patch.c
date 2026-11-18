@@ -1060,7 +1060,7 @@ got_patch(int fd, struct got_worktree *worktree, struct got_repository *repo,
 		goto done;
 	} else if (pid == 0) {
 		got_privsep_exec_child(imsg_fds, GOT_PATH_PROG_READ_PATCH,
-		    NULL);
+		    NULL, got_repo_get_hash_algo(repo));
 		/* not reached */
 	}
 

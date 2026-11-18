@@ -133,12 +133,14 @@ typedef struct {
 %token	PATH ERROR LISTEN ON USER REPOSITORY PERMIT DENY
 %token	RO RW CONNECTION LIMIT REQUEST TIMEOUT
 %token	PROTECT NAMESPACE BRANCH TAG REFERENCE RELAY PORT
+%token	OBJECTSIZE
 %token	NOTIFY EMAIL FROM REPLY TO URL INSECURE HMAC AUTH
 
 %token	<v.string>	STRING
 %token	<v.number>	NUMBER
 %type	<v.tv>		timeout
 %type	<v.string>	numberstring
+%type	<v.number>	size
 
 %%
 
@@ -173,6 +175,30 @@ numberstring	: STRING
 				yyerror("asprintf: %s", strerror(errno));
 				YYERROR;
 			}
+		}
+		;
+
+size		: NUMBER {
+			if ($1 <= 0) {
+				yyerror("invalid size: %lld", $1);
+				YYERROR;
+			}
+			$$ = $1;
+		}
+		| STRING {
+			long long size;
+
+			if (scan_scaled($1, &size) == -1) {
+				yyerror("invalid size: %s", $1);
+				free($1);
+				YYERROR;
+			}
+			free($1);
+			if (size <= 0) {
+				yyerror("invalid size: %lld", size);
+				YYERROR;
+			}
+			$$ = size;
 		}
 		;
 
@@ -747,6 +773,10 @@ repoopts1	: PATH STRING {
 			} else
 				free($2);
 		}
+		| LIMIT OBJECTSIZE size {
+			if (gotd_proc_id == GOTD_PROC_GOTD)
+				new_repo->object_size = $3;
+		}
 		| protect
 		| notify
 		;
@@ -808,6 +838,7 @@ lookup(char *s)
 		{ "listen",			LISTEN },
 		{ "namespace",			NAMESPACE },
 		{ "notify",			NOTIFY },
+		{ "objectsize",			OBJECTSIZE },
 		{ "on",				ON },
 		{ "path",			PATH },
 		{ "permit",			PERMIT },

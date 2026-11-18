@@ -537,8 +537,11 @@ main(int argc, char **argv)
 		err(1, "pledge");
 #endif
 
-	while ((ch = getopt(argc, argv, "qv")) != -1) {
+	while ((ch = getopt(argc, argv, "A:qv")) != -1) {
 		switch (ch) {
+		case 'A':
+			/* we do not need to know the hash algorithm */
+			break;
 		case 'q':
 			verbose = -1;
 			break;

@@ -52,7 +52,8 @@ got_privsep_wait_for_child(pid_t pid)
 }
 
 void
-got_privsep_exec_child(int imsg_fds[2], const char *path, const char *repo_path)
+got_privsep_exec_child(int imsg_fds[2], const char *path, const char *repo_path,
+    enum got_hash_algorithm algo)
 {
 	fprintf(stderr, "%s: cannot run libexec helpers\n", getprogname());
 	exit(1);

@@ -768,7 +768,7 @@ got_pack_start_privsep_child(struct got_pack *pack, struct got_packidx *packidx)
 	} else if (pid == 0) {
 		set_max_datasize();
 		got_privsep_exec_child(imsg_fds, GOT_PATH_PROG_READ_PACK,
-		    pack->path_packfile);
+		    pack->path_packfile, pack->algo);
 		/* not reached */
 	}
 

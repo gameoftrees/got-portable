@@ -59,6 +59,7 @@
 #include "got_lib_privsep.h"
 
 struct imsgbuf ibuf;
+static enum got_hash_algorithm algo = GOT_NUM_HASH_ALGOS;
 
 static const struct got_error *
 send_patch(const char *oldname, const char *newname, const char *commitid,
@@ -645,12 +646,29 @@ main(int argc, char **argv)
 	const struct got_error *err = NULL;
 	struct imsg imsg;
 	FILE *fp = NULL;
-	int fd = -1;
+	int fd = -1, ch;
 #if 0
 	static int attached;
 	while (!attached)
 		sleep(1);
 #endif
+	while ((ch = getopt(argc, argv, "A:")) != -1) {
+		switch (ch) {
+		case 'A':
+			if (strcasecmp(optarg, "sha1") == 0)
+				algo = GOT_HASH_SHA1;
+			else if (strcasecmp(optarg, "sha256") == 0)
+				algo = GOT_HASH_SHA256;
+			else
+				errx(1, "bad hash algorithm %s", optarg);
+			break;
+		default:
+			break;
+		}
+	}
+
+	if (algo == GOT_NUM_HASH_ALGOS)
+		errx(1, "no hash algorithm");
 
 	if (imsgbuf_init(&ibuf, GOT_IMSG_FD_CHILD) == -1) {
 		warn("imsgbuf_init");

@@ -76,7 +76,7 @@ got_gotconfig_read(struct got_gotconfig **conf, const char *gotconfig_path)
 		goto done;
 	} else if (pid == 0) {
 		got_privsep_exec_child(imsg_fds, GOT_PATH_PROG_READ_GOTCONFIG,
-		    gotconfig_path);
+		    gotconfig_path, GOT_HASH_SHA1 /* not used */);
 		/* not reached */
 	}
 

@@ -338,12 +338,23 @@ main(int argc, char *argv[])
 	struct imsgbuf ibuf;
 	size_t datalen;
 	struct got_gitconfig *gitconfig = NULL;
+	int ch;
 #if 0
 	static int attached;
 
 	while (!attached)
 		sleep(1);
 #endif
+	while ((ch = getopt(argc, argv, "A:")) != -1) {
+		switch (ch) {
+		case 'A':
+			/* ignore hash algorithm parameter */
+			break;
+		default:
+			break;
+		}
+	}
+
 	signal(SIGINT, catch_sigint);
 
 	if (imsgbuf_init(&ibuf, GOT_IMSG_FD_CHILD) == -1) {
