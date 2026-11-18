@@ -74,7 +74,7 @@ my $port = 2525;
 GetOptions("p:i" => \$port, "r:i" => \$rounds) or die("usage: $0 [-p port] [-r rounds]\n");
 
 my $server = GOTDSMTPServer->new({'pidfile' => 'none', 'mode' => 'single', \
-	'localaddr' => 127.0.0.1, 'localport' => 2525}, \@ARGV);
+	'localaddr' => 127.0.0.1, 'localport' => $port}, \@ARGV);
 
 STDOUT->autoflush(1);
 
