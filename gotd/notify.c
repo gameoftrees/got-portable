@@ -239,17 +239,63 @@ done:
 		    prog, pid, err->msg);
 }
 
+static char *
+expand_email_sender(const char *sender, const char *username)
+{
+	const char *var = "$USER", *p, *s;
+	size_t varlen = strlen(var), userlen = strlen(username);
+	size_t n = 0, len;
+	char *expanded, *q;
+
+	for (p = strstr(sender, var); p != NULL; p = strstr(p + varlen, var))
+		n++;
+
+	len = strlen(sender) - n * varlen + n * userlen;
+	expanded = malloc(len + 1);
+	if (expanded == NULL) {
+		log_warn("%s: malloc", gotd_notify.title);
+		return NULL;
+	}
+
+	q = expanded;
+	s = sender;
+	while ((p = strstr(s, var)) != NULL) {
+		memcpy(q, s, p - s);
+		q += p - s;
+		memcpy(q, username, userlen);
+		q += userlen;
+		s = p + varlen;
+	}
+	strlcpy(q, s, len + 1 - (q - expanded));
+
+	return expanded;
+}
+
 static void
 notify_email(struct gotd_notification_target *target, const char *subject_line,
-    int fd)
+    const char *username, int fd)
 {
 	const char *argv[13];
+	char *sender = NULL;
 	int i = 0;
 
 	argv[i++] = GOTD_PATH_PROG_NOTIFY_EMAIL;
 
-	argv[i++] = "-f";
-	argv[i++] = target->conf.email.sender;
+	if (strstr(target->conf.email.sender, "$USER") == NULL) {
+		argv[i++] = "-f";
+		argv[i++] = target->conf.email.sender;
+	} else {
+		sender = expand_email_sender(target->conf.email.sender,
+		    username);
+		if (sender) {
+			argv[i++] = "-f";
+			argv[i++] = sender;
+		} else {
+			log_warnx("%s: cannot expand address '%s'; using "
+				  "the default instead", gotd_notify.title,
+				  target->conf.email.sender);
+		}
+	}
 
 	if (target->conf.email.responder) {
 		argv[i++] = "-r";
@@ -275,6 +321,8 @@ notify_email(struct gotd_notification_target *target, const char *subject_line,
 
 	run_notification_helper(GOTD_PATH_PROG_NOTIFY_EMAIL, argv, fd,
 	    NULL, NULL, NULL);
+
+	free(sender);
 }
 
 static void
@@ -357,7 +405,8 @@ send_notification(struct imsg *imsg, struct gotd_imsgev *iev)
 		}
 		switch (target->type) {
 		case GOTD_NOTIFICATION_VIA_EMAIL:
-			notify_email(target, inotify.subject_line, fd);
+			notify_email(target, inotify.subject_line, username,
+			    fd);
 			break;
 		case GOTD_NOTIFICATION_VIA_HTTP:
 			notify_http(target, repo->name, username, fd);

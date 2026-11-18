@@ -63,7 +63,7 @@ test_file_changed() {
 		>> $testroot/stdout.expected
 	printf "RCPT TO:<${GOTD_DEVUSER}>\r\n" >> $testroot/stdout.expected
 	printf "DATA\r\n" >> $testroot/stdout.expected
-	printf "From: ${GOTD_USER}@${HOSTNAME}\r\n" >> $testroot/stdout.expected
+	printf "From: ${GOTD_NOTIFY_FROM}@${HOSTNAME}\r\n" >> $testroot/stdout.expected
 	printf "To: ${GOTD_DEVUSER}\r\n" >> $testroot/stdout.expected
 	printf "Subject: $GOTD_TEST_REPO_NAME: " >> $testroot/stdout.expected
 	printf "${GOTD_DEVUSER} changed refs/heads/main: $short_commit_id\r\n" \
@@ -145,7 +145,7 @@ test_many_commits_not_summarized() {
 		>> $testroot/stdout.expected
 	printf "RCPT TO:<${GOTD_DEVUSER}>\r\n" >> $testroot/stdout.expected
 	printf "DATA\r\n" >> $testroot/stdout.expected
-	printf "From: ${GOTD_USER}@${HOSTNAME}\r\n" \
+	printf "From: ${GOTD_NOTIFY_FROM}@${HOSTNAME}\r\n" \
 		>> $testroot/stdout.expected
 	printf "To: ${GOTD_DEVUSER}\r\n" >> $testroot/stdout.expected
 	printf "Subject: $GOTD_TEST_REPO_NAME: " >> $testroot/stdout.expected
@@ -234,7 +234,7 @@ test_many_commits_summarized() {
 		>> $testroot/stdout.expected
 	printf "RCPT TO:<${GOTD_DEVUSER}>\r\n" >> $testroot/stdout.expected
 	printf "DATA\r\n" >> $testroot/stdout.expected
-	printf "From: ${GOTD_USER}@${HOSTNAME}\r\n" \
+	printf "From: ${GOTD_NOTIFY_FROM}@${HOSTNAME}\r\n" \
 		>> $testroot/stdout.expected
 	printf "To: ${GOTD_DEVUSER}\r\n" >> $testroot/stdout.expected
 	printf "Subject: $GOTD_TEST_REPO_NAME: " >> $testroot/stdout.expected
@@ -318,7 +318,7 @@ test_branch_created() {
 		>> $testroot/stdout.expected
 	printf "RCPT TO:<${GOTD_DEVUSER}>\r\n" >> $testroot/stdout.expected
 	printf "DATA\r\n" >> $testroot/stdout.expected
-	printf "From: ${GOTD_USER}@${HOSTNAME}\r\n" >> $testroot/stdout.expected
+	printf "From: ${GOTD_NOTIFY_FROM}@${HOSTNAME}\r\n" >> $testroot/stdout.expected
 	printf "To: ${GOTD_DEVUSER}\r\n" >> $testroot/stdout.expected
 	printf "Subject: $GOTD_TEST_REPO_NAME: " >> $testroot/stdout.expected
 	printf "${GOTD_DEVUSER} created refs/heads/newbranch: $short_commit_id2\r\n" \
@@ -416,7 +416,7 @@ test_branch_recreated() {
 		>> $testroot/stdout.expected
 	printf "RCPT TO:<${GOTD_DEVUSER}>\r\n" >> $testroot/stdout.expected
 	printf "DATA\r\n" >> $testroot/stdout.expected
-	printf "From: ${GOTD_USER}@${HOSTNAME}\r\n" >> $testroot/stdout.expected
+	printf "From: ${GOTD_NOTIFY_FROM}@${HOSTNAME}\r\n" >> $testroot/stdout.expected
 	printf "To: ${GOTD_DEVUSER}\r\n" >> $testroot/stdout.expected
 	printf "Subject: $GOTD_TEST_REPO_NAME: " >> $testroot/stdout.expected
 	printf "${GOTD_DEVUSER} changed refs/heads/newbranch: $short_commit_id2\r\n" \
@@ -493,7 +493,7 @@ test_branch_removed() {
 		>> $testroot/stdout.expected
 	printf "RCPT TO:<${GOTD_DEVUSER}>\r\n" >> $testroot/stdout.expected
 	printf "DATA\r\n" >> $testroot/stdout.expected
-	printf "From: ${GOTD_USER}@${HOSTNAME}\r\n" >> $testroot/stdout.expected
+	printf "From: ${GOTD_NOTIFY_FROM}@${HOSTNAME}\r\n" >> $testroot/stdout.expected
 	printf "To: ${GOTD_DEVUSER}\r\n" >> $testroot/stdout.expected
 	printf "Subject: $GOTD_TEST_REPO_NAME: " >> $testroot/stdout.expected
 	printf "${GOTD_DEVUSER} removed refs/heads/newbranch: $short_commit_id\r\n" \
@@ -556,7 +556,7 @@ test_tag_created() {
 		>> $testroot/stdout.expected
 	printf "RCPT TO:<${GOTD_DEVUSER}>\r\n" >> $testroot/stdout.expected
 	printf "DATA\r\n" >> $testroot/stdout.expected
-	printf "From: ${GOTD_USER}@${HOSTNAME}\r\n" >> $testroot/stdout.expected
+	printf "From: ${GOTD_NOTIFY_FROM}@${HOSTNAME}\r\n" >> $testroot/stdout.expected
 	printf "To: ${GOTD_DEVUSER}\r\n" >> $testroot/stdout.expected
 	printf "Subject: $GOTD_TEST_REPO_NAME: " >> $testroot/stdout.expected
 	printf "${GOTD_DEVUSER} created refs/tags/1.0: $short_tag_id\r\n" \
@@ -637,7 +637,7 @@ test_tag_changed() {
 		>> $testroot/stdout.expected
 	printf "RCPT TO:<${GOTD_DEVUSER}>\r\n" >> $testroot/stdout.expected
 	printf "DATA\r\n" >> $testroot/stdout.expected
-	printf "From: ${GOTD_USER}@${HOSTNAME}\r\n" >> $testroot/stdout.expected
+	printf "From: ${GOTD_NOTIFY_FROM}@${HOSTNAME}\r\n" >> $testroot/stdout.expected
 	printf "To: ${GOTD_DEVUSER}\r\n" >> $testroot/stdout.expected
 	printf "Subject: $GOTD_TEST_REPO_NAME: " >> $testroot/stdout.expected
 	printf "${GOTD_DEVUSER} changed refs/tags/1.0: $short_tag_id\r\n" \
@@ -713,7 +713,7 @@ test_file_empty() {
 		>> $testroot/stdout.expected
 	printf "RCPT TO:<${GOTD_DEVUSER}>\r\n" >> $testroot/stdout.expected
 	printf "DATA\r\n" >> $testroot/stdout.expected
-	printf "From: ${GOTD_USER}@${HOSTNAME}\r\n" >> $testroot/stdout.expected
+	printf "From: ${GOTD_NOTIFY_FROM}@${HOSTNAME}\r\n" >> $testroot/stdout.expected
 	printf "To: ${GOTD_DEVUSER}\r\n" >> $testroot/stdout.expected
 	printf "Subject: $GOTD_TEST_REPO_NAME: " >> $testroot/stdout.expected
 	printf "${GOTD_DEVUSER} changed refs/heads/main: $short_commit_id\r\n" \
@@ -799,7 +799,7 @@ test_tag_and_commit_created() {
 		>> $testroot/stdout.expected
 	printf "RCPT TO:<${GOTD_DEVUSER}>\r\n" >> $testroot/stdout.expected
 	printf "DATA\r\n" >> $testroot/stdout.expected
-	printf "From: ${GOTD_USER}@${HOSTNAME}\r\n" >> $testroot/stdout.expected
+	printf "From: ${GOTD_NOTIFY_FROM}@${HOSTNAME}\r\n" >> $testroot/stdout.expected
 	printf "To: ${GOTD_DEVUSER}\r\n" >> $testroot/stdout.expected
 	printf "Subject: $GOTD_TEST_REPO_NAME: " >> $testroot/stdout.expected
 	printf "${GOTD_DEVUSER} created refs/tags/1.1: $short_tag_id\r\n" \
@@ -821,7 +821,7 @@ test_tag_and_commit_created() {
 		>> $testroot/stdout.expected
 	printf "RCPT TO:<${GOTD_DEVUSER}>\r\n" >> $testroot/stdout.expected
 	printf "DATA\r\n" >> $testroot/stdout.expected
-	printf "From: ${GOTD_USER}@${HOSTNAME}\r\n" >> $testroot/stdout.expected
+	printf "From: ${GOTD_NOTIFY_FROM}@${HOSTNAME}\r\n" >> $testroot/stdout.expected
 	printf "To: ${GOTD_DEVUSER}\r\n" >> $testroot/stdout.expected
 	printf "Subject: $GOTD_TEST_REPO_NAME: " >> $testroot/stdout.expected
 	printf "${GOTD_DEVUSER} changed refs/heads/main: $short_commit_id\r\n" \

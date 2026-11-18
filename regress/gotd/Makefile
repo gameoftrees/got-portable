@@ -6,7 +6,8 @@ REGRESS_TARGETS=test_repo_read test_repo_read_group \
 	test_repo_write test_repo_write_empty test_request_bad test_send_bad \
 	test_repo_write_protected test_repo_write_readonly \
 	test_repo_write_limits \
-	test_email_notification test_http_notification \
+	test_email_notification test_email_notification_from \
+	test_http_notification \
 	test_git_interop test_email_and_http_notification \
 	test_http_notification_hmac test_connection_limit \
 	test_large_files
@@ -38,6 +39,7 @@ GOTD_TEST_USER_HOME!=getent passwd $(GOTD_TEST_USER) | cut -d: -f6
 # gotd.conf parameters
 GOTD_USER?=got
 GOTD_SOCK=${GOTD_DEVUSER_HOME}/gotd.sock
+GOTD_HOSTNAME!=hostname
 
 .if "${GOT_RELEASE}" == "Yes"
 PREFIX ?= /usr/local
@@ -61,6 +63,7 @@ GOTD_TEST_ENV=GOTD_TEST_ROOT=$(GOTD_TEST_ROOT) \
 	GOTD_DEVUSER=$(GOTD_DEVUSER) \
 	GOTD_USER=$(GOTD_USER) \
 	GOTD_CONF=$(PWD)/gotd.conf \
+	GOTD_NOTIFY_FROM=${GOTD_USER} \
 	GOTD_TEST_SMTP_PORT=$(GOTD_TEST_SMTP_PORT) \
 	GOTD_TEST_HTTP_PORT=$(GOTD_TEST_HTTP_PORT) \
 	GOTD_TEST_HMAC_SECRET=$(GOTD_TEST_HMAC_SECRET) \
@@ -202,6 +205,23 @@ start_gotd_email_notification: ensure_root
 	@echo '    permit rw $(GOTD_DEVUSER)' >> $(PWD)/gotd.conf
 	@echo '    notify {' >> $(PWD)/gotd.conf
 	@echo -n '      email to ${GOTD_DEVUSER}' >> $(PWD)/gotd.conf
+	@echo ' relay 127.0.0.1 port ${GOTD_TEST_SMTP_PORT}' >> $(PWD)/gotd.conf
+	@echo "    }" >> $(PWD)/gotd.conf
+	@echo "}" >> $(PWD)/gotd.conf
+	@$(GOTD_TRAP); $(GOTD_START_CMD)
+	@$(GOTD_TRAP); sleep .5
+
+# $$USER in the sender address is replaced with the name of the user
+# who triggered the notification
+start_gotd_email_notification_from: ensure_root
+	@echo 'listen on "$(GOTD_SOCK)"' > $(PWD)/gotd.conf
+	@echo "user $(GOTD_USER)" >> $(PWD)/gotd.conf
+	@echo 'repository "test-repo" {' >> $(PWD)/gotd.conf
+	@echo '    path "$(GOTD_TEST_REPO)"' >> $(PWD)/gotd.conf
+	@echo '    permit rw $(GOTD_DEVUSER)' >> $(PWD)/gotd.conf
+	@echo '    notify {' >> $(PWD)/gotd.conf
+	@echo -n '      email from "$$USER@$(GOTD_HOSTNAME)"' >> $(PWD)/gotd.conf
+	@echo -n ' to ${GOTD_DEVUSER}' >> $(PWD)/gotd.conf
 	@echo ' relay 127.0.0.1 port ${GOTD_TEST_SMTP_PORT}' >> $(PWD)/gotd.conf
 	@echo "    }" >> $(PWD)/gotd.conf
 	@echo "}" >> $(PWD)/gotd.conf
@@ -351,6 +371,11 @@ test_send_bad: prepare_test_repo_empty start_gotd_rw
 test_email_notification: prepare_test_repo start_gotd_email_notification
 	@-$(GOTD_TRAP); su -m ${GOTD_TEST_USER} -c \
 		'env $(GOTD_TEST_ENV) sh ./email_notification.sh'
+	@$(GOTD_STOP_CMD) 2>/dev/null
+
+test_email_notification_from: prepare_test_repo start_gotd_email_notification_from
+	@-$(GOTD_TRAP); su -m ${GOTD_TEST_USER} -c \
+		'env $(GOTD_TEST_ENV) GOTD_NOTIFY_FROM=${GOTD_DEVUSER} sh ./email_notification.sh test_file_changed'
 	@$(GOTD_STOP_CMD) 2>/dev/null
 
 test_http_notification: prepare_test_repo start_gotd_http_notification
