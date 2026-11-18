@@ -365,9 +365,9 @@ got_pack_hwrite(int fd, void *buf, int len, struct got_hash *ctx)
 }
 
 static const struct got_error *
-resolve_deltified_object(struct got_pack *pack, struct got_packidx *packidx,
-    struct got_indexed_object *obj, FILE *tmpfile, FILE *delta_base_file,
-    FILE *delta_accum_file)
+resolve_deltified_object(uint64_t *resolved_size, struct got_pack *pack,
+    struct got_packidx *packidx, struct got_indexed_object *obj,
+    FILE *tmpfile, FILE *delta_base_file, FILE *delta_accum_file)
 {
 	const struct got_error *err = NULL;
 	struct got_delta_chain deltas;
@@ -380,6 +380,8 @@ resolve_deltified_object(struct got_pack *pack, struct got_packidx *packidx,
 	uint64_t max_size;
 	int base_obj_type;
 	const char *obj_label;
+
+	*resolved_size = 0;
 
 	deltas.nentries = 0;
 	STAILQ_INIT(&deltas.entries);
@@ -429,6 +431,8 @@ resolve_deltified_object(struct got_pack *pack, struct got_packidx *packidx,
 		got_hash_update(&ctx, buf, len);
 	got_hash_final_object_id(&ctx, &obj->id);
 done:
+	if (err == NULL)
+		*resolved_size = len;
 	free(buf);
 	free(header);
 	while (!STAILQ_EMPTY(&deltas.entries)) {
@@ -857,6 +861,8 @@ got_pack_index(struct got_pack *pack, int idxfd, FILE *tmpfile,
 		 * unless the packfile is corrupt.
 		 */
 		for (i = first_delta_idx; i < nobj; i++) {
+			uint64_t resolved_size;
+
 			obj = &objects[i];
 			if (obj->type != GOT_OBJ_TYPE_REF_DELTA &&
 			    obj->type != GOT_OBJ_TYPE_OFFSET_DELTA)
@@ -871,8 +877,9 @@ got_pack_index(struct got_pack *pack, int idxfd, FILE *tmpfile,
 				goto done;
 			}
 
-			err = resolve_deltified_object(pack, &packidx, obj,
-			    tmpfile, delta_base_file, delta_accum_file);
+			err = resolve_deltified_object(&resolved_size, pack,
+			    &packidx, obj, tmpfile, delta_base_file,
+			    delta_accum_file);
 			if (err) {
 				if (err->code != GOT_ERR_NO_OBJ)
 					goto done;
@@ -884,7 +891,7 @@ got_pack_index(struct got_pack *pack, int idxfd, FILE *tmpfile,
 			}
 			if (verification_cb) {
 				err = verification_cb(verification_arg,
-				    &obj->id, obj->type, obj->size);
+				    &obj->id, obj->type, resolved_size);
 				if (err)
 					goto done;
 			}
