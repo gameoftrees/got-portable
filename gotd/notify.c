@@ -241,62 +241,38 @@ done:
 		    prog, pid, err->msg);
 }
 
-static char *
-expand_email_sender(const char *sender, const char *username)
-{
-	const char *var = "$USER", *p, *s;
-	size_t varlen = strlen(var), userlen = strlen(username);
-	size_t n = 0, len;
-	char *expanded, *q;
-
-	for (p = strstr(sender, var); p != NULL; p = strstr(p + varlen, var))
-		n++;
-
-	len = strlen(sender) - n * varlen + n * userlen;
-	expanded = malloc(len + 1);
-	if (expanded == NULL) {
-		log_warn("%s: malloc", gotd_notify.title);
-		return NULL;
-	}
-
-	q = expanded;
-	s = sender;
-	while ((p = strstr(s, var)) != NULL) {
-		memcpy(q, s, p - s);
-		q += p - s;
-		memcpy(q, username, userlen);
-		q += userlen;
-		s = p + varlen;
-	}
-	strlcpy(q, s, len + 1 - (q - expanded));
-
-	return expanded;
-}
-
 static void
 notify_email(struct gotd_notification_target *target, const char *subject_line,
     const char *username, int fd)
 {
 	const char *argv[13];
 	char *sender = NULL;
-	int i = 0;
+	char buf[512];
+	int i = 0, ret;
 
 	argv[i++] = GOTD_PATH_PROG_NOTIFY_EMAIL;
 
-	if (strstr(target->conf.email.sender, "$USER") == NULL) {
+	if (target->conf.email.sender_is_domain_name) {
+		ret = snprintf(buf, sizeof(buf), "%s@%s", username,
+		    target->conf.email.sender);
+		if (ret < 0) {
+			log_warnx("%s: encountered %s with email notification "
+			    "sender: %s@%s", gotd_notify.title, strerror(errno),
+			    username, target->conf.email.sender);
+			return;
+		}
+		if (ret >= sizeof(buf)) {
+			log_warnx("%s: email notification sender too long "
+			    "(exceeds %zu bytes): %s@%s ", gotd_notify.title,
+			    sizeof(buf) - 1, username,
+			    target->conf.email.sender);
+			return;
+		}
+		argv[i++] = "-f";
+		argv[i++] = buf;
+	} else {
 		argv[i++] = "-f";
 		argv[i++] = target->conf.email.sender;
-	} else {
-		sender = expand_email_sender(target->conf.email.sender,
-		    username);
-		if (sender) {
-			argv[i++] = "-f";
-			argv[i++] = sender;
-		} else {
-			log_warnx("%s: cannot expand address '%s'; using "
-				  "the default instead", gotd_notify.title,
-				  target->conf.email.sender);
-		}
 	}
 
 	if (target->conf.email.responder) {

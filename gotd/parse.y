@@ -116,7 +116,7 @@ static int			 conf_notify_branch(struct gotd_repo *,
 static int			 conf_notify_ref_namespace(struct gotd_repo *,
 				    char *);
 static int			 conf_notify_email(struct gotd_repo *,
-				    char *, char *, char *, char *, char *);
+				    char *, char *, char *, char *, char *, int);
 static int			 conf_notify_http(struct gotd_repo *,
 				    char *, char *, char *, int);
 static enum gotd_procid		 gotd_proc_id;
@@ -136,7 +136,7 @@ typedef struct {
 %token	RO RW CONNECTION LIMIT REQUEST TIMEOUT
 %token	PROTECT NAMESPACE BRANCH TAG REFERENCE RELAY PORT
 %token	OBJECTSIZE
-%token	NOTIFY EMAIL FROM REPLY TO URL INSECURE HMAC AUTH
+%token	NOTIFY EMAIL FROM REPLY TO URL INSECURE HMAC AUTH AUTHENTICATED AT
 
 %token	<v.string>	STRING
 %token	<v.number>	NUMBER
@@ -382,7 +382,7 @@ notifyflags	: BRANCH STRING {
 		| EMAIL TO STRING {
 			if (gotd_proc_id == GOTD_PROC_GOTD) {
 				if (conf_notify_email(new_repo, NULL, $3,
-				    NULL, NULL, NULL)) {
+				    NULL, NULL, NULL, 0)) {
 					free($3);
 					YYERROR;
 				}
@@ -392,7 +392,7 @@ notifyflags	: BRANCH STRING {
 		| EMAIL FROM STRING TO STRING {
 			if (gotd_proc_id == GOTD_PROC_GOTD) {
 				if (conf_notify_email(new_repo, $3, $5,
-				    NULL, NULL, NULL)) {
+				    NULL, NULL, NULL, 0)) {
 					free($3);
 					free($5);
 					YYERROR;
@@ -404,7 +404,7 @@ notifyflags	: BRANCH STRING {
 		| EMAIL TO STRING REPLY TO STRING {
 			if (gotd_proc_id == GOTD_PROC_GOTD) {
 				if (conf_notify_email(new_repo, NULL, $3,
-				    $6, NULL, NULL)) {
+				    $6, NULL, NULL, 0)) {
 					free($3);
 					free($6);
 					YYERROR;
@@ -416,7 +416,7 @@ notifyflags	: BRANCH STRING {
 		| EMAIL FROM STRING TO STRING REPLY TO STRING {
 			if (gotd_proc_id == GOTD_PROC_GOTD) {
 				if (conf_notify_email(new_repo, $3, $5,
-				    $8, NULL, NULL)) {
+				    $8, NULL, NULL, 0)) {
 					free($3);
 					free($5);
 					free($8);
@@ -430,7 +430,7 @@ notifyflags	: BRANCH STRING {
 		| EMAIL TO STRING RELAY STRING {
 			if (gotd_proc_id == GOTD_PROC_GOTD) {
 				if (conf_notify_email(new_repo, NULL, $3,
-				    NULL, $5, NULL)) {
+				    NULL, $5, NULL, 0)) {
 					free($3);
 					free($5);
 					YYERROR;
@@ -442,7 +442,7 @@ notifyflags	: BRANCH STRING {
 		| EMAIL FROM STRING TO STRING RELAY STRING {
 			if (gotd_proc_id == GOTD_PROC_GOTD) {
 				if (conf_notify_email(new_repo, $3, $5,
-				    NULL, $7, NULL)) {
+				    NULL, $7, NULL, 0)) {
 					free($3);
 					free($5);
 					free($7);
@@ -456,7 +456,7 @@ notifyflags	: BRANCH STRING {
 		| EMAIL TO STRING REPLY TO STRING RELAY STRING {
 			if (gotd_proc_id == GOTD_PROC_GOTD) {
 				if (conf_notify_email(new_repo, NULL, $3,
-				    $6, $8, NULL)) {
+				    $6, $8, NULL, 0)) {
 					free($3);
 					free($6);
 					free($8);
@@ -470,7 +470,7 @@ notifyflags	: BRANCH STRING {
 		| EMAIL FROM STRING TO STRING REPLY TO STRING RELAY STRING {
 			if (gotd_proc_id == GOTD_PROC_GOTD) {
 				if (conf_notify_email(new_repo, $3, $5,
-				    $8, $10, NULL)) {
+				    $8, $10, NULL, 0)) {
 					free($3);
 					free($5);
 					free($8);
@@ -486,7 +486,7 @@ notifyflags	: BRANCH STRING {
 		| EMAIL TO STRING RELAY STRING PORT STRING {
 			if (gotd_proc_id == GOTD_PROC_GOTD) {
 				if (conf_notify_email(new_repo, NULL, $3,
-				    NULL, $5, $7)) {
+				    NULL, $5, $7, 0)) {
 					free($3);
 					free($5);
 					free($7);
@@ -500,7 +500,7 @@ notifyflags	: BRANCH STRING {
 		| EMAIL FROM STRING TO STRING RELAY STRING PORT STRING {
 			if (gotd_proc_id == GOTD_PROC_GOTD) {
 				if (conf_notify_email(new_repo, $3, $5,
-				    NULL, $7, $9)) {
+				    NULL, $7, $9, 0)) {
 					free($3);
 					free($5);
 					free($7);
@@ -516,7 +516,7 @@ notifyflags	: BRANCH STRING {
 		| EMAIL TO STRING REPLY TO STRING RELAY STRING PORT STRING {
 			if (gotd_proc_id == GOTD_PROC_GOTD) {
 				if (conf_notify_email(new_repo, NULL, $3,
-				    $6, $8, $10)) {
+				    $6, $8, $10, 0)) {
 					free($3);
 					free($6);
 					free($8);
@@ -532,7 +532,7 @@ notifyflags	: BRANCH STRING {
 		| EMAIL FROM STRING TO STRING REPLY TO STRING RELAY STRING PORT STRING {
 			if (gotd_proc_id == GOTD_PROC_GOTD) {
 				if (conf_notify_email(new_repo, $3, $5,
-				    $8, $10, $12)) {
+				    $8, $10, $12, 0)) {
 					free($3);
 					free($5);
 					free($8);
@@ -550,7 +550,7 @@ notifyflags	: BRANCH STRING {
 		| EMAIL TO STRING RELAY STRING PORT NUMBER {
 			if (gotd_proc_id == GOTD_PROC_GOTD) {
 				if (conf_notify_email(new_repo, NULL, $3,
-				    NULL, $5, port_sprintf($7))) {
+				    NULL, $5, port_sprintf($7), 0)) {
 					free($3);
 					free($5);
 					YYERROR;
@@ -562,7 +562,7 @@ notifyflags	: BRANCH STRING {
 		| EMAIL FROM STRING TO STRING RELAY STRING PORT NUMBER {
 			if (gotd_proc_id == GOTD_PROC_GOTD) {
 				if (conf_notify_email(new_repo, $3, $5,
-				    NULL, $7, port_sprintf($9))) {
+				    NULL, $7, port_sprintf($9), 0)) {
 					free($3);
 					free($5);
 					free($7);
@@ -576,7 +576,7 @@ notifyflags	: BRANCH STRING {
 		| EMAIL TO STRING REPLY TO STRING RELAY STRING PORT NUMBER {
 			if (gotd_proc_id == GOTD_PROC_GOTD) {
 				if (conf_notify_email(new_repo, NULL, $3,
-				    $6, $8, port_sprintf($10))) {
+				    $6, $8, port_sprintf($10), 0)) {
 					free($3);
 					free($6);
 					free($8);
@@ -590,7 +590,7 @@ notifyflags	: BRANCH STRING {
 		| EMAIL FROM STRING TO STRING REPLY TO STRING RELAY STRING PORT NUMBER {
 			if (gotd_proc_id == GOTD_PROC_GOTD) {
 				if (conf_notify_email(new_repo, $3, $5,
-				    $8, $10, port_sprintf($12))) {
+				    $8, $10, port_sprintf($12), 0)) {
 					free($3);
 					free($5);
 					free($8);
@@ -624,6 +624,126 @@ notifyflags	: BRANCH STRING {
 			}
 			free($2);
 			free($4);
+		}
+		| EMAIL FROM AUTHENTICATED USER AT STRING TO STRING {
+			if (gotd_proc_id == GOTD_PROC_GOTD) {
+				if (conf_notify_email(new_repo, $6, $8,
+				    NULL, NULL, NULL, 1)) {
+					free($6);
+					free($8);
+					YYERROR;
+				}
+			}
+			free($6);
+			free($8);
+		}
+		| EMAIL FROM AUTHENTICATED USER AT STRING TO STRING REPLY TO STRING {
+			if (gotd_proc_id == GOTD_PROC_GOTD) {
+				if (conf_notify_email(new_repo, $6, $8,
+				    $11, NULL, NULL, 1)) {
+					free($6);
+					free($8);
+					free($11);
+					YYERROR;
+				}
+			}
+			free($6);
+			free($8);
+			free($11);
+		}
+		| EMAIL FROM AUTHENTICATED USER AT STRING TO STRING RELAY STRING {
+			if (gotd_proc_id == GOTD_PROC_GOTD) {
+				if (conf_notify_email(new_repo, $6, $8,
+				    NULL, $10, NULL, 1)) {
+					free($6);
+					free($8);
+					free($10);
+					YYERROR;
+				}
+			}
+			free($6);
+			free($8);
+			free($10);
+		}
+		| EMAIL FROM AUTHENTICATED USER AT STRING TO STRING REPLY TO STRING RELAY STRING {
+			if (gotd_proc_id == GOTD_PROC_GOTD) {
+				if (conf_notify_email(new_repo, $6, $8,
+				    $11, $13, NULL, 1)) {
+					free($6);
+					free($8);
+					free($11);
+					free($13);
+					YYERROR;
+				}
+			}
+			free($6);
+			free($8);
+			free($11);
+			free($13);
+		}
+		| EMAIL FROM AUTHENTICATED USER AT STRING TO STRING RELAY STRING PORT STRING {
+			if (gotd_proc_id == GOTD_PROC_GOTD) {
+				if (conf_notify_email(new_repo, $6, $8,
+				    NULL, $10, $12, 1)) {
+					free($6);
+					free($8);
+					free($10);
+					free($12);
+					YYERROR;
+				}
+			}
+			free($6);
+			free($8);
+			free($10);
+			free($12);
+		}
+		| EMAIL FROM AUTHENTICATED USER AT STRING TO STRING REPLY TO STRING RELAY STRING PORT STRING {
+			if (gotd_proc_id == GOTD_PROC_GOTD) {
+				if (conf_notify_email(new_repo, $6, $8,
+				    $11, $13, $15, 1)) {
+					free($6);
+					free($8);
+					free($11);
+					free($13);
+					free($15);
+					YYERROR;
+				}
+			}
+			free($6);
+			free($8);
+			free($11);
+			free($13);
+			free($15);
+		}
+		| EMAIL FROM AUTHENTICATED USER AT STRING TO STRING RELAY STRING PORT NUMBER {
+			if (gotd_proc_id == GOTD_PROC_GOTD) {
+				if (conf_notify_email(new_repo, $6, $8,
+				    NULL, $10, port_sprintf($12), 1)) {
+					free($6);
+					free($8);
+					free($10);
+					YYERROR;
+				}
+			}
+			free($6);
+			free($8);
+			free($10);
+		}
+		| EMAIL FROM AUTHENTICATED USER AT STRING TO STRING REPLY TO STRING RELAY STRING PORT NUMBER {
+			if (gotd_proc_id == GOTD_PROC_GOTD) {
+				if (conf_notify_email(new_repo, $6, $8,
+				    $11, $13, port_sprintf($15), 1)) {
+					free($6);
+					free($8);
+					free($11);
+					free($13);
+					YYERROR;
+				}
+			}
+			free($6);
+			free($8);
+			free($11);
+			free($13);
 		}
 		| URL STRING AUTH STRING INSECURE {
 			if (gotd_proc_id == GOTD_PROC_GOTD) {
@@ -828,7 +948,9 @@ lookup(char *s)
 {
 	/* This has to be sorted always. */
 	static const struct keywords keywords[] = {
+		{ "at",				AT },
 		{ "auth",			AUTH },
+		{ "authenticated",		AUTHENTICATED },
 		{ "branch",			BRANCH },
 		{ "connection",			CONNECTION },
 		{ "deny",			DENY },
@@ -1591,7 +1713,8 @@ conf_notify_ref_namespace(struct gotd_repo *repo, char *namespace)
 
 static int
 conf_notify_email(struct gotd_repo *repo, char *sender, char *recipient,
-    char *responder, char *hostname, char *port)
+    char *responder, char *hostname, char *port,
+    int sender_is_domain_name)
 {
 	struct gotd_notification_target *target;
 
@@ -1632,6 +1755,8 @@ conf_notify_email(struct gotd_repo *repo, char *sender, char *recipient,
 		if (target->conf.email.port == NULL)
 			fatal("strdup");
 	}
+
+	target->conf.email.sender_is_domain_name = sender_is_domain_name;
 
 	STAILQ_INSERT_TAIL(&repo->notification_targets, target, entry);
 	return 0;
