@@ -1184,8 +1184,8 @@ test_update_conflict_wt_rm_vs_repo_edit() {
 	got tree -r $testroot/repo -i | grep 'beta$' | cut -d' ' -f 1 \
 		>> $testroot/stdout.expected
 	echo 'file + /dev/null' >> $testroot/stdout.expected
-	printf '--- beta\t\n' >> $testroot/stdout.expected
-	printf '+++ /dev/null\t\n' >> $testroot/stdout.expected
+	printf -- '--- beta\t\n' >> $testroot/stdout.expected
+	printf -- '+++ /dev/null\t\n' >> $testroot/stdout.expected
 	echo '@@ -1 +0,0 @@' >> $testroot/stdout.expected
 	echo '-modified beta' >> $testroot/stdout.expected
 

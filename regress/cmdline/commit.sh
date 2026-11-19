@@ -561,8 +561,8 @@ test_commit_path_prefix() {
 	echo -n 'blob + ' >> $testroot/stdout.expected
 	got tree -r $testroot/repo -c $commit2 -i gamma | grep 'delta$' | \
 		cut -d' ' -f 1 >> $testroot/stdout.expected
-	printf '--- gamma/delta\t\n' >> $testroot/stdout.expected
-	printf '+++ gamma/delta\t\n' >> $testroot/stdout.expected
+	printf -- '--- gamma/delta\t\n' >> $testroot/stdout.expected
+	printf -- '+++ gamma/delta\t\n' >> $testroot/stdout.expected
 	echo '@@ -1 +1 @@' >> $testroot/stdout.expected
 	echo '-delta' >> $testroot/stdout.expected
 	echo '+modified delta' >> $testroot/stdout.expected
@@ -604,8 +604,8 @@ test_commit_path_prefix() {
 		| cut -d' ' -f 1 | sed -e 's/$/ (mode 644)/' \
 		>> $testroot/stdout.expected
 	echo 'blob + /dev/null' >> $testroot/stdout.expected
-	printf '--- gamma/delta\t\n' >> $testroot/stdout.expected
-	printf '+++ /dev/null\t\n' >> $testroot/stdout.expected
+	printf -- '--- gamma/delta\t\n' >> $testroot/stdout.expected
+	printf -- '+++ /dev/null\t\n' >> $testroot/stdout.expected
 	echo '@@ -1 +0,0 @@' >> $testroot/stdout.expected
 	echo '-modified delta' >> $testroot/stdout.expected
 	echo 'blob - /dev/null' >> $testroot/stdout.expected
@@ -613,8 +613,8 @@ test_commit_path_prefix() {
 	got tree -r $testroot/repo -c $commit3 -i gamma | grep 'new$' | \
 		cut -d' ' -f 1 | sed -e 's/$/ (mode 644)/' \
 		>> $testroot/stdout.expected
-	printf '--- /dev/null\t\n' >> $testroot/stdout.expected
-	printf '+++ gamma/new\t\n' >> $testroot/stdout.expected
+	printf -- '--- /dev/null\t\n' >> $testroot/stdout.expected
+	printf -- '+++ gamma/new\t\n' >> $testroot/stdout.expected
 	echo '@@ -0,0 +1 @@' >> $testroot/stdout.expected
 	echo '+new' >> $testroot/stdout.expected
 
