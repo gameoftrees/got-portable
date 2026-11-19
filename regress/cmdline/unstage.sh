@@ -803,8 +803,8 @@ test_unstage_patch_added() {
 	echo "commit - $commit_id" >> $testroot/stdout.expected
 	echo 'blob - /dev/null' >> $testroot/stdout.expected
 	echo 'file + epsilon/new (mode 644)' >> $testroot/stdout.expected
-	printf '--- /dev/null\t\n' >> $testroot/stdout.expected
-	printf '+++ epsilon/new\t\n' >> $testroot/stdout.expected
+	printf -- '--- /dev/null\t\n' >> $testroot/stdout.expected
+	printf -- '+++ epsilon/new\t\n' >> $testroot/stdout.expected
 	echo "@@ -0,0 +1 @@" >> $testroot/stdout.expected
 	echo "+new" >> $testroot/stdout.expected
 	cmp -s $testroot/stdout.expected $testroot/stdout
@@ -873,8 +873,8 @@ test_unstage_patch_removed() {
 	got tree -r $testroot/repo -i | grep 'beta$' | cut -d' ' -f 1 \
 		>> $testroot/stdout.expected
 	echo 'file + /dev/null' >> $testroot/stdout.expected
-	printf '--- beta\t\n' >> $testroot/stdout.expected
-	printf '+++ /dev/null\t\n' >> $testroot/stdout.expected
+	printf -- '--- beta\t\n' >> $testroot/stdout.expected
+	printf -- '+++ /dev/null\t\n' >> $testroot/stdout.expected
 	echo "@@ -1 +0,0 @@" >> $testroot/stdout.expected
 	echo "-beta" >> $testroot/stdout.expected
 	cmp -s $testroot/stdout.expected $testroot/stdout
@@ -979,8 +979,8 @@ EOF
 		tr -d '\n' >> $testroot/stdout.expected
 	echo " (staged)" >> $testroot/stdout.expected
 	echo "file + numbers" >> $testroot/stdout.expected
-	printf '--- numbers\t\n' >> $testroot/stdout.expected
-	printf '+++ numbers\t\n' >> $testroot/stdout.expected
+	printf -- '--- numbers\t\n' >> $testroot/stdout.expected
+	printf -- '+++ numbers\t\n' >> $testroot/stdout.expected
 	echo "@@ -1,5 +1,5 @@" >> $testroot/stdout.expected
 	echo " 1" >> $testroot/stdout.expected
 	echo "-2" >> $testroot/stdout.expected
@@ -1031,8 +1031,8 @@ EOF
 	got tree -r $testroot/repo -i | grep 'zzz$' | cut -d' ' -f 1 \
 		>> $testroot/stdout.expected
 	echo 'blob + /dev/null' >> $testroot/stdout.expected
-	printf '--- zzz\t\n' >> $testroot/stdout.expected
-	printf '+++ /dev/null\t\n' >> $testroot/stdout.expected
+	printf -- '--- zzz\t\n' >> $testroot/stdout.expected
+	printf -- '+++ /dev/null\t\n' >> $testroot/stdout.expected
 	echo "@@ -1 +0,0 @@" >> $testroot/stdout.expected
 	echo "-zzz" >> $testroot/stdout.expected
 	cmp -s $testroot/stdout.expected $testroot/stdout

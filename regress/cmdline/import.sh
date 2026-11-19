@@ -71,26 +71,26 @@ test_import_basic() {
 	echo "commit + $head_commit" >> $testroot/stdout.expected
 	echo "blob - /dev/null" >> $testroot/stdout.expected
 	echo "blob + $id_alpha (mode 644)" >> $testroot/stdout.expected
-	printf '--- /dev/null\t\n' >> $testroot/stdout.expected
-	printf '+++ alpha\t\n' >> $testroot/stdout.expected
+	printf -- '--- /dev/null\t\n' >> $testroot/stdout.expected
+	printf -- '+++ alpha\t\n' >> $testroot/stdout.expected
 	echo "@@ -0,0 +1 @@" >> $testroot/stdout.expected
 	echo "+alpha" >> $testroot/stdout.expected
 	echo "blob - /dev/null" >> $testroot/stdout.expected
 	echo "blob + $id_beta (mode 644)" >> $testroot/stdout.expected
-	printf '--- /dev/null\t\n' >> $testroot/stdout.expected
-	printf '+++ beta\t\n' >> $testroot/stdout.expected
+	printf -- '--- /dev/null\t\n' >> $testroot/stdout.expected
+	printf -- '+++ beta\t\n' >> $testroot/stdout.expected
 	echo "@@ -0,0 +1 @@" >> $testroot/stdout.expected
 	echo "+beta" >> $testroot/stdout.expected
 	echo "blob - /dev/null" >> $testroot/stdout.expected
 	echo "blob + $id_zeta (mode 644)" >> $testroot/stdout.expected
-	printf '--- /dev/null\t\n' >> $testroot/stdout.expected
-	printf '+++ epsilon/zeta\t\n' >> $testroot/stdout.expected
+	printf -- '--- /dev/null\t\n' >> $testroot/stdout.expected
+	printf -- '+++ epsilon/zeta\t\n' >> $testroot/stdout.expected
 	echo "@@ -0,0 +1 @@" >> $testroot/stdout.expected
 	echo "+zeta" >> $testroot/stdout.expected
 	echo "blob - /dev/null" >> $testroot/stdout.expected
 	echo "blob + $id_delta (mode 644)" >> $testroot/stdout.expected
-	printf '--- /dev/null\t\n' >> $testroot/stdout.expected
-	printf '+++ gamma/delta\t\n' >> $testroot/stdout.expected
+	printf -- '--- /dev/null\t\n' >> $testroot/stdout.expected
+	printf -- '+++ gamma/delta\t\n' >> $testroot/stdout.expected
 	echo "@@ -0,0 +1 @@" >> $testroot/stdout.expected
 	echo "+delta" >> $testroot/stdout.expected
 	echo "" >> $testroot/stdout.expected
@@ -197,26 +197,26 @@ test_import_specified_head() {
 	echo "commit + $head_commit" >> $testroot/stdout.expected
 	echo "blob - /dev/null" >> $testroot/stdout.expected
 	echo "blob + $id_alpha (mode 644)" >> $testroot/stdout.expected
-	printf '--- /dev/null\t\n' >> $testroot/stdout.expected
-	printf '+++ alpha\t\n' >> $testroot/stdout.expected
+	printf -- '--- /dev/null\t\n' >> $testroot/stdout.expected
+	printf -- '+++ alpha\t\n' >> $testroot/stdout.expected
 	echo "@@ -0,0 +1 @@" >> $testroot/stdout.expected
 	echo "+alpha" >> $testroot/stdout.expected
 	echo "blob - /dev/null" >> $testroot/stdout.expected
 	echo "blob + $id_beta (mode 644)" >> $testroot/stdout.expected
-	printf '--- /dev/null\t\n' >> $testroot/stdout.expected
-	printf '+++ beta\t\n' >> $testroot/stdout.expected
+	printf -- '--- /dev/null\t\n' >> $testroot/stdout.expected
+	printf -- '+++ beta\t\n' >> $testroot/stdout.expected
 	echo "@@ -0,0 +1 @@" >> $testroot/stdout.expected
 	echo "+beta" >> $testroot/stdout.expected
 	echo "blob - /dev/null" >> $testroot/stdout.expected
 	echo "blob + $id_zeta (mode 644)" >> $testroot/stdout.expected
-	printf '--- /dev/null\t\n' >> $testroot/stdout.expected
-	printf '+++ epsilon/zeta\t\n' >> $testroot/stdout.expected
+	printf -- '--- /dev/null\t\n' >> $testroot/stdout.expected
+	printf -- '+++ epsilon/zeta\t\n' >> $testroot/stdout.expected
 	echo "@@ -0,0 +1 @@" >> $testroot/stdout.expected
 	echo "+zeta" >> $testroot/stdout.expected
 	echo "blob - /dev/null" >> $testroot/stdout.expected
 	echo "blob + $id_delta (mode 644)" >> $testroot/stdout.expected
-	printf '--- /dev/null\t\n' >> $testroot/stdout.expected
-	printf '+++ gamma/delta\t\n' >> $testroot/stdout.expected
+	printf -- '--- /dev/null\t\n' >> $testroot/stdout.expected
+	printf -- '+++ gamma/delta\t\n' >> $testroot/stdout.expected
 	echo "@@ -0,0 +1 @@" >> $testroot/stdout.expected
 	echo "+delta" >> $testroot/stdout.expected
 	echo "" >> $testroot/stdout.expected

@@ -120,6 +120,7 @@ struct gotd_notification_target {
 			char *responder;
 			char *hostname;
 			char *port;
+			int sender_is_domain_name;
 		} email;
 		struct {
 			int   tls;
@@ -631,6 +632,7 @@ struct gotd_imsg_pathlist_elem {
 
 /* Structure for GOTD_IMSG_NOTIFICATION_TARGET_EMAIL. */
 struct gotd_imsg_notitfication_target_email {
+	int sender_is_domain_name;
 	size_t sender_len;
 	size_t recipient_len;
 	size_t responder_len;

@@ -1645,6 +1645,8 @@ send_notification_target_email(struct gotd_imsgev *iev, const char *repo_name,
 
 	memset(&itarget, 0, sizeof(itarget));
 
+	itarget.sender_is_domain_name =
+	    target->conf.email.sender_is_domain_name;
 	if (target->conf.email.sender)
 		itarget.sender_len = strlen(target->conf.email.sender);
 	else

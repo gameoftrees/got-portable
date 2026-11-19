@@ -220,7 +220,7 @@ start_gotd_email_notification_from: ensure_root
 	@echo '    path "$(GOTD_TEST_REPO)"' >> $(PWD)/gotd.conf
 	@echo '    permit rw $(GOTD_DEVUSER)' >> $(PWD)/gotd.conf
 	@echo '    notify {' >> $(PWD)/gotd.conf
-	@echo -n '      email from "$$USER@$(GOTD_HOSTNAME)"' >> $(PWD)/gotd.conf
+	@echo -n '      email from authenticated user at $(GOTD_HOSTNAME)' >> $(PWD)/gotd.conf
 	@echo -n ' to ${GOTD_DEVUSER}' >> $(PWD)/gotd.conf
 	@echo ' relay 127.0.0.1 port ${GOTD_TEST_SMTP_PORT}' >> $(PWD)/gotd.conf
 	@echo "    }" >> $(PWD)/gotd.conf

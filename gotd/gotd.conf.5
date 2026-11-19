@@ -326,7 +326,7 @@ If neither a
 nor a
 .Ic reference namespace
 are specified then changes to any reference will trigger notifications.
-.It Ic email Oo Ic from Ar sender Oc Ic to Ar recipient Oo Ic reply to Ar responder Oc Oo Ic relay Ar hostname Oo Ic port Ar port Oc Oc
+.It Ic email Oo Ic from Ar sender | Ic from Ic authenticated Ic user Ic at Ar domain Oc Ic to Ar recipient Oo Ic reply to Ar responder Oc Oo Ic relay Ar hostname Oo Ic port Ar port Oc Oc
 Send notifications via email to the specified
 .Ar recipient .
 This directive may be specified multiple times to build a list of
@@ -335,11 +335,27 @@ recipients to send notifications to.
 The
 .Ar recipient
 must be an email addresses that accepts mail.
-The
-.Ar sender
-will be used as the From address.
-If not specified, the sender defaults to an email address composed of the user
-account running
+.Pp
+The From address can be configured in two ways:
+Either by setting a fixed email address with
+.Ic from Ar sender ,
+or by setting
+.Ic from authenticated user at Ar domain
+which asks
+.Xr gotd 8
+to construct a From address by combining the authenticated user's login name
+with the provided domain name.
+For example, setting
+.Ar domain
+to
+.Dq example.com
+would result in the sender
+.Dq username@example.com ,
+where the username is authenticated.
+Unlike the email addresses given in Git commit objects, an address using
+the authenticated username cannot be spoofed.
+If the From address is not configured, the sender defaults to an email
+address composed of the user account running
 .Xr gotd 8
 and the local hostname.
 .Pp

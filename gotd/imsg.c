@@ -219,6 +219,8 @@ gotd_imsg_recv_notification_target_email(char **repo_name,
 
 	target->type = GOTD_NOTIFICATION_VIA_EMAIL;
 
+	target->conf.email.sender_is_domain_name =
+	    itarget.sender_is_domain_name;
 	if (itarget.sender_len) {
 		target->conf.email.sender = strndup(imsg->data +
 		    sizeof(itarget), itarget.sender_len);
