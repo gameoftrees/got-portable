@@ -76,7 +76,7 @@ send_raw_obj(struct imsgbuf *ibuf, struct got_object *obj,
 	}
 
 	err = got_object_read_raw(&data, &size, &hdrlen,
-	    GOT_PRIVSEP_INLINE_BLOB_DATA_MAX, outfd, expected_id, fd);
+	    GOT_PRIVSEP_INLINE_OBJECT_DATA_MAX, outfd, expected_id, fd);
 	if (err)
 		goto done;
 

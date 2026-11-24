@@ -298,7 +298,9 @@ got_privsep_send_raw_obj(struct imsgbuf *ibuf, off_t size, size_t hdrlen,
 	if (imsg_add(wbuf, &iobj, sizeof(iobj)) == -1)
 		return got_error_from_errno("imsg_add RAW_OBJECT");
 
-	if (data && size + hdrlen <= GOT_PRIVSEP_INLINE_OBJECT_DATA_MAX) {
+	if (data) {
+		if (size + hdrlen > GOT_PRIVSEP_INLINE_OBJECT_DATA_MAX)
+			return got_error(GOT_ERR_PRIVSEP_LEN);
 		if (imsg_add(wbuf, data, size + hdrlen) == -1)
 			return got_error_from_errno("imsg_add RAW_OBJECT");
 	}

@@ -857,6 +857,69 @@ test_pack_exclude_via_ancestor_commit_packed() {
 
 	test_done "$testroot" "$ret"
 }
+
+test_pack_large_loose_object() {
+	local testroot=`test_init pack_all_loose_objects`
+
+	# no pack files should exist yet
+	ls $testroot/repo/.git/objects/pack/ > $testroot/stdout
+	ret=$?
+	if [ $ret -ne 0 ]; then
+		test_done "$testroot" "$ret"
+		return 1
+	fi
+	echo -n > $testroot/stdout.expected
+	cmp -s $testroot/stdout.expected $testroot/stdout
+	ret=$?
+	if [ $ret -ne 0 ]; then
+		diff -u $testroot/stdout.expected $testroot/stdout
+		test_done "$testroot" "$ret"
+		return 1
+	fi
+
+	got checkout $testroot/repo $testroot/wt > /dev/null
+	ret=$?
+	if [ $ret -ne 0 ]; then
+		test_done "$testroot" "$ret"
+		return 1
+	fi
+
+	dd if=/dev/zero of=$testroot/wt/large-file count=16335 bs=1 \
+		> /dev/null 2>/dev/null
+	(cd $testroot/wt && got add large-file > /dev/null)
+	(cd $testroot/wt && got commit -m "adding a large file" > /dev/null)
+
+	gotadmin pack -r $testroot/repo > $testroot/stdout
+	ret=$?
+	if [ $ret -ne 0 ]; then
+		echo "gotadmin pack failed unexpectedly" >&2
+		test_done "$testroot" "$ret"
+		return 1
+	fi
+	packname=`grep ^Wrote $testroot/stdout | cut -d ' ' -f2`
+	gotadmin listpack $testroot/repo/.git/objects/pack/pack-$packname \
+		> $testroot/stdout
+
+	for d in $testroot/repo/.git/objects/[0-9a-f][0-9a-f]; do
+		id0=`basename $d`
+		ret=0
+		for e in `ls $d`; do
+			obj_id=${id0}${e}
+			if grep -q ^$obj_id $testroot/stdout; then
+				continue
+			fi
+			echo "loose object $obj_id was not packed" >&2
+			ret=1
+			break
+		done
+		if [ $ret -eq 1 ]; then
+			break
+		fi
+	done
+
+	test_done "$testroot" "$ret"
+}
+
 test_parseargs "$@"
 run_test test_pack_all_loose_objects
 run_test test_pack_exclude
@@ -869,3 +932,4 @@ run_test test_pack_bad_ref
 run_test test_pack_tagged_tag
 run_test test_pack_exclude_via_ancestor_commit
 run_test test_pack_exclude_via_ancestor_commit_packed
+run_test test_pack_large_loose_object
