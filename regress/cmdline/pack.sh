@@ -62,11 +62,8 @@ test_pack_all_loose_objects() {
 			fi
 			echo "loose object $obj_id was not packed" >&2
 			ret=1
-			break
+			break 2
 		done
-		if [ $ret -eq 1 ]; then
-			break
-		fi
 	done
 
 	test_done "$testroot" "$ret"
@@ -145,26 +142,18 @@ test_pack_exclude() {
 		ret=0
 		for e in `ls $d`; do
 			obj_id=${id0}${e}
-			excluded=0
 			for id in $excluded_ids; do
 				if [ "$obj_id" = "$id" ]; then
-					excluded=1
-					break
+					continue 2
 				fi
 			done
-			if [ "$excluded" = "1" ]; then
-				continue
-			fi
 			if grep -q ^$obj_id $testroot/stdout; then
 				continue
 			fi
 			echo "loose object $obj_id was not packed" >&2
 			ret=1
-			break
+			break 2
 		done
-		if [ $ret -eq 1 ]; then
-			break
-		fi
 	done
 
 	test_done "$testroot" "$ret"
@@ -251,26 +240,18 @@ test_pack_exclude_tag() {
 		ret=0
 		for e in `ls $d`; do
 			obj_id=${id0}${e}
-			excluded=0
 			for id in $excluded_ids; do
 				if [ "$obj_id" = "$id" ]; then
-					excluded=1
-					break
+					continue 2
 				fi
 			done
-			if [ "$excluded" = "1" ]; then
-				continue
-			fi
 			if grep -q ^$obj_id $testroot/stdout; then
 				continue
 			fi
 			echo "loose object $obj_id was not packed" >&2
 			ret=1
-			break
+			break 2
 		done
-		if [ $ret -eq 1 ]; then
-			break
-		fi
 	done
 
 	test_done "$testroot" "$ret"
@@ -353,13 +334,9 @@ test_pack_include() {
 	for obj_id in $included_ids; do
 		for id in $excluded_ids; do
 			if [ "$obj_id" = "$id" ]; then
-				excluded=1
-				break
+				continue 2
 			fi
 		done
-		if [ "$excluded" = "1" ]; then
-			continue
-		fi
 		if grep -q ^$obj_id $testroot/stdout; then
 			continue
 		fi
@@ -510,26 +487,18 @@ test_pack_loose_only() {
 		ret=0
 		for e in `ls $d`; do
 			obj_id=${id0}${e}
-			excluded=0
 			for id in $excluded_ids; do
 				if [ "$obj_id" = "$id" ]; then
-					excluded=1
-					break
+					continue 2
 				fi
 			done
-			if [ "$excluded" = "1" ]; then
-				continue
-			fi
 			if grep -q ^$obj_id $testroot/stdout; then
 				continue
 			fi
 			echo "loose object $obj_id was not packed" >&2
 			ret=1
-			break
+			break 2
 		done
-		if [ $ret -eq 1 ]; then
-			break
-		fi
 	done
 
 	test_done "$testroot" "$ret"
@@ -604,11 +573,8 @@ test_pack_all_objects() {
 			fi
 			echo "loose object $obj_id was not packed" >&2
 			ret=1
-			break
+			break 2
 		done
-		if [ $ret -eq 1 ]; then
-			break
-		fi
 	done
 
 	test_done "$testroot" "$ret"
@@ -910,11 +876,8 @@ test_pack_large_loose_object() {
 			fi
 			echo "loose object $obj_id was not packed" >&2
 			ret=1
-			break
+			break 2
 		done
-		if [ $ret -eq 1 ]; then
-			break
-		fi
 	done
 
 	test_done "$testroot" "$ret"
