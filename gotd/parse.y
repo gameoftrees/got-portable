@@ -135,7 +135,7 @@ typedef struct {
 %token	PATH ERROR LISTEN ON USER REPOSITORY PERMIT DENY
 %token	RO RW CONNECTION LIMIT REQUEST TIMEOUT
 %token	PROTECT NAMESPACE BRANCH TAG REFERENCE RELAY PORT
-%token	OBJECTSIZE
+%token	OBJECTSIZE BLOBSIZE TREESIZE COMMITSIZE TAGSIZE
 %token	NOTIFY EMAIL FROM REPLY TO URL INSECURE HMAC AUTH AUTHENTICATED AT
 
 %token	<v.string>	STRING
@@ -899,6 +899,22 @@ repoopts1	: PATH STRING {
 			if (gotd_proc_id == GOTD_PROC_GOTD)
 				new_repo->object_size = $3;
 		}
+		| LIMIT BLOBSIZE size {
+			if (gotd_proc_id == GOTD_PROC_GOTD)
+				new_repo->blob_size = $3;
+		}
+		| LIMIT TREESIZE size {
+			if (gotd_proc_id == GOTD_PROC_GOTD)
+				new_repo->tree_size = $3;
+		}
+		| LIMIT COMMITSIZE size {
+			if (gotd_proc_id == GOTD_PROC_GOTD)
+				new_repo->commit_size = $3;
+		}
+		| LIMIT TAGSIZE size {
+			if (gotd_proc_id == GOTD_PROC_GOTD)
+				new_repo->tag_size = $3;
+		}
 		| protect
 		| notify
 		;
@@ -951,7 +967,9 @@ lookup(char *s)
 		{ "at",				AT },
 		{ "auth",			AUTH },
 		{ "authenticated",		AUTHENTICATED },
+		{ "blobsize",			BLOBSIZE },
 		{ "branch",			BRANCH },
+		{ "commitsize",			COMMITSIZE },
 		{ "connection",			CONNECTION },
 		{ "deny",			DENY },
 		{ "email",			EMAIL },
@@ -976,8 +994,10 @@ lookup(char *s)
 		{ "ro",				RO },
 		{ "rw",				RW },
 		{ "tag",			TAG },
+		{ "tagsize",			TAGSIZE },
 		{ "timeout",			TIMEOUT },
 		{ "to",				TO },
+		{ "treesize",			TREESIZE },
 		{ "url",			URL },
 		{ "user",			USER },
 	};
