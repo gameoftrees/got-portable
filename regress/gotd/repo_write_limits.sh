@@ -127,7 +127,7 @@ test_send_file_too_large_delta() {
 	# Add a file which is below the limit in one commit, then grow it
 	# beyond the limit in a second commit. Both versions are sent in
 	# the same pack file, where one will be stored as a delta of the other.
-	make_random_file $testroot/wt/growing 48
+	make_random_file $testroot/wt/growing 100
 	(cd $testroot/wt && got add growing >/dev/null)
 	(cd $testroot/wt && got commit -m 'add growing file' >/dev/null)
 	ret=$?
