@@ -227,11 +227,8 @@ test_cleanup_redundant_loose_objects() {
 			obj_id=${id0}${e}
 			echo "loose object $obj_id was not purged" >&2
 			ret=1
-			break
+			break 2
 		done
-		if [ $ret -eq 1 ]; then
-			break
-		fi
 	done
 
 	test_done "$testroot" "$ret"
