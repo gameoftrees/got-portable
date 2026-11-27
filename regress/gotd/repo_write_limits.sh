@@ -14,9 +14,6 @@
 # ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
 # OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 
-# The gotd configuration used by these tests sets:
-#	limit objectsize 64K
-
 . ../cmdline/common.sh
 . ./common.sh
 
@@ -52,8 +49,8 @@ check_server_main() {
 	return 0
 }
 
-test_send_file_too_large() {
-	local testroot=`test_init send_file_too_large 1`
+test_send_blob_too_large() {
+	local testroot=`test_init send_blob_too_large 1`
 
 	got clone -a -q ${GOTD_TEST_REPO_URL} $testroot/repo-clone
 	ret=$?
@@ -72,7 +69,7 @@ test_send_file_too_large() {
 		return 1
 	fi
 
-	# 128K exceeds the 64K object size limit
+	# 128K exceeds the 64K blob size limit
 	make_random_file $testroot/wt/large 128
 	(cd $testroot/wt && got add large >/dev/null)
 	(cd $testroot/wt && got commit -m 'add large file' >/dev/null)
@@ -91,7 +88,7 @@ test_send_file_too_large() {
 		return 1
 	fi
 
-	if ! egrep -q '(gotsh|got-send-pack): object [0-9a-f]+ exceeds size limit of 65536 bytes' \
+	if ! egrep -q '(gotsh|got-send-pack): blob object [0-9a-f]+ exceeds size limit of 65536 bytes' \
 		$testroot/stderr; then
 		echo -n "error message unexpected or missing: " >&2
 		cat $testroot/stderr >&2
@@ -104,8 +101,8 @@ test_send_file_too_large() {
 	test_done "$testroot" $ret
 }
 
-test_send_file_too_large_delta() {
-	local testroot=`test_init send_file_too_large_delta 1`
+test_send_blob_too_large_delta() {
+	local testroot=`test_init send_blob_too_large_delta 1`
 
 	got clone -a -q ${GOTD_TEST_REPO_URL} $testroot/repo-clone
 	ret=$?
@@ -155,7 +152,176 @@ test_send_file_too_large_delta() {
 		return 1
 	fi
 
-	if ! egrep -q '(gotsh|got-send-pack): object [0-9a-f]+ exceeds size limit of 65536 bytes' \
+	if ! egrep -q '(gotsh|got-send-pack): blob object [0-9a-f]+ exceeds size limit of 65536 bytes' \
+		$testroot/stderr; then
+		echo -n "error message unexpected or missing: " >&2
+		cat $testroot/stderr >&2
+		test_done "$testroot" 1
+		return 1
+	fi
+
+	check_server_main $testroot $old_commit_id
+	ret=$?
+	test_done "$testroot" $ret
+}
+
+test_send_tree_too_large() {
+	local testroot=`test_init send_tree_too_large 1`
+
+	got clone -a -q ${GOTD_TEST_REPO_URL} $testroot/repo-clone
+	ret=$?
+	if [ $ret -ne 0 ]; then
+		echo "got clone failed unexpectedly" >&2
+		test_done "$testroot" 1
+		return 1
+	fi
+	local old_commit_id=`git_show_head $testroot/repo-clone`
+
+	got checkout -q $testroot/repo-clone $testroot/wt >/dev/null
+	ret=$?
+	if [ $ret -ne 0 ]; then
+		echo "got checkout failed unexpectedly" >&2
+		test_done "$testroot" 1
+		return 1
+	fi
+
+	for i in `seq 50`; do
+		longfilename=`perl -e "print \"a$i\"x50"`
+		touch $testroot/wt/$longfilename
+		
+	done
+	(cd $testroot/wt && got add -R * >/dev/null)
+	(cd $testroot/wt && got commit -m 'add large tree' >/dev/null)
+	ret=$?
+	if [ $ret -ne 0 ]; then
+		echo "got commit failed unexpectedly" >&2
+		test_done "$testroot" 1
+		return 1
+	fi
+
+	got send -q -r $testroot/repo-clone 2> $testroot/stderr
+	ret=$?
+	if [ $ret -eq 0 ]; then
+		echo "got send succeeded unexpectedly" >&2
+		test_done "$testroot" 1
+		return 1
+	fi
+
+	if ! egrep -q '(gotsh|got-send-pack): tree object [0-9a-f]+ exceeds size limit of 8192 bytes' \
+		$testroot/stderr; then
+		echo -n "error message unexpected or missing: " >&2
+		cat $testroot/stderr >&2
+		test_done "$testroot" 1
+		return 1
+	fi
+
+	check_server_main $testroot $old_commit_id
+	ret=$?
+	test_done "$testroot" $ret
+}
+
+test_send_commit_too_large() {
+	local testroot=`test_init send_commit_too_large 1`
+
+	got clone -a -q ${GOTD_TEST_REPO_URL} $testroot/repo-clone
+	ret=$?
+	if [ $ret -ne 0 ]; then
+		echo "got clone failed unexpectedly" >&2
+		test_done "$testroot" 1
+		return 1
+	fi
+	local old_commit_id=`git_show_head $testroot/repo-clone`
+
+	got checkout -q $testroot/repo-clone $testroot/wt >/dev/null
+	ret=$?
+	if [ $ret -ne 0 ]; then
+		echo "got checkout failed unexpectedly" >&2
+		test_done "$testroot" 1
+		return 1
+	fi
+
+	make_random_file $testroot/large-bin 16
+	hexdump $testroot/large-bin > $testroot/large-message
+	echo "new" > $testroot/wt/new
+	(cd $testroot/wt && got add new >/dev/null)
+	(cd $testroot/wt && got commit -N -F $testroot/large-message >/dev/null)
+	ret=$?
+	if [ $ret -ne 0 ]; then
+		echo "got commit failed unexpectedly" >&2
+		test_done "$testroot" 1
+		return 1
+	fi
+
+	got send -q -r $testroot/repo-clone 2> $testroot/stderr
+	ret=$?
+	if [ $ret -eq 0 ]; then
+		echo "got send succeeded unexpectedly" >&2
+		test_done "$testroot" 1
+		return 1
+	fi
+
+	if ! egrep -q '(gotsh|got-send-pack): commit object [0-9a-f]+ exceeds size limit of 16384 bytes' \
+		$testroot/stderr; then
+		echo -n "error message unexpected or missing: " >&2
+		cat $testroot/stderr >&2
+		test_done "$testroot" 1
+		return 1
+	fi
+
+	check_server_main $testroot $old_commit_id
+	ret=$?
+	test_done "$testroot" $ret
+}
+
+test_send_object_too_large() {
+	local testroot=`test_init send_object_too_large 1`
+
+	got clone -a -q ${GOTD_TEST_REPO_URL} $testroot/repo-clone
+	ret=$?
+	if [ $ret -ne 0 ]; then
+		echo "got clone failed unexpectedly" >&2
+		test_done "$testroot" 1
+		return 1
+	fi
+	local old_commit_id=`git_show_head $testroot/repo-clone`
+
+	got checkout -q $testroot/repo-clone $testroot/wt >/dev/null
+	ret=$?
+	if [ $ret -ne 0 ]; then
+		echo "got checkout failed unexpectedly" >&2
+		test_done "$testroot" 1
+		return 1
+	fi
+
+	echo "new" > $testroot/wt/new
+	(cd $testroot/wt && got add new >/dev/null)
+	(cd $testroot/wt && got commit -m "new file" >/dev/null)
+
+	cat > $testroot/editor.sh <<EOF
+#!/bin/sh
+perl -e 'print "a"x1048' > "\$1"
+EOF
+	chmod +x $testroot/editor.sh
+
+	# Tag objects are covered by the generic objectsize limit in this test.
+	env EDITOR="$testroot/editor.sh" got tag \
+		-r $testroot/repo-clone 1.0 >/dev/null
+	ret=$?
+	if [ $ret -ne 0 ]; then
+		echo "got tag failed unexpectedly" >&2
+		test_done "$testroot" 1
+		return 1
+	fi
+
+	got send -q -r $testroot/repo-clone -t 1.0 2> $testroot/stderr
+	ret=$?
+	if [ $ret -eq 0 ]; then
+		echo "got send succeeded unexpectedly" >&2
+		test_done "$testroot" 1
+		return 1
+	fi
+
+	if ! egrep -q '(gotsh|got-send-pack): object [0-9a-f]+ exceeds size limit of 1024 bytes' \
 		$testroot/stderr; then
 		echo -n "error message unexpected or missing: " >&2
 		cat $testroot/stderr >&2
@@ -214,6 +380,9 @@ test_send_within_limit() {
 }
 
 test_parseargs "$@"
-run_test test_send_file_too_large
-run_test test_send_file_too_large_delta
+run_test test_send_blob_too_large
+run_test test_send_blob_too_large_delta
+run_test test_send_tree_too_large
+run_test test_send_commit_too_large
+run_test test_send_object_too_large
 run_test test_send_within_limit

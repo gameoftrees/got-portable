@@ -66,6 +66,14 @@
 #define nitems(_a)	(sizeof((_a)) / sizeof((_a)[0]))
 #endif
 
+struct size_limits {
+	uint64_t object_size;
+	uint64_t blob_size;
+	uint64_t tree_size;
+	uint64_t commit_size;
+	uint64_t tag_size;
+};
+
 static struct repo_write {
 	pid_t pid;
 	const char *title;
@@ -79,7 +87,7 @@ static struct repo_write {
 	struct got_pathlist_head protected_tag_namespaces;
 	struct got_pathlist_head protected_branch_namespaces;
 	struct got_pathlist_head protected_branches;
-	uint64_t object_size;
+	struct size_limits limits;
 	struct {
 		FILE *f1;
 		FILE *f2;
@@ -772,14 +780,13 @@ pack_index_progress(void *arg, uint32_t nobj_total, uint32_t nobj_indexed,
 }
 
 static const struct got_error *
-verify_packed_object(void *arg, struct got_object_id *id, int obj_type,
-    uint64_t size)
+check_limit(struct got_object_id *id, const char *label, uint64_t size,
+    uint64_t limit)
 {
 	const struct got_error *err;
 	char *id_str;
-	uint64_t *limit = arg;
 
-	if (*limit == 0 || size <= *limit)
+	if (size <= limit)
 		return NULL;
 
 	err = got_object_id_str(&id_str, id);
@@ -787,9 +794,43 @@ verify_packed_object(void *arg, struct got_object_id *id, int obj_type,
 		return err;
 
 	err = got_error_fmt(GOT_ERR_OBJ_TOO_LARGE,
-	    "object %s exceeds size limit of %llu bytes", id_str, *limit);
+	    "%sobject %s exceeds size limit of %llu bytes",
+	    label, id_str, limit);
 	free(id_str);
 	return err;
+}
+
+static const struct got_error *
+verify_packed_object(void *arg, struct got_object_id *id, int obj_type,
+    uint64_t size)
+{
+	struct size_limits *limits = arg;
+
+	switch (obj_type) {
+	case GOT_OBJ_TYPE_BLOB:
+		if (limits->blob_size == 0)
+			break;
+		return check_limit(id, "blob ", size, limits->blob_size);
+	case GOT_OBJ_TYPE_TREE:
+		if (limits->tree_size == 0)
+			break;
+		return check_limit(id, "tree ", size, limits->tree_size);
+	case GOT_OBJ_TYPE_COMMIT:
+		if (limits->commit_size == 0)
+			break;
+		return check_limit(id, "commit ", size, limits->commit_size);
+	case GOT_OBJ_TYPE_TAG:
+		if (limits->tag_size == 0)
+			break;
+		return check_limit(id, "tag ", size, limits->tag_size);
+	default:
+		break;
+	}
+
+	if (limits->object_size == 0)
+		return NULL;
+
+	return check_limit(id, "", size, limits->object_size);
 }
 
 static const struct got_error *
@@ -1383,7 +1424,7 @@ recv_packfile(int *have_packfile, struct imsg *imsg)
 	err = got_pack_index(pack, client->packidx_fd,
 	    tempfiles[0], tempfiles[1], tempfiles[2], &id,
 	    pack_index_progress, NULL,
-	    verify_packed_object, &repo_write.object_size, &rl);
+	    verify_packed_object, &repo_write.limits, &rl);
 	if (err)
 		goto done;
 	log_debug("done indexing pack");
@@ -2974,7 +3015,11 @@ repo_write_dispatch(int fd, short event, void *arg)
 				break;
 			}
 			memcpy(&ilimits, imsg.data, sizeof(ilimits));
-			repo_write.object_size = ilimits.object_size;
+			repo_write.limits.object_size = ilimits.object_size;
+			repo_write.limits.blob_size = ilimits.blob_size;
+			repo_write.limits.tree_size = ilimits.tree_size;
+			repo_write.limits.commit_size = ilimits.commit_size;
+			repo_write.limits.tag_size = ilimits.tag_size;
 			break;
 		}
 		case GOTD_IMSG_CONNECT_REPO_CHILD:

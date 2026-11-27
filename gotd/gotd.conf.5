@@ -185,10 +185,26 @@ may be given in bytes or with a suffix of
 or
 .Sq T
 for kilobytes, megabytes, gigabytes, or terabytes, respectively.
-By default, file sizes are not limited.
+By default, object sizes are not limited.
 .Pp
-Only files contained in a new pack are checked.
-Files which already exist in the repository are not affected.
+Only objects contained in a new pack are checked.
+Objects which already exist in the repository are not affected.
+.It Ic limit blobsize Ar size
+Like
+.Ic objectsize ,
+but only applies to blob objects.
+.It Ic limit treesize Ar size
+Like
+.Ic objectsize ,
+but only applies to tree objects.
+.It Ic limit commitsize Ar size
+Like
+.Ic objectsize ,
+but only applies to commit objects.
+.It Ic limit tagsize Ar size
+Like
+.Ic objectsize ,
+but only applies to tag objects.
 .It Ic path Ar path
 Set the path to the Git repository.
 Must be specified.

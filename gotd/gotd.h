@@ -154,7 +154,12 @@ struct gotd_repo {
 	size_t num_notification_ref_namespaces;
 	struct gotd_notification_targets notification_targets;
 
+	/* Object size limits enforced while receiving pack files. */
 	uint64_t object_size;
+	uint64_t blob_size;
+	uint64_t tree_size;
+	uint64_t commit_size;
+	uint64_t tag_size;
 };
 TAILQ_HEAD(gotd_repolist, gotd_repo);
 
@@ -612,6 +617,10 @@ struct gotd_imsg_pathlist {
 /* Structure for GOTD_IMSG_REPO_LIMITS. */
 struct gotd_imsg_repo_limits {
 	uint64_t object_size;
+	uint64_t blob_size;
+	uint64_t tree_size;
+	uint64_t commit_size;
+	uint64_t tag_size;
 };
 
 /*

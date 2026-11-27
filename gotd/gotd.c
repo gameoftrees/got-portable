@@ -2948,11 +2948,17 @@ send_repo_limits(struct gotd_imsgev *iev, const char *repo_name)
 	if (repo == NULL)
 		return got_error(GOT_ERR_NOT_GIT_REPO);
 
-	if (repo->object_size == 0)
+	if (repo->object_size == 0 && repo->blob_size == 0 &&
+	    repo->tree_size == 0 && repo->commit_size == 0 &&
+	    repo->tag_size == 0)
 		return NULL;
 
 	memset(&ilimits, 0, sizeof(ilimits));
 	ilimits.object_size = repo->object_size;
+	ilimits.blob_size = repo->blob_size;
+	ilimits.tree_size = repo->tree_size;
+	ilimits.commit_size = repo->commit_size;
+	ilimits.tag_size = repo->tag_size;
 
 	if (gotd_imsg_compose_event(iev, GOTD_IMSG_REPO_LIMITS,
 	    GOTD_PROC_GOTD, -1, &ilimits, sizeof(ilimits)) == -1)

@@ -192,7 +192,10 @@ start_gotd_rw_limits: ensure_root
 	@echo 'repository "test-repo" {' >> $(PWD)/gotd.conf
 	@echo '    path "$(GOTD_TEST_REPO)"' >> $(PWD)/gotd.conf
 	@echo '    permit rw $(GOTD_DEVUSER)' >> $(PWD)/gotd.conf
-	@echo '    limit objectsize 64K' >> $(PWD)/gotd.conf
+	@echo '    limit blobsize 64K' >> $(PWD)/gotd.conf
+	@echo '    limit commitsize 16K' >> $(PWD)/gotd.conf
+	@echo '    limit treesize 8K' >> $(PWD)/gotd.conf
+	@echo '    limit objectsize 1K' >> $(PWD)/gotd.conf
 	@echo "}" >> $(PWD)/gotd.conf
 	@$(GOTD_TRAP); $(GOTD_START_CMD)
 	@$(GOTD_TRAP); sleep .5
