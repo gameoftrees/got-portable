@@ -61,6 +61,7 @@ gotwebd:
 - support category grouping a-la gitweb/cgit with the gitweb.category
   config option or via the "category" file in the root of the repo.
 - consider changing the URL scheme to avoid so many query parameters
+- make RSS feeds work while authentication is enabled
 
 gotd:
 - ensure all error messages are propagated to clients before disconnecting,
