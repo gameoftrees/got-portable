@@ -72,7 +72,7 @@ or
 for kilobytes, megabytes, gigabytes, or terabytes, respectively.
 By default, object sizes are not limited.
 .Pp
-Only objects contained in a new pack are checked.
+Only objects contained in a new pack are checked, with any deltas resolved.
 Objects which already exist in the repository are not affected.
 .Pp
 Object size limits set in

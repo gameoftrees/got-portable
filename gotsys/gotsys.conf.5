@@ -78,7 +78,7 @@ set on the server in
 .Xr gotsysd.conf 5
 by the server administrator.
 .Pp
-Only objects contained in a new pack are checked.
+Only objects contained in a new pack are checked, with any deltas resolved.
 Objects which already exist in the repository are not affected.
 .Pp
 Global object size limits can be overriden on a per-repository basis.
