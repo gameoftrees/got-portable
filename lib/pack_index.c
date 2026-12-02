@@ -365,9 +365,10 @@ got_pack_hwrite(int fd, void *buf, int len, struct got_hash *ctx)
 }
 
 static const struct got_error *
-resolve_deltified_object(uint64_t *resolved_size, struct got_pack *pack,
-    struct got_packidx *packidx, struct got_indexed_object *obj,
-    FILE *tmpfile, FILE *delta_base_file, FILE *delta_accum_file)
+resolve_deltified_object(int *resolved_type, uint64_t *resolved_size,
+    struct got_pack *pack, struct got_packidx *packidx,
+    struct got_indexed_object *obj, FILE *tmpfile,
+    FILE *delta_base_file, FILE *delta_accum_file)
 {
 	const struct got_error *err = NULL;
 	struct got_delta_chain deltas;
@@ -382,6 +383,7 @@ resolve_deltified_object(uint64_t *resolved_size, struct got_pack *pack,
 	const char *obj_label;
 
 	*resolved_size = 0;
+	*resolved_type = GOT_OBJ_TYPE_ANY;
 
 	deltas.nentries = 0;
 	STAILQ_INIT(&deltas.entries);
@@ -431,8 +433,10 @@ resolve_deltified_object(uint64_t *resolved_size, struct got_pack *pack,
 		got_hash_update(&ctx, buf, len);
 	got_hash_final_object_id(&ctx, &obj->id);
 done:
-	if (err == NULL)
+	if (err == NULL) {
+		*resolved_type = base_obj_type;
 		*resolved_size = len;
+	}
 	free(buf);
 	free(header);
 	while (!STAILQ_EMPTY(&deltas.entries)) {
@@ -861,6 +865,7 @@ got_pack_index(struct got_pack *pack, int idxfd, FILE *tmpfile,
 		 * unless the packfile is corrupt.
 		 */
 		for (i = first_delta_idx; i < nobj; i++) {
+			int resolved_type;
 			uint64_t resolved_size;
 
 			obj = &objects[i];
@@ -877,9 +882,9 @@ got_pack_index(struct got_pack *pack, int idxfd, FILE *tmpfile,
 				goto done;
 			}
 
-			err = resolve_deltified_object(&resolved_size, pack,
-			    &packidx, obj, tmpfile, delta_base_file,
-			    delta_accum_file);
+			err = resolve_deltified_object(&resolved_type,
+			    &resolved_size, pack, &packidx, obj,
+			    tmpfile, delta_base_file, delta_accum_file);
 			if (err) {
 				if (err->code != GOT_ERR_NO_OBJ)
 					goto done;
@@ -891,7 +896,7 @@ got_pack_index(struct got_pack *pack, int idxfd, FILE *tmpfile,
 			}
 			if (verification_cb) {
 				err = verification_cb(verification_arg,
-				    &obj->id, obj->type, resolved_size);
+				    &obj->id, resolved_type, resolved_size);
 				if (err)
 					goto done;
 			}
