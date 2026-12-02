@@ -45,6 +45,7 @@
 #include <string.h>
 #include <syslog.h>
 #include <unistd.h>
+#include <util.h>
 
 #include "got_error.h"
 #include "got_path.h"
@@ -119,13 +120,15 @@ typedef struct {
 %token	HTDOCS INSECURE PORT PREFORK SERVER NAME SOCKET WWW HINT SHOW_REPO_AGE
 %token	ERROR LISTEN ON USER GOTD DIRECTORY REPOSITORY UID RANGE PERMIT
 %token	DENY RO RW WEB GOTSYSD_LOGIN ENABLE DISABLE HIDE REPOSITORIES
-%token	REDIRECT_METHOD PAGE_REFRESH STATUS_CODE 
+%token	REDIRECT_METHOD PAGE_REFRESH STATUS_CODE LIMIT
+%token	OBJECTSIZE BLOBSIZE TREESIZE COMMITSIZE TAGSIZE
 
 %token	<v.string>	STRING
 %token	<v.number>	NUMBER
 %type	<v.string>	numberstring
 %type	<v.number>	boolean
 %type	<v.string>	listen_addr
+%type	<v.number>	size
 
 %%
 
@@ -159,6 +162,30 @@ numberstring	: STRING
 				yyerror("asprintf: %s", strerror(errno));
 				YYERROR;
 			}
+		}
+		;
+
+size		: NUMBER {
+			if ($1 <= 0) {
+				yyerror("invalid size: %lld", $1);
+				YYERROR;
+			}
+			$$ = $1;
+		}
+		| STRING {
+			long long size;
+
+			if (scan_scaled($1, &size) == -1) {
+				yyerror("invalid size: %s", $1);
+				free($1);
+				YYERROR;
+			}
+			free($1);
+			if (size <= 0) {
+				yyerror("invalid size: %lld", size);
+				YYERROR;
+			}
+			$$ = size;
 		}
 		;
 
@@ -247,6 +274,21 @@ main		: LISTEN ON STRING {
 				YYERROR;
 			}
 			free($3);
+		}
+		| LIMIT OBJECTSIZE size {
+			gotsysd->limits.object_size = $3;
+		}
+		| LIMIT BLOBSIZE size {
+			gotsysd->limits.blob_size = $3;
+		}
+		| LIMIT TREESIZE size {
+			gotsysd->limits.tree_size = $3;
+		}
+		| LIMIT COMMITSIZE size {
+			gotsysd->limits.commit_size = $3;
+		}
+		| LIMIT TAGSIZE size {
+			gotsysd->limits.tag_size = $3;
 		}
 		| REPOSITORY DIRECTORY STRING {
 			char *p;
@@ -798,7 +840,9 @@ lookup(char *s)
 	/* This has to be sorted always. */
 	static const struct keywords keywords[] = {
 		{ "authentication",		AUTHENTICATION },
+		{ "blobsize",			BLOBSIZE },
 		{ "chroot",			CHROOT },
+		{ "commitsize",			COMMITSIZE },
 		{ "control",			GOTSYSD_CONTROL },
 		{ "deny",			DENY },
 		{ "directory",			DIRECTORY },
@@ -811,9 +855,11 @@ lookup(char *s)
 		{ "hint",			HINT },
 		{ "htdocs",			HTDOCS },
 		{ "insecure",			INSECURE },
+		{ "limit",			LIMIT },
 		{ "listen",			LISTEN },
 		{ "login",			GOTSYSD_LOGIN },
 		{ "name",			NAME },
+		{ "objectsize",			OBJECTSIZE },
 		{ "on",				ON },
 		{ "page_refresh",		PAGE_REFRESH },
 		{ "permit",			PERMIT },
@@ -829,6 +875,8 @@ lookup(char *s)
 		{ "show_repo_age",		SHOW_REPO_AGE },
 		{ "socket",			SOCKET },
 		{ "status_code",		STATUS_CODE },
+		{ "tagsize",			TAGSIZE },
+		{ "treesize",			TREESIZE },
 		{ "uid",			UID },
 		{ "user",			USER },
 		{ "web",			WEB },

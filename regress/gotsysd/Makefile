@@ -200,6 +200,7 @@ ${GOTSYSD_CONF}:
 	@${UNPRIV} "echo permit root > $@"
 	@${UNPRIV} "echo permit _gotd >> $@"
 	@${UNPRIV} "echo listen on \\\"${GOTSYSD_UNIX_SOCKET}\\\" >> $@"
+	@${UNPRIV} "echo limit objectsize 1M >> $@"
 	@${UNPRIV} "echo 'gotweb {' >> $@"
 	@${UNPRIV} "printf '\tprefork 1\n'  >> $@"
 	@${UNPRIV} "printf '\tenable authentication insecure\n' >> $@"

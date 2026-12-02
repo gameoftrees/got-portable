@@ -140,6 +140,14 @@ struct gotsys_website {
 	char path[PATH_MAX];
 };
 
+struct gotsys_limits {
+	uint64_t object_size;
+	uint64_t blob_size;
+	uint64_t tree_size;
+	uint64_t commit_size;
+	uint64_t tag_size;
+};
+
 struct gotsys_repo {
 	TAILQ_ENTRY(gotsys_repo) entry;
 
@@ -162,6 +170,8 @@ struct gotsys_repo {
 	struct got_pathlist_head notification_ref_namespaces;
 	size_t num_notification_ref_namespaces;
 	struct gotsys_notification_targets notification_targets;
+
+	struct gotsys_limits limits;
 };
 TAILQ_HEAD(gotsys_repolist, gotsys_repo);
 
@@ -173,6 +183,7 @@ struct gotsys_conf {
 	struct gotsys_webserverlist webservers;
 	struct mediatypes mediatypes;
 	enum got_hash_algorithm default_algo;
+	struct gotsys_limits limits;
 };
 
 void gotsys_conf_init(struct gotsys_conf *);

@@ -44,6 +44,7 @@
 #include <string.h>
 #include <syslog.h>
 #include <unistd.h>
+#include <util.h>
 
 #include "got_error.h"
 #include "got_path.h"
@@ -130,12 +131,14 @@ typedef struct {
 %token	NOTIFY EMAIL FROM REPLY TO URL INSECURE HMAC HEAD WEB SERVER
 %token	HIDE REPOSITORIES STYLESHEET LOGO SITE OWNER WEBSITE PATH
 %token	DISABLE ENABLE AUTHENTICATION MEDIA TYPES DESCRIPTION
-%token	HASH ALGORITHM
+%token	HASH ALGORITHM LIMIT
+%token	OBJECTSIZE BLOBSIZE TREESIZE COMMITSIZE TAGSIZE
 
 %token	<v.string>	STRING
 %token	<v.number>	NUMBER
 %type	<v.number>	boolean
 %type	<v.string>	numberstring
+%type	<v.number>	size
 
 %%
 
@@ -152,6 +155,30 @@ numberstring	: STRING
 				yyerror("asprintf: %s", strerror(errno));
 				YYERROR;
 			}
+		}
+		;
+
+size		: NUMBER {
+			if ($1 <= 0) {
+				yyerror("invalid size: %lld", $1);
+				YYERROR;
+			}
+			$$ = $1;
+		}
+		| STRING {
+			long long size;
+
+			if (scan_scaled($1, &size) == -1) {
+				yyerror("invalid size: %s", $1);
+				free($1);
+				YYERROR;
+			}
+			free($1);
+			if (size <= 0) {
+				yyerror("invalid size: %lld", size);
+				YYERROR;
+			}
+			$$ = size;
 		}
 		;
 
@@ -258,6 +285,21 @@ main		: USER STRING {
 
 			gotsysconf->default_algo = algo;
 			free($3);
+		}
+		| LIMIT OBJECTSIZE size {
+			gotsysconf->limits.object_size = $3;
+		}
+		| LIMIT BLOBSIZE size {
+			gotsysconf->limits.blob_size = $3;
+		}
+		| LIMIT TREESIZE size {
+			gotsysconf->limits.tree_size = $3;
+		}
+		| LIMIT COMMITSIZE size {
+			gotsysconf->limits.commit_size = $3;
+		}
+		| LIMIT TAGSIZE size {
+			gotsysconf->limits.tag_size = $3;
 		}
 		;
 
@@ -647,6 +689,21 @@ repoopts1	: PERMIT RO numberstring {
 				YYERROR;
 			}
 			free($3);
+		}
+		| LIMIT OBJECTSIZE size {
+			new_repo->limits.object_size = $3;
+		}
+		| LIMIT BLOBSIZE size {
+			new_repo->limits.blob_size = $3;
+		}
+		| LIMIT TREESIZE size {
+			new_repo->limits.tree_size = $3;
+		}
+		| LIMIT COMMITSIZE size {
+			new_repo->limits.commit_size = $3;
+		}
+		| LIMIT TAGSIZE size {
+			new_repo->limits.tag_size = $3;
 		}
 		;
 
@@ -1300,7 +1357,9 @@ lookup(char *s)
 		{ "algorithm",			ALGORITHM },
 		{ "authentication",		AUTHENTICATION },
 		{ "authorized",			AUTHORIZED },
+		{ "blobsize",			BLOBSIZE },
 		{ "branch",			BRANCH },
+		{ "commitsize",			COMMITSIZE },
 		{ "deny",			DENY },
 		{ "description",		DESCRIPTION },
 		{ "disable",			DISABLE },
@@ -1314,10 +1373,12 @@ lookup(char *s)
 		{ "hmac",			HMAC },
 		{ "insecure",			INSECURE },
 		{ "key",			KEY },
+		{ "limit",			LIMIT },
 		{ "logo",			LOGO },
 		{ "media",			MEDIA },
 		{ "namespace",			NAMESPACE },
 		{ "notify",			NOTIFY },
+		{ "objectsize",			OBJECTSIZE },
 		{ "owner",			OWNER },
 		{ "password",			PASSWORD },
 		{ "path",			PATH },
@@ -1334,7 +1395,9 @@ lookup(char *s)
 		{ "site",			SITE },
 		{ "stylesheet",			STYLESHEET },
 		{ "tag",			TAG },
+		{ "tagsize",			TAGSIZE },
 		{ "to",				TO },
+		{ "treesize",			TREESIZE },
 		{ "types",			TYPES },
 		{ "url",			URL },
 		{ "user",			USER },

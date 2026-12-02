@@ -15,4 +15,4 @@
  */
 
 void sysconf_main(const char *, uid_t, uid_t, struct gotsys_access_rule_list *,
-    struct gotsysd_web_config *);
+    struct gotsysd_web_config *, struct gotsysd_limits *);

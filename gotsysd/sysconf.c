@@ -50,6 +50,7 @@ enum gotsysd_sysconf_state {
 	SYSCONF_STATE_EXPECT_USERS,
 	SYSCONF_STATE_EXPECT_AUTHORIZED_KEYS,
 	SYSCONF_STATE_EXPECT_GROUPS,
+	SYSCONF_STATE_EXPECT_LIMITS,
 	SYSCONF_STATE_EXPECT_REPOS,
 	SYSCONF_STATE_EXPECT_MEDIA_TYPES,
 	SYSCONF_STATE_EXPECT_WEB_SERVERS,
@@ -90,6 +91,8 @@ static struct gotsysd_sysconf {
 	size_t num_notif_refs_received;
 	struct gotsys_website *site_cur;
 	struct gotsysd_web_config *web;
+	struct gotsysd_limits *server_side_limits; /* from gotsysd.conf */
+	struct gotsys_limits global_limits; /* from gotsys.conf */
 } gotsysd_sysconf;
 
 static struct gotsys_conf gotsysconf;
@@ -344,8 +347,24 @@ sysconf_dispatch_libexec(int fd, short event, void *arg)
 				break;
 			}
 			log_debug("done receiving groups");
-			gotsysd_sysconf.state = SYSCONF_STATE_EXPECT_REPOS;
+			gotsysd_sysconf.state = SYSCONF_STATE_EXPECT_LIMITS;
 			gotsysd_sysconf.users_cur = NULL;
+			break;
+		case GOTSYSD_IMSG_SYSCONF_LIMITS:
+			if (gotsysd_sysconf.state !=
+			    SYSCONF_STATE_EXPECT_LIMITS) {
+				err = got_error_fmt(GOT_ERR_PRIVSEP_MSG,
+				    "received unexpected imsg %d while in "
+				    "state %d\n", imsg.hdr.type,
+				    gotsysd_sysconf.state);
+				break;
+			}
+			err = gotsys_imsg_recv_global_limits(
+			    &gotsysd_sysconf.global_limits,
+			    gotsysd_sysconf.server_side_limits, &imsg);
+			if (err)
+				break;
+			gotsysd_sysconf.state = SYSCONF_STATE_EXPECT_REPOS;
 			break;
 		case GOTSYSD_IMSG_SYSCONF_REPO: {
 			struct gotsys_repo *repo;
@@ -659,6 +678,20 @@ sysconf_dispatch_libexec(int fd, short event, void *arg)
 
 			gotsysd_sysconf.num_notif_refs_needed = 0;
 			gotsysd_sysconf.notif_refs_cur = NULL;
+			break;
+		case GOTSYSD_IMSG_SYSCONF_REPO_LIMITS:
+			if (gotsysd_sysconf.repo_cur == NULL ||
+			    gotsysd_sysconf.state !=
+			    SYSCONF_STATE_EXPECT_REPOS) {
+				err = got_error_fmt(GOT_ERR_PRIVSEP_MSG,
+				    "received unexpected imsg %d while in "
+				    "state %d\n", imsg.hdr.type,
+				    gotsysd_sysconf.state);
+				break;
+			}
+			err = gotsys_imsg_recv_repo_limits(
+			    &gotsysd_sysconf.repo_cur->limits,
+			    &gotsysd_sysconf.global_limits, &imsg);
 			break;
 		case GOTSYSD_IMSG_SYSCONF_REPOS_DONE:
 			if (gotsysd_sysconf.state !=
@@ -1369,6 +1402,12 @@ send_gotsysconf(struct gotsysd_imsgev *iev)
 	if (err)
 		return err;
 
+	if (gotsysd_imsg_compose_event(iev,
+	    GOTSYSD_IMSG_SYSCONF_WRITE_CONF_LIMITS, 0, -1,
+	    &gotsysd_sysconf.global_limits,
+	    sizeof(gotsysd_sysconf.global_limits)) == -1)
+		return got_error_from_errno("gotsysd_imsg_compose_event");
+
 	STAILQ_FOREACH(rule, gotsysd_sysconf.global_repo_access_rules, entry) {
 		err = gotsys_imsg_send_access_rule(iev, rule,
 		    GOTSYSD_IMSG_SYSCONF_GLOBAL_ACCESS_RULE);
@@ -1894,7 +1933,7 @@ sysconf_dispatch(int fd, short event, void *arg)
 void
 sysconf_main(const char *title, uid_t uid_start, uid_t uid_end,
     struct gotsys_access_rule_list *global_repo_access_rules,
-    struct gotsysd_web_config *web)
+    struct gotsysd_web_config *web, struct gotsysd_limits *server_side_limits)
 {
 	struct event evsigint, evsigterm, evsighup, evsigusr1;
 	struct gotsysd_imsgev *iev = &gotsysd_sysconf.parent_iev;
@@ -1911,6 +1950,7 @@ sysconf_main(const char *title, uid_t uid_start, uid_t uid_end,
 	gotsysd_sysconf.uid_end = uid_end;
 	gotsysd_sysconf.global_repo_access_rules = global_repo_access_rules;
 	gotsysd_sysconf.web = web;
+	gotsysd_sysconf.server_side_limits = server_side_limits;
 
 	signal_set(&evsigint, SIGINT, sysconf_sighdlr, NULL);
 	signal_set(&evsigterm, SIGTERM, sysconf_sighdlr, NULL);

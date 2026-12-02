@@ -185,6 +185,14 @@ dispatch_event(int fd, short event, void *arg)
 			    GOTSYSD_IMSG_SYSCONF_GROUPS_DONE);
 			if (err)
 				break;
+			if (gotsysd_imsg_compose_event(iev,
+			    GOTSYSD_IMSG_SYSCONF_LIMITS, 0, -1,
+			    &gotsysconf.limits,
+			    sizeof(gotsysconf.limits)) == -1) {
+				err = got_error_from_errno("imsg_compose "
+				    "SYCONF_LIMITS");
+				break;
+			}
 			err = gotsys_imsg_send_repositories(iev,
 			    &gotsysconf.repos);
 			if (err)

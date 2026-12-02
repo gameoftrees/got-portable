@@ -55,6 +55,46 @@ Defauls to
 .Dq _gotd .
 .Xr gotsysd 8
 will switch to this user account as needed.
+.It Ic limit objectsize Ar size
+Reject attempts to send objects larger than
+.Ar size
+to a repository.
+If a pack file sent by a client contains objects which exceeds this limit
+the client's request will be rejected.
+The
+.Ar size
+may be given in bytes or with a suffix of
+.Sq K ,
+.Sq M ,
+.Sq G ,
+or
+.Sq T
+for kilobytes, megabytes, gigabytes, or terabytes, respectively.
+By default, object sizes are not limited.
+.Pp
+Only objects contained in a new pack are checked.
+Objects which already exist in the repository are not affected.
+.Pp
+Object size limits set in
+.Nm
+override any larger limits set in
+.Xr gotsys.conf 5 .
+.It Ic limit blobsize Ar size
+Like
+.Ic objectsize ,
+but only applies to blob objects.
+.It Ic limit treesize Ar size
+Like
+.Ic objectsize ,
+but only applies to tree objects.
+.It Ic limit commitsize Ar size
+Like
+.Ic objectsize ,
+but only applies to commit objects.
+.It Ic limit tagsize Ar size
+Like
+.Ic objectsize ,
+but only applies to tag objects.
 .It Ic listen on Ar path
 Set the path to the unix socket which
 .Xr gotsysd 8

@@ -1010,6 +1010,81 @@ send_notification_config(struct gotsysd_imsgev *iev, struct gotsys_repo *repo)
 	return send_notification_targets(iev, repo->name, &repo->notification_targets);
 }
 
+static const struct got_error *
+send_repo_limits(struct gotsysd_imsgev *iev, struct gotsys_repo *repo)
+{
+	struct gotsysd_imsg_sysconf_limits ilimits;
+
+	memset(&ilimits, 0, sizeof(ilimits));
+
+	ilimits.object_size = repo->limits.object_size;
+	ilimits.blob_size = repo->limits.blob_size;
+	ilimits.tree_size = repo->limits.tree_size;
+	ilimits.commit_size = repo->limits.commit_size;
+	ilimits.tag_size = repo->limits.tag_size;
+
+	if (gotsysd_imsg_compose_event(iev,
+	    GOTSYSD_IMSG_SYSCONF_REPO_LIMITS, 0, -1, &ilimits,
+	    sizeof(ilimits)) == -1)
+		return got_error_from_errno("gotsysd_imsg_compose_event");
+
+	return NULL;
+}
+
+static void
+enforce_max_limit(uint64_t *limit, uint64_t max)
+{
+	if (max > 0 && (*limit == 0 || *limit > max))
+		*limit = max;
+}
+
+const struct got_error *
+gotsys_imsg_recv_global_limits(struct gotsys_limits *limits,
+    struct gotsysd_limits *max, struct imsg *imsg)
+{
+	struct gotsysd_imsg_sysconf_limits ilimits;
+
+	if (imsg_get_data(imsg, &ilimits, sizeof(ilimits)) == -1)
+		return got_error_from_errno("imsg_get_data");
+	
+	limits->object_size = ilimits.object_size;
+	limits->blob_size = ilimits.blob_size;
+	limits->tree_size = ilimits.tree_size;
+	limits->commit_size = ilimits.commit_size;
+	limits->tag_size = ilimits.tag_size;
+
+	enforce_max_limit(&limits->object_size, max->object_size);
+	enforce_max_limit(&limits->blob_size, max->blob_size);
+	enforce_max_limit(&limits->tree_size, max->tree_size);
+	enforce_max_limit(&limits->commit_size, max->commit_size);
+	enforce_max_limit(&limits->tag_size, max->tag_size);
+
+	return NULL;
+}
+
+const struct got_error *
+gotsys_imsg_recv_repo_limits(struct gotsys_limits *limits,
+    struct gotsys_limits *max, struct imsg *imsg)
+{
+	struct gotsysd_imsg_sysconf_limits ilimits;
+
+	if (imsg_get_data(imsg, &ilimits, sizeof(ilimits)) == -1)
+		return got_error_from_errno("imsg_get_data");
+	
+	limits->object_size = ilimits.object_size;
+	limits->blob_size = ilimits.blob_size;
+	limits->tree_size = ilimits.tree_size;
+	limits->commit_size = ilimits.commit_size;
+	limits->tag_size = ilimits.tag_size;
+
+	enforce_max_limit(&limits->object_size, max->object_size);
+	enforce_max_limit(&limits->blob_size, max->blob_size);
+	enforce_max_limit(&limits->tree_size, max->tree_size);
+	enforce_max_limit(&limits->commit_size, max->commit_size);
+	enforce_max_limit(&limits->tag_size, max->tag_size);
+
+	return NULL;
+}
 
 void
 gotsysd_web_config_init(struct gotsysd_web_config *webcfg)
@@ -1457,6 +1532,10 @@ send_repo(struct gotsysd_imsgev *iev, struct gotsys_repo *repo)
 		return err;
 
 	err = send_notification_config(iev, repo);
+	if (err)
+		return err;
+
+	err = send_repo_limits(iev, repo);
 	if (err)
 		return err;
 

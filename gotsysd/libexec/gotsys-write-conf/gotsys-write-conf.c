@@ -49,6 +49,7 @@
 #include "gotsys.h"
 
 static struct gotsysd_web_config webcfg;
+static struct gotsys_limits global_limits;
 static struct gotsys_conf gotsysconf;
 static struct gotsys_userlist *users_cur;
 static struct gotsys_repo *repo_cur;
@@ -89,6 +90,7 @@ enum writeconf_state {
 	WRITECONF_STATE_EXPECT_GOTWEB_SERVERS,
 	WRITECONF_STATE_EXPECT_USERS,
 	WRITECONF_STATE_EXPECT_GROUPS,
+	WRITECONF_STATE_EXPECT_LIMITS,
 	WRITECONF_STATE_EXPECT_GLOBAL_ACCESS_RULES,
 	WRITECONF_STATE_EXPECT_REPOS,
 	WRITECONF_STATE_EXPECT_MEDIA_TYPES,
@@ -826,6 +828,31 @@ prepare_gotd_secrets(int *auth_idx)
 }
 
 static const struct got_error *
+set_size_limit(uint64_t limit, const char *indent, const char *label)
+{
+	char buf[32];
+	int ret;
+
+	if (limit == 0)
+		return NULL;
+
+	if (snprintf(buf, sizeof(buf), "%llu", limit) == -1)
+		return got_error_from_errno("snprintf");
+
+	ret = dprintf(gotd_conf_tmpfd, "%slimit %ssize %s\n",
+	    indent, label, buf);
+	if (ret == -1)
+		return got_error_from_errno2("dprintf",
+		    gotd_conf_tmppath);
+	if (ret != strlen(indent) + 6 + strlen(label) + 5 + strlen(buf) + 1) {
+		return got_error_fmt(GOT_ERR_IO,
+		    "short write to %s", gotd_conf_tmppath);
+	}
+
+	return NULL;
+}
+
+static const struct got_error *
 write_gotd_conf(int *auth_idx)
 {
 	const struct got_error *err = NULL;
@@ -850,6 +877,22 @@ write_gotd_conf(int *auth_idx)
 		return got_error_fmt(GOT_ERR_IO,
 		    "short write to %s", gotd_conf_tmppath);
 	}
+
+	err = set_size_limit(global_limits.object_size, "", "object");
+	if (err)
+		return err;
+	err = set_size_limit(global_limits.blob_size, "", "blob");
+	if (err)
+		return err;
+	err = set_size_limit(global_limits.tree_size, "", "tree");
+	if (err)
+		return err;
+	err = set_size_limit(global_limits.commit_size, "", "commit");
+	if (err)
+		return err;
+	err = set_size_limit(global_limits.tag_size, "", "tag");
+	if (err)
+		return err;
 
 	TAILQ_FOREACH(repo, &gotsysconf.repos, entry) {
 		char *name = NULL;
@@ -912,6 +955,42 @@ write_gotd_conf(int *auth_idx)
 		err = write_notification_targets(repo, auth_idx);
 		if (err)
 			return err;
+
+		if (global_limits.object_size == 0 ||
+		    repo->limits.object_size < global_limits.object_size) {
+			err = set_size_limit(repo->limits.object_size,
+			    "\t", "object");
+			if (err)
+				return err;
+		}
+		if (global_limits.blob_size == 0 ||
+		    repo->limits.blob_size < global_limits.blob_size) {
+			err = set_size_limit(repo->limits.blob_size,
+			    "\t", "blob");
+			if (err)
+				return err;
+		}
+		if (global_limits.tree_size == 0 ||
+		    repo->limits.tree_size < global_limits.tree_size) {
+			err = set_size_limit(repo->limits.tree_size,
+			    "\t", "tree");
+			if (err)
+				return err;
+		}
+		if (global_limits.commit_size == 0 ||
+		    repo->limits.commit_size < global_limits.commit_size) {
+			err = set_size_limit(repo->limits.commit_size,
+			    "\t", "commit");
+			if (err)
+				return err;
+		}
+		if (global_limits.tag_size == 0 ||
+		    repo->limits.tag_size < global_limits.tag_size) {
+			err = set_size_limit(repo->limits.tag_size,
+			    "\t", "tag");
+			if (err)
+				return err;
+		}
 
 		ret = dprintf(gotd_conf_tmpfd, "}\n");
 		if (ret == -1)
@@ -1892,6 +1971,21 @@ dispatch_event(int fd, short event, void *arg)
 				    writeconf_state);
 				break;
 			}
+			writeconf_state = WRITECONF_STATE_EXPECT_LIMITS;
+			break;
+		case GOTSYSD_IMSG_SYSCONF_WRITE_CONF_LIMITS:
+			if (writeconf_state != WRITECONF_STATE_EXPECT_LIMITS) {
+				err = got_error_fmt(GOT_ERR_PRIVSEP_MSG,
+				    "received unexpected imsg %d while in "
+				    "state %d\n", imsg.hdr.type,
+				    writeconf_state);
+				break;
+			}
+			if (imsg_get_data(&imsg, &global_limits,
+			    sizeof(global_limits)) == -1)  {
+				err = got_error_from_errno("imsg_get_data");
+				break;
+			}
 			writeconf_state =
 			    WRITECONF_STATE_EXPECT_GLOBAL_ACCESS_RULES;
 			break;
@@ -2194,6 +2288,18 @@ dispatch_event(int fd, short event, void *arg)
 			num_notif_refs_needed = 0;
 			notif_refs_cur = NULL;
  			break;
+		case GOTSYSD_IMSG_SYSCONF_REPO_LIMITS:
+			if (repo_cur == NULL ||
+			    writeconf_state != WRITECONF_STATE_EXPECT_REPOS) {
+				err = got_error_fmt(GOT_ERR_PRIVSEP_MSG,
+				    "received unexpected imsg %d while in "
+				    "state %d\n", imsg.hdr.type,
+				    writeconf_state);
+				break;
+			}
+			err = gotsys_imsg_recv_repo_limits(&repo_cur->limits,
+			    &global_limits, &imsg);
+			break;
 		case GOTSYSD_IMSG_SYSCONF_REPOS_DONE:
 			if (writeconf_state != WRITECONF_STATE_EXPECT_REPOS) {
 				err = got_error_fmt(GOT_ERR_PRIVSEP_MSG,
