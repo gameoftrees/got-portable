@@ -289,6 +289,26 @@ main		: LISTEN ON STRING {
 			free($2);
 		}
 		| connection
+		| LIMIT OBJECTSIZE size {
+			if (gotd_proc_id == GOTD_PROC_GOTD)
+				gotd->limits.object_size = $3;
+		}
+		| LIMIT BLOBSIZE size {
+			if (gotd_proc_id == GOTD_PROC_GOTD)
+				gotd->limits.blob_size = $3;
+		}
+		| LIMIT TREESIZE size {
+			if (gotd_proc_id == GOTD_PROC_GOTD)
+				gotd->limits.tree_size = $3;
+		}
+		| LIMIT COMMITSIZE size {
+			if (gotd_proc_id == GOTD_PROC_GOTD)
+				gotd->limits.commit_size = $3;
+		}
+		| LIMIT TAGSIZE size {
+			if (gotd_proc_id == GOTD_PROC_GOTD)
+				gotd->limits.tag_size = $3;
+		}
 		;
 
 connection	: CONNECTION '{' optnl conflags_l '}'
@@ -1391,6 +1411,17 @@ gotd_parse_config(const char *filename, int conf_fd, enum gotd_procid proc_id,
 			    "configuration file", repo->name);
 			return (-1);
 		}
+
+		if (repo->limits.object_size == 0)
+			repo->limits.object_size = gotd->limits.object_size;
+		if (repo->limits.blob_size == 0)
+			repo->limits.blob_size = gotd->limits.blob_size;
+		if (repo->limits.tree_size == 0)
+			repo->limits.tree_size = gotd->limits.tree_size;
+		if (repo->limits.commit_size == 0)
+			repo->limits.commit_size = gotd->limits.commit_size;
+		if (repo->limits.tag_size == 0)
+			repo->limits.tag_size = gotd->limits.tag_size;
 	}
 
 	if (proc_id == GOTD_PROC_GOTD && TAILQ_EMPTY(&gotd->repos)) {

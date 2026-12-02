@@ -199,6 +199,7 @@ struct gotd {
 	size_t nconnection_limits;
 	struct gotd_secrets *secrets;
 	char *default_sender;
+	struct gotd_limits limits;
 
 	char *argv0;
 	const char *confpath;
