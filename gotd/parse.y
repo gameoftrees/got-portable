@@ -897,23 +897,23 @@ repoopts1	: PATH STRING {
 		}
 		| LIMIT OBJECTSIZE size {
 			if (gotd_proc_id == GOTD_PROC_GOTD)
-				new_repo->object_size = $3;
+				new_repo->limits.object_size = $3;
 		}
 		| LIMIT BLOBSIZE size {
 			if (gotd_proc_id == GOTD_PROC_GOTD)
-				new_repo->blob_size = $3;
+				new_repo->limits.blob_size = $3;
 		}
 		| LIMIT TREESIZE size {
 			if (gotd_proc_id == GOTD_PROC_GOTD)
-				new_repo->tree_size = $3;
+				new_repo->limits.tree_size = $3;
 		}
 		| LIMIT COMMITSIZE size {
 			if (gotd_proc_id == GOTD_PROC_GOTD)
-				new_repo->commit_size = $3;
+				new_repo->limits.commit_size = $3;
 		}
 		| LIMIT TAGSIZE size {
 			if (gotd_proc_id == GOTD_PROC_GOTD)
-				new_repo->tag_size = $3;
+				new_repo->limits.tag_size = $3;
 		}
 		| protect
 		| notify
