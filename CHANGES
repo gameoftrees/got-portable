@@ -1,3 +1,13 @@
+* got 0.132; 2026-12-03
+- speed up object enumeration when offloaded to got-read-pack
+- speed up gotadmin cleanup object enumeration
+- stop sending the hash algorithm in every instance of got_imsg_tree_entry
+- allow per-user sender addresses in gotd email notifications
+- regress: do not pass unguarded "---" to printf(1) for better portability
+- fix privsep-reading of raw objects sized in the range of 16334-16341 bytes
+- allow gotd to reject objects of a size beyond a configured threshold
+- add support for object size limits to gotsysd and gotsys.conf
+
 * got 0.131; 2026-11-13
 - reword error message: "object format" is actually the "hash algorithm"
 - fix blame regression tests for git >=2.56
