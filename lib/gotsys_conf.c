@@ -711,7 +711,8 @@ gotsys_conf_new_authorized_key(struct gotsys_authorized_key **key,
 		"ecdsa-sha2-nistp521",
 		"sk-ssh-ed25519@openssh.com",
 		"ssh-ed25519",
-		"ssh-rsa"
+		"ssh-mldsa44-ed25519",
+		"ssh-rsa",
 	};
 	size_t i, typelen, datalen, commentlen = 0, totlen;
 
