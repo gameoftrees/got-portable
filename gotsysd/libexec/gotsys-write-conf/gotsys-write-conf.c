@@ -84,6 +84,10 @@ static const char *ssh_hostkey_paths[GOTWEBD_NUM_SSHFP];
 #define GOTSYS_SSHFP_RSA_PATH "/etc/ssh/ssh_host_rsa_key.pub"
 #endif
 
+#ifndef GOTSYS_SSHFP_MLDSA44_ED25519_PATH
+#define GOTSYS_SSHFP_MLDSA44_ED25519_PATH "/etc/ssh/ssh_host_mldsa44_ed25519_key.pub"
+#endif
+
 enum writeconf_state {
 	WRITECONF_STATE_EXPECT_GOTWEB_CFG,
 	WRITECONF_STATE_EXPECT_GOTWEB_ADDRS,
@@ -1441,6 +1445,20 @@ write_gotwebd_conf(void)
 		}
 		if (ret != 18 +
 		    strlen(ssh_hostkeys[GOTWEBD_SSHFP_RSA]) + 1) {
+			return got_error_fmt(GOT_ERR_IO,
+			    "short write to %s", path);
+		}
+		
+	}
+
+	if (ssh_hostkeys[GOTWEBD_SSHFP_MLDSA44_ED25519][0]) {
+		ret = dprintf(fd, "ssh_hostkey_mldsa44_ed25519 \"%s\"\n",
+		    ssh_hostkeys[GOTWEBD_SSHFP_MLDSA44_ED25519]);
+		if (ret == -1)  {
+			return got_error_from_errno2("dprintf", path);
+		}
+		if (ret != 30 +
+		    strlen(ssh_hostkeys[GOTWEBD_SSHFP_MLDSA44_ED25519]) + 1) {
 			return got_error_fmt(GOT_ERR_IO,
 			    "short write to %s", path);
 		}
@@ -2926,6 +2944,8 @@ main(int argc, char *argv[])
 	ssh_hostkey_paths[GOTWEBD_SSHFP_ECDSA] = GOTSYS_SSHFP_ECDSA_PATH;
 	ssh_hostkey_paths[GOTWEBD_SSHFP_ED25519] = GOTSYS_SSHFP_ED25519_PATH;
 	ssh_hostkey_paths[GOTWEBD_SSHFP_RSA] = GOTSYS_SSHFP_RSA_PATH;
+	ssh_hostkey_paths[GOTWEBD_SSHFP_MLDSA44_ED25519] =
+	    GOTSYS_SSHFP_MLDSA44_ED25519_PATH;
 
 	for (i = 0; i < nitems(ssh_hostkey_paths); i++) {
 		if (unveil(ssh_hostkey_paths[i], "r") == -1) {
@@ -2947,6 +2967,9 @@ main(int argc, char *argv[])
 	if (err)
 		goto done;
 	err = load_ssh_hostkey(GOTWEBD_SSHFP_RSA);
+	if (err)
+		goto done;
+	err = load_ssh_hostkey(GOTWEBD_SSHFP_MLDSA44_ED25519);
 	if (err)
 		goto done;
 
