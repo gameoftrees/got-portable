@@ -156,6 +156,7 @@ mediatype_ok(const char *s)
 %token	WEBSITE PATH BRANCH REPOS_URL_PATH DESCRIPTION
 %token	TYPES INCLUDE GOTWEBD_CONTROL
 %token	SSH_HOSTKEY_ECDSA SSH_HOSTKEY_ED25519 SSH_HOSTKEY_RSA
+%token	SSH_HOSTKEY_MLDSA44_ED25519
 %token	REDIRECT_METHOD STATUS_CODE PAGE_REFRESH
 
 %token	<v.string>	STRING
@@ -561,6 +562,28 @@ main		: PREFORK NUMBER {
 
 			free($2);
 		}
+		| SSH_HOSTKEY_MLDSA44_ED25519 STRING {
+			int i = GOTWEBD_SSHFP_MLDSA44_ED25519;
+
+			if (*$2 == '\0') {
+				yyerror("ssh host key fingerprint cannot be "
+				    "an empty string");
+				free($2);
+				YYERROR;
+			}
+
+			if (strlcpy(gotwebd->sshfp[i], $2,
+			    sizeof(gotwebd->sshfp[i])) >=
+			    sizeof(gotwebd->sshfp[i])) {
+				yyerror("ssh host key fingerprint too long, "
+				    "exceeds " "%zd bytes: %s",
+				    sizeof(gotwebd->sshfp[i]), $2);
+				free($2);
+				YYERROR;
+			}
+
+			free($2);
+		}
 		| REDIRECT_METHOD STATUS_CODE {
 			gotwebd->redirect_method =
 			    GOTWEBD_REDIRECT_METHOD_STATUS_CODE;
@@ -916,6 +939,28 @@ serveropts1	: REPOS_PATH STRING {
 		}
 		| SSH_HOSTKEY_RSA STRING {
 			int i = GOTWEBD_SSHFP_RSA;
+
+			if (*$2 == '\0') {
+				yyerror("ssh host key fingerprint cannot be "
+				    "an empty string");
+				free($2);
+				YYERROR;
+			}
+
+			if (strlcpy(new_srv->sshfp[i], $2,
+			    sizeof(new_srv->sshfp[i])) >=
+			    sizeof(new_srv->sshfp[i])) {
+				yyerror("ssh host key fingerprint too long, "
+				    "exceeds " "%zd bytes: %s",
+				    sizeof(new_srv->sshfp[i]), $2);
+				free($2);
+				YYERROR;
+			}
+
+			free($2);
+		}
+		| SSH_HOSTKEY_MLDSA44_ED25519 STRING {
+			int i = GOTWEBD_SSHFP_MLDSA44_ED25519;
 
 			if (*$2 == '\0') {
 				yyerror("ssh host key fingerprint cannot be "
@@ -1339,6 +1384,7 @@ lookup(char *s)
 		{ "socket",			SOCKET },
 		{ "ssh_hostkey_ecdsa",		SSH_HOSTKEY_ECDSA},
 		{ "ssh_hostkey_ed25519",	SSH_HOSTKEY_ED25519},
+		{ "ssh_hostkey_mldsa44_ed25519",SSH_HOSTKEY_MLDSA44_ED25519},
 		{ "ssh_hostkey_rsa",		SSH_HOSTKEY_RSA},
 		{ "status_code",		STATUS_CODE },
 		{ "summary_commits_display",	SUMMARY_COMMITS_DISPLAY },

@@ -33,6 +33,10 @@ test_repos_at_root_path_and_website() {
 		${GOTSYSD_TEST_USER}@${VMIP} \
 		ssh-keygen -lf /etc/ssh/ssh_host_rsa_key.pub | \
 		cut -d' ' -f2)
+	GOTSYS_MLDSA44_ED25519_HOST_FP=$(ssh -i ${GOTSYSD_SSH_KEY} \
+		${GOTSYSD_TEST_USER}@${VMIP} \
+		ssh-keygen -lf /etc/ssh/ssh_host_mldsa44_ed25519_key.pub | \
+		cut -d' ' -f2)
 
 	got checkout -q $testroot/${GOTSYS_REPO} $testroot/wt >/dev/null
 	ret=$?
@@ -199,6 +203,10 @@ ED25519
 RSA
 
     ${GOTSYS_RSA_HOST_FP}
+
+MLDSA44-ED25519
+
+    ${GOTSYS_MLDSA44_ED25519_HOST_FP}
     
 EOF
 	cmp -s $testroot/stdout.expected $testroot/stdout

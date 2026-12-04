@@ -101,6 +101,43 @@ expected to exceed the default limit, for example if an anonymous user
 is granted read access and many concurrent connections will share this
 anonymous user identity.
 .El
+.It Ic limit objectsize Ar size
+Reject attempts to send objects larger than
+.Ar size
+to a repository.
+If a pack file sent by a client contains objects which exceeds this limit
+the client's request will be rejected.
+The
+.Ar size
+may be given in bytes or with a suffix of
+.Sq K ,
+.Sq M ,
+.Sq G ,
+or
+.Sq T
+for kilobytes, megabytes, gigabytes, or terabytes, respectively.
+By default, object sizes are not limited.
+.Pp
+Only objects contained in a new pack are checked, with any deltas resolved.
+Objects which already exist in the repository are not affected.
+.Pp
+Global object size limits can be overriden on a per-repository basis.
+.It Ic limit blobsize Ar size
+Like
+.Ic objectsize ,
+but only applies to blob objects.
+.It Ic limit treesize Ar size
+Like
+.Ic objectsize ,
+but only applies to tree objects.
+.It Ic limit commitsize Ar size
+Like
+.Ic objectsize ,
+but only applies to commit objects.
+.It Ic limit tagsize Ar size
+Like
+.Ic objectsize ,
+but only applies to tag objects.
 .It Ic listen on Ar path
 Set the path to the unix socket which
 .Xr gotd 8
@@ -189,6 +226,9 @@ By default, object sizes are not limited.
 .Pp
 Only objects contained in a new pack are checked.
 Objects which already exist in the repository are not affected.
+.Pp
+If not specified, any object size limits set in the global configuration
+section will apply to this repository.
 .It Ic limit blobsize Ar size
 Like
 .Ic objectsize ,

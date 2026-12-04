@@ -58,6 +58,51 @@ The hashing algorithm of existing repositories cannot be changed.
 .Pp
 The default hash algorithm can be overridden with per-repository
 configuration directives described below.
+.It Ic limit objectsize Ar size
+Reject attempts to send objects larger than
+.Ar size
+to a repository.
+If a pack file sent by a client contains objects which exceeds this limit
+the client's request will be rejected.
+The
+.Ar size
+may be given in bytes or with a suffix of
+.Sq K ,
+.Sq M ,
+.Sq G ,
+or
+.Sq T
+for kilobytes, megabytes, gigabytes, or terabytes, respectively.
+By default, object sizes are not limited, unless size limits have been
+set on the server in
+.Xr gotsysd.conf 5
+by the server administrator.
+.Pp
+Only objects contained in a new pack are checked, with any deltas resolved.
+Objects which already exist in the repository are not affected.
+.Pp
+Global object size limits can be overriden on a per-repository basis.
+Object size limits set on the server in
+.Xr gotsysd.conf 5
+override any larger limits set in
+.Nm
+but setting smaller limits is always allowed.
+.It Ic limit blobsize Ar size
+Like
+.Ic objectsize ,
+but only applies to blob objects.
+.It Ic limit treesize Ar size
+Like
+.Ic objectsize ,
+but only applies to tree objects.
+.It Ic limit commitsize Ar size
+Like
+.Ic objectsize ,
+but only applies to commit objects.
+.It Ic limit tagsize Ar size
+Like
+.Ic objectsize ,
+but only applies to tag objects.
 .It Ic group Ar name
 Declare a group with the given
 .Ar name .
@@ -202,6 +247,8 @@ sk-ssh-ed25519@openssh.com
 .It
 ssh-ed25519
 .It
+ssh-mldsa44-ed25519
+.It
 ssh-rsa
 .El
 .Pp
@@ -321,6 +368,50 @@ which defaults to
 .Pp
 This configuration directive only affects newly created repositories.
 The hashing algorithm of existing repositories cannot be changed.
+.It Ic limit objectsize Ar size
+Reject attempts to send objects larger than
+.Ar size
+to the repository.
+If a pack file sent by a client contains objects which exceeds this limit
+the client's request will be rejected.
+The
+.Ar size
+may be given in bytes or with a suffix of
+.Sq K ,
+.Sq M ,
+.Sq G ,
+or
+.Sq T
+for kilobytes, megabytes, gigabytes, or terabytes, respectively.
+By default, object sizes are not limited, unless size limits have been
+set on the server in
+.Xr gotsysd.conf 5
+by the server administrator.
+.Pp
+Only objects contained in a new pack are checked.
+Objects which already exist in the repository are not affected.
+.Pp
+If not specified, any object size limits set in the global configuration
+section will apply to this repository, as well as any size limits set on
+the server in
+.Xr gotsysd.conf 5
+by the server administrator.
+.It Ic limit blobsize Ar size
+Like
+.Ic objectsize ,
+but only applies to blob objects.
+.It Ic limit treesize Ar size
+Like
+.Ic objectsize ,
+but only applies to tree objects.
+.It Ic limit commitsize Ar size
+Like
+.Ic objectsize ,
+but only applies to commit objects.
+.It Ic limit tagsize Ar size
+Like
+.Ic objectsize ,
+but only applies to tag objects.
 .It Ic head Ar branch
 Point the repository's symbolic
 .Pa HEAD

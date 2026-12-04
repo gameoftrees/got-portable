@@ -181,6 +181,14 @@ struct gotsysd_web_config {
 	uint16_t prefork;
 };
 
+struct gotsysd_limits {
+	uint64_t object_size;
+	uint64_t blob_size;
+	uint64_t tree_size;
+	uint64_t commit_size;
+	uint64_t tag_size;
+};
+
 struct gotsysd {
 	pid_t pid;
 	char unix_socket_path[PATH_MAX];
@@ -210,6 +218,7 @@ struct gotsysd {
 	int verbosity;
 
 	struct gotsysd_web_config web;
+	struct gotsysd_limits limits;
 };
 
 enum gotsysd_imsg_type {
@@ -264,6 +273,7 @@ enum gotsysd_imsg_type {
 	GOTSYSD_IMSG_SYSCONF_AUTHORIZED_KEYS_USER,
 	GOTSYSD_IMSG_SYSCONF_AUTHORIZED_KEYS,
 	GOTSYSD_IMSG_SYSCONF_AUTHORIZED_KEYS_DONE,
+	GOTSYSD_IMSG_SYSCONF_LIMITS,
 	GOTSYSD_IMSG_SYSCONF_WEB_SERVER,
 	GOTSYSD_IMSG_SYSCONF_WEBREPO,
 	GOTSYSD_IMSG_SYSCONF_WEBREPO_ACCESS_RULE,
@@ -276,6 +286,7 @@ enum gotsysd_imsg_type {
 	GOTSYSD_IMSG_SYSCONF_WEBSITES_DONE,
 	GOTSYSD_IMSG_SYSCONF_WEB_SERVERS_DONE,
 	GOTSYSD_IMSG_SYSCONF_REPO,
+	GOTSYSD_IMSG_SYSCONF_REPO_LIMITS,
 	GOTSYSD_IMSG_SYSCONF_REPOS_DONE,
 	GOTSYSD_IMSG_SYSCONF_GLOBAL_ACCESS_RULE,
 	GOTSYSD_IMSG_SYSCONF_GLOBAL_ACCESS_RULES_DONE,
@@ -347,6 +358,7 @@ enum gotsysd_imsg_type {
 	GOTSYSD_IMSG_SYSCONF_WRITE_CONF_GROUP_MEMBERS,
 	GOTSYSD_IMSG_SYSCONF_WRITE_CONF_GROUP_MEMBERS_DONE,
 	GOTSYSD_IMSG_SYSCONF_WRITE_CONF_GROUPS_DONE,
+	GOTSYSD_IMSG_SYSCONF_WRITE_CONF_LIMITS,
 
 	/* Apply gotd configuration. */
 	GOTSYSD_IMSG_SYSCONF_APPLY_CONF_READY,
@@ -528,6 +540,18 @@ struct gotsysd_imsg_sysconf_repo {
 	 */
 };
 
+/*
+ * Structure for GOTSYSD_IMSG_SYSCONF_REPO_LIMITS and
+ * GOTSYSD_IMSG_SYSCONF_WRITE_CONF_LIMITS.
+ */
+struct gotsysd_imsg_sysconf_limits {
+	uint64_t object_size;
+	uint64_t blob_size;
+	uint64_t tree_size;
+	uint64_t commit_size;
+	uint64_t tag_size;
+};
+
 enum gotsysd_imsg_access {
 	GOTSYSD_IMSG_ACCESS_DENIED = -1,
 	GOTSYSD_IMSG_ACCESS_PERMITTED = 1
@@ -706,6 +730,7 @@ struct gotsys_webserverlist;
 struct gotsys_webserver;
 struct gotsys_website;
 struct gotsys_webrepo;
+struct gotsys_limits;
 struct media_type;
 struct mediatypes;
 struct got_pathlist_head;
@@ -736,6 +761,10 @@ const struct got_error *gotsys_imsg_send_mediatypes(struct gotsysd_imsgev *,
     struct mediatypes *, int, int);
 const struct got_error *gotsys_imsg_recv_web_cfg(struct gotsysd_web_config *,
     struct imsg *);
+const struct got_error *gotsys_imsg_recv_global_limits(struct gotsys_limits *,
+    struct gotsysd_limits *, struct imsg *);
+const struct got_error *gotsys_imsg_recv_repo_limits(struct gotsys_limits *,
+    struct gotsys_limits *, struct imsg *);
 const struct got_error *gotsysd_conf_validate_inet_addr(const char *,
     const char *);
 const struct got_error *gotsys_imsg_recv_webaddr(struct gotsysd_web_address **,

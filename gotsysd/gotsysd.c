@@ -1949,7 +1949,8 @@ main(int argc, char **argv)
 		apply_unveil_none();
 
 		sysconf_main(title, gotsysd.uid_start, gotsysd.uid_end,
-		    gotsysd.global_repo_access_rules, &gotsysd.web);
+		    gotsysd.global_repo_access_rules, &gotsysd.web,
+		    &gotsysd.limits);
 		/* NOTREACHED */
 		break;
 	default:

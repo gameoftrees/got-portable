@@ -298,7 +298,8 @@ nextsep(char *s, char **t)
       </pre>
       {{ if srv->sshfp[GOTWEBD_SSHFP_ECDSA][0] != '\0' ||
           srv->sshfp[GOTWEBD_SSHFP_ED25519][0] != '\0' ||
-          srv->sshfp[GOTWEBD_SSHFP_RSA][0] != '\0' }}
+          srv->sshfp[GOTWEBD_SSHFP_RSA][0] != '\0' ||
+          srv->sshfp[GOTWEBD_SSHFP_MLDSA44_ED25519][0] != '\0' }}
 	{{ if login_hint_port }}
 	  <p>The SSH host key fingerprints of {{ srv->name }}:{{ login_hint_port }} {{" "}} are:</p>
 	{{ else }}
@@ -313,6 +314,9 @@ nextsep(char *s, char **t)
         {{ end }}
         {{ if srv->sshfp[GOTWEBD_SSHFP_RSA][0] != '\0' }}
           <dt>RSA</dt><dd><pre class="clone-url">{{ srv->sshfp[GOTWEBD_SSHFP_RSA] }}</pre></dd>
+        {{ end }}
+        {{ if srv->sshfp[GOTWEBD_SSHFP_MLDSA44_ED25519][0] != '\0' }}
+          <dt>MLDSA44-ED25519</dt><dd><pre class="clone-url">{{ srv->sshfp[GOTWEBD_SSHFP_MLDSA44_ED25519] }}</pre></dd>
         {{ end }}
 	</dl>
       {{ end }}
@@ -1200,6 +1204,10 @@ nextsep(char *s, char **t)
   {{ if t->repo_dir->sshfp[GOTWEBD_SSHFP_RSA] }}
     <dt>RSA:</dt>
     <dd><pre class="clone-url">{{ t->repo_dir->sshfp[GOTWEBD_SSHFP_RSA] }}</pre></dd>
+  {{ end }}
+  {{ if t->repo_dir->sshfp[GOTWEBD_SSHFP_MLDSA44_ED25519] }}
+    <dt>MLDSA44-ED25519:</dt>
+    <dd><pre class="clone-url">{{ t->repo_dir->sshfp[GOTWEBD_SSHFP_MLDSA44_ED25519] }}</pre></dd>
   {{ end }}
   {{ end }}
 </dl>

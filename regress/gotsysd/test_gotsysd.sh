@@ -2781,6 +2781,214 @@ EOF
 	test_done "$testroot" "$ret"
 }
 
+make_random_file() {
+	local path="$1"
+	local kbytes="$2"
+
+	dd if=/dev/random of="$path" bs=1024 count="$kbytes" status=none
+}
+
+test_size_limits() {
+	local testroot=`test_init test_size_limits 1`
+
+	got checkout -q $testroot/${GOTSYS_REPO} $testroot/wt >/dev/null
+	ret=$?
+	if [ $ret -ne 0 ]; then
+		echo "got checkout failed unexpectedly" >&2
+		test_done "$testroot" 1
+		return 1
+	fi
+
+	crypted_vm_pw=`echo ${GOTSYSD_VM_PASSWORD} | encrypt | tr -d '\n'`
+	crypted_pw=`echo ${GOTSYSD_DEV_PASSWORD} | encrypt | tr -d '\n'`
+	sshkey=`cat ${GOTSYSD_SSH_PUBKEY}`
+	cat > ${testroot}/wt/gotsys.conf <<EOF
+group slackers
+
+user ${GOTSYSD_TEST_USER} {
+	password "${crypted_vm_pw}" 
+	authorized key ${sshkey}
+}
+user ${GOTSYSD_DEV_USER} {
+	password "${crypted_pw}" 
+	authorized key ${sshkey}
+}
+
+repository gotsys.git {
+	hash algorithm "${GOT_TEST_ALGO}"
+	permit rw ${GOTSYSD_TEST_USER}
+	permit rw ${GOTSYSD_DEV_USER}
+}
+
+# objectsize is limited to 1MB in gotsysd.conf
+
+# set a global limit
+limit tagsize 2K
+
+repository limited {
+	hash algorithm "${GOT_TEST_ALGO}"
+
+	# set repository-specific limits
+	limit commitsize 16K
+	limit treesize 8K
+
+	permit rw ${GOTSYSD_TEST_USER}
+	permit rw ${GOTSYSD_DEV_USER}
+}
+EOF
+	(cd ${testroot}/wt && got commit -m "set gotsys.conf" \
+		>/dev/null)
+	local commit_id=`git_show_head $testroot/${GOTSYS_REPO}`
+
+	got send -q -i ${GOTSYSD_SSH_KEY} -r ${testroot}/${GOTSYS_REPO}
+	ret=$?
+	if [ $ret -ne 0 ]; then
+		echo "got send failed unexpectedly" >&2
+		test_done "$testroot" 1
+		return 1
+	fi
+
+	# Wait for gotsysd to apply the new configuration.
+	echo "$commit_id" > $testroot/stdout.expected
+	for i in 1 2 3 4 5; do
+		sleep 1
+		ssh -i ${GOTSYSD_SSH_KEY} root@${VMIP} \
+			cat /var/db/gotsysd/commit > $testroot/stdout
+		if cmp -s $testroot/stdout.expected $testroot/stdout; then
+			break;
+		fi
+	done
+	cmp -s $testroot/stdout.expected $testroot/stdout
+	ret=$?
+	if [ $ret -ne 0 ]; then
+		echo "gotsysd failed to apply configuration" >&2
+		diff -u $testroot/stdout.expected $testroot/stdout
+		test_done "$testroot" "$ret"
+		return 1
+	fi
+
+	# We should be able to import data into the newly created repository.
+	got init -A ${GOT_TEST_ALGO} $testroot/limited.git
+	mkdir $testroot/limited
+	echo alpha > $testroot/limited/alpha
+	got import -m init -r $testroot/limited.git \
+		$testroot/limited >/dev/null
+
+	cat > $testroot/limited.git/got.conf <<EOF
+remote "origin" {
+	server ${GOTSYSD_DEV_USER}@${VMIP}
+	protocol ssh
+	repository "limited.git"
+	branch "main"
+}
+EOF
+	got send -q -i ${GOTSYSD_SSH_KEY} -r ${testroot}/limited.git
+	ret=$?
+	if [ $ret -ne 0 ]; then
+		echo "got send failed unexpectedly" >&2
+		test_done "$testroot" 1
+		return 1
+	fi
+
+	got checkout -q -E $testroot/limited.git $testroot/limited > /dev/null
+
+	# 2M exceeds the 1MB object size limit
+	make_random_file $testroot/limited/large 2048
+	(cd $testroot/limited && got add large >/dev/null)
+	(cd $testroot/limited && got commit -m 'add large file' >/dev/null)
+	ret=$?
+	if [ $ret -ne 0 ]; then
+		echo "got commit failed unexpectedly" >&2
+		test_done "$testroot" 1
+		return 1
+	fi
+
+	got send -q -i ${GOTSYSD_SSH_KEY} -r ${testroot}/limited.git \
+		> $testroot/stdout 2> $testroot/stderr
+	ret=$?
+	if [ $ret -eq 0 ]; then
+		echo "got send succeeded unexpectedly" >&2
+		test_done "$testroot" 1
+		return 1
+	fi
+
+	if ! egrep -q '(gotsh|got-send-pack): object [0-9a-f]+ exceeds size limit of 1048576 bytes' \
+		$testroot/stderr; then
+		echo -n "error message unexpected or missing: " >&2
+		cat $testroot/stderr >&2
+		test_done "$testroot" 1
+		return 1
+	fi
+
+	(cd $testroot/limited && got update -c :head:-1 > /dev/null)
+	(cd $testroot/limited && got histedit -d  > /dev/null)
+
+	for i in `seq 50`; do
+		longfilename=`perl -e "print \"a$i\"x50"`
+		touch $testroot/limited/$longfilename
+		
+	done
+	(cd $testroot/limited && got add -R * >/dev/null)
+	(cd $testroot/limited && got commit -m 'add large tree' >/dev/null)
+	ret=$?
+	if [ $ret -ne 0 ]; then
+		echo "got commit failed unexpectedly" >&2
+		test_done "$testroot" 1
+		return 1
+	fi
+
+	got send -q -i ${GOTSYSD_SSH_KEY} -r ${testroot}/limited.git \
+		> $testroot/stdout 2> $testroot/stderr
+	ret=$?
+	if [ $ret -eq 0 ]; then
+		echo "got send succeeded unexpectedly" >&2
+		test_done "$testroot" 1
+		return 1
+	fi
+
+	if ! egrep -q '(gotsh|got-send-pack): tree object [0-9a-f]+ exceeds size limit of 8192 bytes' \
+		$testroot/stderr; then
+		echo -n "error message unexpected or missing: " >&2
+		cat $testroot/stderr >&2
+		test_done "$testroot" 1
+		return 1
+	fi
+
+	(cd $testroot/limited && got update -c :head:-1 > /dev/null)
+	(cd $testroot/limited && got histedit -d  > /dev/null)
+
+	make_random_file $testroot/large-bin 16
+	hexdump $testroot/large-bin > $testroot/large-message
+	echo "new" > $testroot/limited/new
+	(cd $testroot/limited && got add new >/dev/null)
+	(cd $testroot/limited && \
+		got commit -N -F $testroot/large-message >/dev/null)
+	ret=$?
+	if [ $ret -ne 0 ]; then
+		echo "got commit failed unexpectedly" >&2
+		test_done "$testroot" 1
+		return 1
+	fi
+
+	got send -q -i ${GOTSYSD_SSH_KEY} -r ${testroot}/limited.git \
+		> $testroot/stdout 2> $testroot/stderr
+	ret=$?
+	if [ $ret -eq 0 ]; then
+		echo "got send succeeded unexpectedly" >&2
+		test_done "$testroot" 1
+		return 1
+	fi
+
+	if ! egrep -q '(gotsh|got-send-pack): commit object [0-9a-f]+ exceeds size limit of 16384 bytes' \
+		$testroot/stderr; then
+		echo -n "error message unexpected or missing: " >&2
+		cat $testroot/stderr >&2
+		test_done "$testroot" 1
+		return 1
+	fi
+
+	test_done "$testroot" "0"
+}
 
 test_parseargs "$@"
 run_test test_user_add
@@ -2803,3 +3011,4 @@ run_test test_http_notification_hmac
 run_test test_email_notification
 run_test test_no_gotsys_conf_in_pack
 run_test test_default_hash_algo
+run_test test_size_limits

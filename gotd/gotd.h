@@ -134,6 +134,14 @@ struct gotd_notification_target {
 };
 STAILQ_HEAD(gotd_notification_targets, gotd_notification_target);
 
+struct gotd_limits {
+	uint64_t object_size;
+	uint64_t blob_size;
+	uint64_t tree_size;
+	uint64_t commit_size;
+	uint64_t tag_size;
+};
+
 struct gotd_repo {
 	TAILQ_ENTRY(gotd_repo)	 entry;
 
@@ -155,11 +163,7 @@ struct gotd_repo {
 	struct gotd_notification_targets notification_targets;
 
 	/* Object size limits enforced while receiving pack files. */
-	uint64_t object_size;
-	uint64_t blob_size;
-	uint64_t tree_size;
-	uint64_t commit_size;
-	uint64_t tag_size;
+	struct gotd_limits limits;
 };
 TAILQ_HEAD(gotd_repolist, gotd_repo);
 
@@ -198,6 +202,7 @@ struct gotd {
 	size_t nconnection_limits;
 	struct gotd_secrets *secrets;
 	char *default_sender;
+	struct gotd_limits limits;
 
 	char *argv0;
 	const char *confpath;
