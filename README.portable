@@ -243,6 +243,8 @@ When updating `-portable` from upstream changes, the following actions happen:
 2. Merge upstream into a `syncup` branch created from `portable`.
 3. If conflicts or the sanity build stop the sync, fix and stage the changes,
    then run `./maintscripts/sync-upstream.sh --continue`.
+   This also works if you already committed the merge on `syncup`, including
+   any subsequent portable fixes, provided `main` and `portable` have not moved.
 4. After a successful build, commit the merge, fast-forward `portable`, and
    push it and `main` to `gh` for CI.
 5. Once CI passes, push `main` and `portable` to `origin`.

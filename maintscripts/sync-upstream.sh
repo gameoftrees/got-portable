@@ -34,10 +34,20 @@ case "${1:-}" in
 	[ "$#" -eq 1 ] || die "Usage: $0 [--continue]"
 	[ "$(git symbolic-ref --quiet --short HEAD)" = syncup ] || \
 		die "Run --continue on the syncup branch"
-	target=$(git rev-parse --verify MERGE_HEAD) || die "No merge to continue"
-	[ "$target" = "$(git rev-parse main)" ] && \
-		[ "$(git rev-parse HEAD)" = "$(git rev-parse "$PORTABLE_BRANCH")" ] || \
-		die "Branches changed during the sync; inspect them before continuing"
+	if target=$(git rev-parse --verify -q MERGE_HEAD); then
+		[ "$target" = "$(git rev-parse main)" ] && \
+			[ "$(git rev-parse HEAD)" = "$(git rev-parse "$PORTABLE_BRANCH")" ] || \
+			die "Branches changed during the sync; inspect them before continuing"
+	else
+		# Allow a manually committed merge, followed by portable fixes.
+		# Require exactly the merge this sync would have created.
+		merge=$(git rev-list --first-parent --merges "$PORTABLE_BRANCH..HEAD") || \
+			die "Couldn't find the upstream merge"
+		[ -n "$merge" ] && \
+			[ "$(git show -s --format=%P "$merge")" = \
+			  "$(git rev-parse "$PORTABLE_BRANCH") $(git rev-parse main)" ] || \
+			die "No matching upstream merge to continue; inspect syncup, main and $PORTABLE_BRANCH"
+	fi
 	[ -z "$(git diff --name-only --diff-filter=U)" ] && git diff --quiet || \
 		die "Resolve and stage all changes before continuing"
 	;;
@@ -117,8 +127,11 @@ esac
 	./configure >/dev/null 2>&1  && \
 	make -j $(nproc) >/dev/null 2>&1 && {
 		echo "   Passed!"
-		echo "Committing upstream merge and portable changes..."
-		git commit -am "portable: merge upstream" || die "Couldn't commit merge"
+		if git rev-parse --verify -q MERGE_HEAD >/dev/null || \
+		    ! git diff --quiet HEAD; then
+			echo "Committing upstream merge and portable changes..."
+			git commit -am "portable: merge upstream" || die "Couldn't commit merge"
+		fi
 		echo "...Merging branch to $PORTABLE_BRANCH"
 		git checkout "$PORTABLE_BRANCH" && git merge --ff-only - && {
 			echo "Pushing to GH..."
