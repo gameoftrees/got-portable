@@ -107,6 +107,19 @@ struct gotsys_webrepo {
 };
 STAILQ_HEAD(gotsys_webrepolist, gotsys_webrepo);
 
+struct gotsys_css {
+	char path[PATH_MAX];
+	char repo_name[PATH_MAX];
+	char branch_name[MAX_BRANCH_NAME];
+};
+
+struct gotsys_logo {
+	char path[PATH_MAX];
+	char repo_name[PATH_MAX];
+	char branch_name[MAX_BRANCH_NAME];
+	char url[GOTWEBD_MAXTEXT];
+};
+
 struct gotsys_webserver {
 	STAILQ_ENTRY(gotsys_webserver) entry;
 
@@ -116,9 +129,8 @@ struct gotsys_webserver {
 	struct gotsys_access_rule_list access_rules;
 	int hide_repositories;
 
-	char css[PATH_MAX];
-	char logo[PATH_MAX];
-	char logo_url[GOTWEBD_MAXTEXT];
+	struct gotsys_css css;
+	struct gotsys_logo logo;
 	char site_owner[GOTWEBD_MAXNAME];
 	char repos_url_path[MAX_DOCUMENT_URI];
 

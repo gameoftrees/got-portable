@@ -1701,27 +1701,57 @@ gotsys_imsg_recv_web_server(struct gotsys_webserver *new, struct imsg *imsg)
 		    "bad web server authentication setting");
 	}
 
-	if (srv.css[nitems(srv.css) - 1] != '\0' ||
-	    srv.logo[nitems(srv.logo) - 1] != '\0'||
-	    srv.logo_url[nitems(srv.logo_url) - 1] != '\0'||
+	if (srv.css.path[nitems(srv.css.path) - 1] != '\0' ||
+	    srv.css.repo_name[nitems(srv.css.repo_name) - 1] != '\0' ||
+	    srv.css.branch_name[nitems(srv.css.branch_name) - 1] != '\0' ||
+	    srv.logo.path[nitems(srv.logo.path) - 1] != '\0'||
+	    srv.logo.repo_name[nitems(srv.logo.repo_name) - 1] != '\0'||
+	    srv.logo.branch_name[nitems(srv.logo.branch_name) - 1] != '\0'||
+	    srv.logo.url[nitems(srv.logo.url) - 1] != '\0'||
 	    srv.site_owner[nitems(srv.site_owner) - 1] != '\0' ||
 	    srv.repos_url_path[nitems(srv.repos_url_path) - 1] != '\0')
 		return got_error(GOT_ERR_PRIVSEP_LEN);
 
-	if (srv.css[0] != '\0') {
-		err = gotsys_conf_validate_path(srv.css);
+	if (srv.css.path[0] != '\0') {
+		err = gotsys_conf_validate_path(srv.css.path);
 		if (err)
 			return err;
 	}
 
-	if (srv.logo[0] != '\0') {
-		err = gotsys_conf_validate_path(srv.logo);
+	if (srv.css.repo_name[0] != '\0') {
+		err = gotsys_conf_validate_repo_name(srv.css.repo_name);
 		if (err)
 			return err;
 	}
 
-	if (srv.logo_url[0] != '\0') {
-		err = gotsys_conf_validate_url(srv.logo_url);
+	if (srv.css.branch_name[0] != '\0') {
+		if (!got_ref_name_is_valid(srv.css.branch_name)) {
+			return got_error_path(srv.css.branch_name,
+			    GOT_ERR_BAD_REF_NAME);
+		}
+	}
+
+	if (srv.logo.path[0] != '\0') {
+		err = gotsys_conf_validate_path(srv.logo.path);
+		if (err)
+			return err;
+	}
+
+	if (srv.logo.repo_name[0] != '\0') {
+		err = gotsys_conf_validate_repo_name(srv.logo.repo_name);
+		if (err)
+			return err;
+	}
+
+	if (srv.logo.branch_name[0] != '\0') {
+		if (!got_ref_name_is_valid(srv.logo.branch_name)) {
+			return got_error_path(srv.logo.branch_name,
+			    GOT_ERR_BAD_REF_NAME);
+		}
+	}
+
+	if (srv.logo.url[0] != '\0') {
+		err = gotsys_conf_validate_url(srv.logo.url);
 		if (err)
 			return err;
 	}

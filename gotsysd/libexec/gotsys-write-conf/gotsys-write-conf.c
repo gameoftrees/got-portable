@@ -1338,6 +1338,129 @@ write_website(int *login_hint_user_access, int fd, const char *path,
 }
 
 static const struct got_error *
+write_custom_css(struct gotsys_css *css,  int fd, const char *path)
+{
+	struct gotsys_repo *repo;
+	char repo_path[PATH_MAX];
+	int ret;
+
+	if (css->repo_name[0] == '\0')
+		return NULL;
+	
+	repo = gotsys_find_repo_by_name(css->repo_name, &gotsysconf.repos);
+	if (repo == NULL)
+		return NULL;
+	
+	/* TODO: Honour repository path set in gotsysd.conf. */
+	ret = snprintf(repo_path, sizeof(repo_path),
+	    "%s/%s", GOTSYSD_REPOSITORIES_PATH, repo->name);
+	if (ret == -1)
+		return got_error_from_errno("snprintf");
+	if ((size_t)ret >= sizeof(repo_path)) {
+		return got_error_msg(GOT_ERR_NO_SPACE,
+		    "repository path too long");
+	}
+
+	ret = dprintf(fd, "\tcustom_css repository \"%s\"\n", repo_path);
+	if (ret == -1)
+		return got_error_from_errno2("dprintf", path);
+
+	if (ret != 25 + strlen(repo_path) + 1)
+		return got_error_fmt(GOT_ERR_IO, "short write to %s", path);
+
+	if (css->branch_name[0] != '\0') {
+		ret = dprintf(fd, "\tcustom_css branch \"%s\"\n",
+		    css->branch_name);
+		if (ret == -1)
+			return got_error_from_errno2("dprintf", path);
+
+		if (ret != 21 + strlen(css->branch_name) + 1) {
+			return got_error_fmt(GOT_ERR_IO,
+			    "short write to %s", path);
+		}
+	}
+
+	if (css->path[0] != '\0') {
+		ret = dprintf(fd, "\tcustom_css \"%s\"\n", css->path);
+		if (ret == -1)
+			return got_error_from_errno2("dprintf", path);
+
+		if (ret != 14 + strlen(css->path) + 1) {
+			return got_error_fmt(GOT_ERR_IO,
+			    "short write to %s", path);
+		}
+	}
+
+	return NULL;
+}
+
+static const struct got_error *
+write_custom_logo(struct gotsys_logo *logo,  int fd, const char *path)
+{
+	struct gotsys_repo *repo;
+	char repo_path[PATH_MAX];
+	int ret;
+
+	if (logo->repo_name[0] == '\0')
+		return NULL;
+	
+	repo = gotsys_find_repo_by_name(logo->repo_name, &gotsysconf.repos);
+	if (repo == NULL)
+		return NULL;
+	
+	/* TODO: Honour repository path set in gotsysd.conf. */
+	ret = snprintf(repo_path, sizeof(repo_path),
+	    "%s/%s", GOTSYSD_REPOSITORIES_PATH, repo->name);
+	if (ret == -1)
+		return got_error_from_errno("snprintf");
+	if ((size_t)ret >= sizeof(repo_path)) {
+		return got_error_msg(GOT_ERR_NO_SPACE,
+		    "repository path too long");
+	}
+
+	ret = dprintf(fd, "\tlogo repository \"%s\"\n", repo_path);
+	if (ret == -1)
+		return got_error_from_errno2("dprintf", path);
+	if (ret != 19 + strlen(repo_path) + 1)
+		return got_error_fmt(GOT_ERR_IO, "short write to %s", path);
+
+	if (logo->branch_name[0] != '\0') {
+		ret = dprintf(fd, "\tlogo branch \"%s\"\n",
+		    logo->branch_name);
+		if (ret == -1)
+			return got_error_from_errno2("dprintf", path);
+
+		if (ret != 15 + strlen(logo->branch_name) + 1) {
+			return got_error_fmt(GOT_ERR_IO,
+			    "short write to %s", path);
+		}
+	}
+
+	if (logo->path[0] != '\0') {
+		ret = dprintf(fd, "\tlogo \"%s\"\n", logo->path);
+		if (ret == -1)
+			return got_error_from_errno2("dprintf", path);
+
+		if (ret != 8 + strlen(logo->path) + 1) {
+			return got_error_fmt(GOT_ERR_IO,
+			    "short write to %s", path);
+		}
+	}
+
+	if (logo->url[0] != '\0') {
+		ret = dprintf(fd, "\tlogo_url \"%s\"\n", logo->url);
+		if (ret == -1)
+			return got_error_from_errno2("dprintf", path);
+
+		if (ret != 12 + strlen(logo->url) + 1) {
+			return got_error_fmt(GOT_ERR_IO,
+			    "short write to %s", path);
+		}
+	}
+	return NULL;
+}
+
+static const struct got_error *
 write_gotwebd_conf(void)
 {
 	const struct got_error *err = NULL;
@@ -1639,7 +1762,13 @@ write_gotwebd_conf(void)
 			if (err)
 				return err;
 
-			/* TODO: css, logo, logo URL */
+			err = write_custom_css(&srv->css, fd, path);
+			if (err)
+				return err;
+
+			err = write_custom_logo(&srv->logo, fd, path);
+			if (err)
+				return err;
 
 			if (srv->site_owner[0] != '\0') {
 				ret = dprintf(fd, "\tsite_owner \"%s\"\n",

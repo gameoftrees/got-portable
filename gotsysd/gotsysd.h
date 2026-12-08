@@ -146,6 +146,8 @@ TAILQ_HEAD(gotsysd_web_addresslist, gotsysd_web_address);
 #define MAX_SERVER_NAME		 255
 #endif
 
+#define MAX_BRANCH_NAME		 255
+
 struct gotsysd_web_server {
 	STAILQ_ENTRY(gotsysd_web_server) entry;
 

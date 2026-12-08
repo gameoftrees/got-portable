@@ -1059,70 +1059,95 @@ webopts1	: DISABLE AUTHENTICATION {
 		| HIDE REPOSITORIES boolean {
 			new_webserver->hide_repositories = $3;
 		}
-		| STYLESHEET STRING {
+		| CSS REPOSITORY STRING {
 			const struct got_error *err;
 			size_t n;
 
-			err = gotsys_conf_validate_path($2);
+			err = gotsys_conf_validate_repo_name($3);
 			if (err) {
-				yyerror("stylesheet path %s: %s", $2, err->msg);
-				free($2);
-				YYERROR;
-			}
-
-			n = strlcpy(new_webserver->css, $2,
-			    sizeof(new_webserver->css));
-			if (n >= sizeof(new_webserver->css)) {
-				yyerror("stylesheet path too long, "
-				    "exceeds %zd bytes",
-				    sizeof(new_webserver->css) - 1);
-				free($2);
-				YYERROR;
-			}
-			free($2);
-		}
-		| LOGO STRING {
-			const struct got_error *err;
-			size_t n;
-
-			err = gotsys_conf_validate_path($2);
-			if (err) {
-				yyerror("logo path %s: %s", $2, err->msg);
-				free($2);
-				YYERROR;
-			}
-
-			n = strlcpy(new_webserver->logo, $2,
-			    sizeof(new_webserver->logo));
-			if (n >= sizeof(new_webserver->logo)) {
-				yyerror("logo path too long, exceeds %zd bytes",
-				    sizeof(new_webserver->logo) - 1);
-				free($2);
-				YYERROR;
-			}
-			free($2);
-		}
-		| LOGO URL STRING {
-			const struct got_error *err;
-			size_t n;
-
-			err = gotsys_conf_validate_url($3);
-			if (err) {
-				yyerror("logo url %s: %s", $3, err->msg);
+				yyerror("css repository %s: %s", $3, err->msg);
 				free($3);
 				YYERROR;
 			}
 
-			n = strlcpy(new_webserver->logo_url, $3,
-			    sizeof(new_webserver->logo_url));
-			if (n >= sizeof(new_webserver->logo_url)) {
-				yyerror("logo URL too long, "
-				    "exceeds %zd bytes: %s",
-				    sizeof(new_webserver->logo_url) -1, $3);
+			n = strlcpy(new_webserver->css.repo_name, $3,
+			    sizeof(new_webserver->css.repo_name));
+			if (n >= sizeof(new_webserver->css.repo_name)) {
+				yyerror("css repository name too long, "
+				    "exceeds %zd bytes",
+				    sizeof(new_webserver->css.repo_name) - 1);
 				free($3);
 				YYERROR;
 			}
 			free($3);
+		}
+		| CSS REPOSITORY STRING {
+			const struct got_error *err;
+			size_t n;
+
+			err = gotsys_conf_validate_repo_name($3);
+			if (err) {
+				yyerror("css repository %s: %s", $3, err->msg);
+				free($3);
+				YYERROR;
+			}
+
+			n = strlcpy(new_webserver->css.repo_name, $3,
+			    sizeof(new_webserver->css.repo_name));
+			if (n >= sizeof(new_webserver->css.repo_name)) {
+				yyerror("css repository name too long, "
+				    "exceeds %zd bytes",
+				    sizeof(new_webserver->css.repo_name) - 1);
+				free($3);
+				YYERROR;
+			}
+			free($3);
+		} '{' optnl cssopts2 '}' {
+		}
+		| LOGO REPOSITORY STRING {
+			const struct got_error *err;
+			size_t n;
+
+			err = gotsys_conf_validate_repo_name($3);
+			if (err) {
+				yyerror("logo repository %s: %s", $3, err->msg);
+				free($3);
+				YYERROR;
+			}
+
+			n = strlcpy(new_webserver->logo.repo_name, $3,
+			    sizeof(new_webserver->logo.repo_name));
+			if (n >= sizeof(new_webserver->logo.repo_name)) {
+				yyerror("logo repository name too long, "
+				    "exceeds %zd bytes",
+				    sizeof(new_webserver->logo.repo_name) - 1);
+				free($3);
+				YYERROR;
+			}
+			free($3);
+		}
+		| LOGO REPOSITORY STRING {
+			const struct got_error *err;
+			size_t n;
+
+			err = gotsys_conf_validate_repo_name($3);
+			if (err) {
+				yyerror("logo repository %s: %s", $3, err->msg);
+				free($3);
+				YYERROR;
+			}
+
+			n = strlcpy(new_webserver->logo.repo_name, $3,
+			    sizeof(new_webserver->logo.repo_name));
+			if (n >= sizeof(new_webserver->logo.repo_name)) {
+				yyerror("logo repository name too long, "
+				    "exceeds %zd bytes",
+				    sizeof(new_webserver->logo.repo_name) - 1);
+				free($3);
+				YYERROR;
+			}
+			free($3);
+		} '{' optnl logoopts2 '}' {
 		}
 		| SITE OWNER STRING {
 			const struct got_error *err;
@@ -1214,6 +1239,116 @@ webopts1	: DISABLE AUTHENTICATION {
 webopts2	: webopts2 webopts1 nl
 		| webopts1 optnl
 		;
+
+cssopts1	: BRANCH STRING {
+			size_t n;
+
+			if (!branch_name_is_valid($2)) {
+				free($2);
+				YYERROR;
+			}
+
+			n = strlcpy(new_webserver->css.branch_name, $2,
+			    sizeof(new_webserver->css.branch_name));
+			if (n >= sizeof(new_webserver->css.branch_name)) {
+				yyerror("css branch name too long, "
+				    "exceeds %zd bytes",
+				    sizeof(new_webserver->css.branch_name) - 1);
+				free($2);
+				YYERROR;
+			}
+			free($2);
+		}
+		| PATH STRING {
+			const struct got_error *err;
+			size_t n;
+
+			err = gotsys_conf_validate_path($2);
+			if (err) {
+				yyerror("css path %s: %s", $2, err->msg);
+				free($2);
+				YYERROR;
+			}
+
+			n = strlcpy(new_webserver->css.path, $2,
+			    sizeof(new_webserver->css.path));
+			if (n >= sizeof(new_webserver->css.path)) {
+				yyerror("css path too long, exceeds %zd bytes",
+				    sizeof(new_webserver->css.path) - 1);
+				free($2);
+				YYERROR;
+			}
+			free($2);
+		}
+
+cssopts2	: cssopts2 cssopts1 nl
+		| cssopts1 optnl
+		;
+
+logoopts1	: BRANCH STRING {
+			size_t n;
+
+			if (!branch_name_is_valid($2)) {
+				free($2);
+				YYERROR;
+			}
+
+			n = strlcpy(new_webserver->logo.branch_name, $2,
+			    sizeof(new_webserver->logo.branch_name));
+			if (n >= sizeof(new_webserver->logo.branch_name)) {
+				yyerror("logo branch name too long, "
+				    "exceeds %zd bytes",
+				    sizeof(new_webserver->logo.branch_name) - 1);
+				free($2);
+				YYERROR;
+			}
+			free($2);
+		}
+		| PATH STRING {
+			const struct got_error *err;
+			size_t n;
+
+			err = gotsys_conf_validate_path($2);
+			if (err) {
+				yyerror("logo path %s: %s", $2, err->msg);
+				free($2);
+				YYERROR;
+			}
+
+			n = strlcpy(new_webserver->logo.path, $2,
+			    sizeof(new_webserver->logo.path));
+			if (n >= sizeof(new_webserver->logo.path)) {
+				yyerror("logo path too long, exceeds %zd bytes",
+				    sizeof(new_webserver->logo.path) - 1);
+				free($2);
+				YYERROR;
+			}
+			free($2);
+		}
+		| URL STRING {
+			const struct got_error *err;
+			size_t n;
+
+			err = gotsys_conf_validate_url($2);
+			if (err) {
+				yyerror("logo URL %s: %s", $2, err->msg);
+				free($2);
+				YYERROR;
+			}
+
+			n = strlcpy(new_webserver->logo.url, $2,
+			    sizeof(new_webserver->logo.url));
+			if (n >= sizeof(new_webserver->logo.url)) {
+				yyerror("logo URL too long, exceeds %zd bytes",
+				    sizeof(new_webserver->logo.url) - 1);
+				free($2);
+				YYERROR;
+			}
+			free($2);
+		}
+
+logoopts2	: logoopts2 logoopts1 nl
+		| logoopts1 optnl
 
 mediaopts_l	: mediaopts_l mediaoptsl nl
 		| mediaoptsl nl
@@ -1360,6 +1495,7 @@ lookup(char *s)
 		{ "blobsize",			BLOBSIZE },
 		{ "branch",			BRANCH },
 		{ "commitsize",			COMMITSIZE },
+		{ "css",			CSS },
 		{ "deny",			DENY },
 		{ "description",		DESCRIPTION },
 		{ "disable",			DISABLE },
@@ -1754,6 +1890,28 @@ gotsys_conf_parse(const char *filename, struct gotsys_conf *pgotsysconf,
 		struct gotsys_webrepo *webrepo;
 		struct gotsys_repo *repo;
 		struct got_pathlist_entry *pe;
+
+		if (srv->css.repo_name[0] != '\0') {
+			repo = gotsys_find_repo_by_name(srv->css.repo_name,
+			    &gotsysconf->repos);
+			if (repo == NULL) {
+				return got_error_fmt(GOT_ERR_PARSE_CONFIG,
+				    "unknown CSS repository '%s' used for "
+				    "server '%s'", srv->css.repo_name,
+				    srv->server_name);
+			}
+		}
+	
+		if (srv->logo.repo_name[0] != '\0') {
+			repo = gotsys_find_repo_by_name(srv->logo.repo_name,
+			    &gotsysconf->repos);
+			if (repo == NULL) {
+				return got_error_fmt(GOT_ERR_PARSE_CONFIG,
+				    "unknown logo repository '%s' used for "
+				    "server '%s'", srv->logo.repo_name,
+				    srv->server_name);
+			}
+		}
 
 		STAILQ_FOREACH(webrepo, &srv->repos, entry) {
 			if (webrepo->auth_config == GOTSYS_AUTH_UNSET &&

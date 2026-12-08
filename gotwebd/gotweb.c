@@ -262,7 +262,7 @@ const struct got_error *
 gotweb_serve_htdocs(struct request *c, const char *request_path)
 {
 	const struct got_error *error = NULL;
-	struct server *srv = c->srv;;
+	struct server *srv = c->srv;
 	struct media_type *m;
 	char *ondisk_path = NULL;
 	int n, fd = -1;
@@ -625,7 +625,7 @@ gotweb_route_request(int *is_repository_request, struct website **site,
 {
 	const struct got_error *error = NULL;
 	struct gotwebd_fcgi_params *p = &c->fcgi_params;
-	struct server *srv = c->srv;;
+	struct server *srv = c->srv;
 	char *child_path = NULL;
 
 	*is_repository_request = 0;
@@ -723,11 +723,134 @@ done:
 	return error;
 }
 
+static int
+gotweb_serve_file_from_repo(struct request *c, const char *repo_path,
+   const char *branch_name, const char *in_repo_path)
+{
+	const struct got_error *error = NULL;
+	struct got_repository *repo = NULL;
+	char *refname = NULL;
+	struct got_reference *ref = NULL;
+	struct got_object_id *id = NULL, *obj_id = NULL;
+	struct got_commit_object *commit = NULL;
+	char *basename = NULL;
+	int response_code = 404;
+	int obj_type;
+
+	if (branch_name[0] != 0) {
+		const char *branch = branch_name;
+
+		if (strncmp("refs/heads/", branch, 11) != 0) {
+			if (asprintf(&refname, "refs/heads/%s", branch) == -1) {
+				response_code = 500;
+				error = got_error_from_errno("asprintf");
+				goto done;
+			}
+		} else {
+			refname = strdup(branch);
+			if (refname == NULL) {
+				response_code = 500;
+				error = got_error_from_errno("strdup");
+				goto done;
+			}
+		}
+	} else {
+		refname = strdup(GOT_REF_HEAD);
+		if (refname == NULL) {
+			response_code = 500;
+			error = got_error_from_errno("strdup");
+			goto done;
+		}
+	}
+
+	error = got_repo_open(&repo, repo_path, NULL,
+	    gotwebd_env->pack_fds);
+	if (error) {
+		log_warnx("%s: could not open repository %s: %s", __func__,
+		    repo_path, error->msg);
+		goto done;
+	}
+	
+	error = got_ref_open(&ref, repo, refname, 0);
+	if (error) {
+		log_warnx("%s: could not open reference %s: %s", __func__,
+		    refname, error->msg);
+		goto done;
+	}
+
+	error = got_ref_resolve(&id, repo, ref);
+	if (error) {
+		log_warnx("%s: could not resolve reference %s: %s", __func__,
+		    refname, error->msg);
+		goto done;
+	}
+
+	error = got_object_open_as_commit(&commit, repo, id);
+	if (error) {
+		log_warnx("%s: could not open commit for %s: %s", __func__,
+		    refname, error->msg);
+		goto done;
+	}
+
+	error = got_object_id_by_path(&obj_id, repo, commit, in_repo_path);
+	if (error) {
+		log_warnx("%s: could find %s in repository %s on branch %s: %s",
+		    __func__, in_repo_path, repo_path, refname, error->msg);
+		goto done;
+	}
+
+	error = got_object_get_type(&obj_type, repo, obj_id);
+	if (error)
+		goto done;
+
+	if (obj_type != GOT_OBJ_TYPE_BLOB) {
+		log_warnx("%s: %s in repository %s on branch %s is not a blob",
+		    __func__, in_repo_path, repo_path, refname);
+		error = got_error(GOT_ERR_NOT_FOUND);
+		goto done;
+	}
+
+	error = got_path_basename(&basename, in_repo_path);
+	if (error) {
+		response_code = 500;
+		goto done;
+	}
+
+	error = serve_blob(&response_code, c, repo, obj_id, basename);
+done:
+	if (repo)
+		got_repo_close(repo);
+	free(refname);
+	free(basename);
+	free(id);
+	free(obj_id);
+	if (ref)
+		got_ref_close(ref);
+	if (commit)
+		got_object_commit_close(commit);
+	if (error) {
+		if (response_code == 404)
+			c->t->error = got_error(GOT_ERR_NOT_FOUND);
+		else {
+			c->t->error = error;
+			log_warnx("%s: %s", __func__, error->msg);
+		}
+
+		if (gotweb_reply(c, response_code, "text/html", NULL) == -1)
+			return -1;
+		return gotweb_render_page(c->tp, gotweb_render_error);
+	}
+
+	return 0;
+}
+
 int
 gotweb_process_request(struct request *c)
 {
 	const struct got_error *error = NULL;
-	struct server *srv = c->srv;;
+	struct server *srv = c->srv;
+	struct custom_css *css = &srv->custom_css;
+	struct gotweb_logo *logo = &srv->logo;
 	struct website *site;
 	struct querystring *qs = NULL;
 	struct repo_dir *repo_dir = NULL;
@@ -751,6 +874,25 @@ gotweb_process_request(struct request *c)
 		goto err;
 
 	if (is_repository_request && !got_path_is_root_dir(request_path)) {
+		if (css->repo_path[0] != '\0' &&
+		    got_path_cmp(css->path, request_path, strlen(css->path),
+		        strlen(request_path)) == 0) {
+			r = gotweb_serve_file_from_repo(c,
+			    css->repo_path, css->branch_name, css->path);
+			free(request_path);
+			return r;
+		}
+
+		if (logo->repo_path[0] != '\0' &&
+		    got_path_cmp(logo->path, request_path, strlen(logo->path),
+		        strlen(request_path)) == 0) {
+			r = gotweb_serve_file_from_repo(c,
+			    logo->repo_path, logo->branch_name, logo->path);
+			free(request_path);
+			return r;
+		}
+
+
 		error = gotweb_serve_htdocs(c, request_path);
 		if (error)
 			goto err;

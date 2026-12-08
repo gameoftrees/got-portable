@@ -791,6 +791,82 @@ should be obtained from the server administrator.
 .Pp
 Parameters for the web server must be given in curly braces and are as follows:
 .Bl -tag -width Ds
+.It Ic css repository Ar name Oo Bro .. Brc Oc
+Load a custom Cascading Style Sheet (CSS) from Git repository
+.Ar name
+to style the pages rendered by
+.Xr gotwebd 8 .
+If this option is not specified then the default style sheet will be used.
+The given
+.Ar name
+must match a Git repository declared in the
+.Sx REPOSITORY CONFIGURATION
+section of
+.Nm .
+.Pp
+Additional parameters may optionally be given in curly braces:
+.Bl -tag -width Ds
+.It Ic path Ar path
+Set the path inside of the Git repository where a file which contains
+custom CSS can be found.
+If this option is not specified then the file
+.Sq gotweb.css
+will be looked up at the root of the repository's tree.
+.It Ic branch Ar name
+Look up the CSS file
+.Ar path
+on the specified branch in the Git repository.
+By default, the branch resolved via the repository's HEAD reference is used.
+.Pp
+If the
+.Ar name
+does not begin with
+.Dq refs/heads
+then the
+.Ar name
+is searched in the
+.Dq refs/heads
+reference namespace.
+.El
+.It Ic logo repository Ar name Oo Bro .. Brc Oc
+Load a custom logo image from Git repository
+.Ar name
+for display above the pages rendered by
+.Xr gotwebd 8 .
+If this option is not specified then the default logo will be used.
+The given
+.Ar name
+must match a Git repository declared in the
+.Sx REPOSITORY CONFIGURATION
+section of
+.Nm .
+.Pp
+Additional parameters may optionally be given in curly braces:
+.Bl -tag -width Ds
+.It Ic path Ar path
+Set the path inside of the Git repository where a file which contains
+the custom logo can be found.
+If this option is not specified then the file
+.Sq got.png
+will be looked up at the root of the repository's tree.
+.It Ic branch Ar name
+Look up the logo file
+.Ar path
+on the specified branch in the Git repository.
+By default, the branch resolved via the repository's HEAD reference is used.
+.Pp
+If the
+.Ar name
+does not begin with
+.Dq refs/heads
+then the
+.Ar name
+is searched in the
+.Dq refs/heads
+reference namespace.
+.It Ic url Ar url
+Set the URL which the browser will visit when clicking on the logo.
+.El
 .It Ic disable authentication
 Disable authentication, allowing any browser to view any web sites and
 any repository not hidden via the

@@ -31,8 +31,13 @@ GOTWEBD_TEST_USER=${USER}
 
 GOTWEBD_TEST_USER_HOME!=getent passwd ${GOTWEBD_TEST_USER} | cut -d: -f6
 
+.if "${GOT_RELEASE}" == "Yes"
 PREFIX ?= /usr/local
 BINDIR ?= ${PREFIX}/sbin
+.else
+PREFIX ?= ${GOTWEBD_TEST_USER_HOME}
+BINDIR ?= ${PREFIX}/bin
+.endif
 
 GOTWEBD_START_CMD?=${BINDIR}/gotwebd -vvf ${GOTWEBD_TEST_CONF}
 GOTWEBD_STOP_CMD?=pkill -TERM -fx '${GOTWEBD_START_CMD}'
