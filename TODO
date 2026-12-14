@@ -37,8 +37,6 @@ got:
 - 'got send' should support the equivalent to 'got fetch -R', allowing
   arbitrary references to be sent
 - add a dry-run mode to 'got update', e.g. as 'got update -n'
-- make commands which do not modify the work tree run fine if the work tree
-  stored on a read-only filesystem; currently fails when opening .got/lock
 - add support for TLS certificate pinning for clone/fetch via HTTPS
 
 tog:
