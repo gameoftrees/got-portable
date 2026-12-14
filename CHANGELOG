@@ -6,6 +6,10 @@ other than OpenBSD.
 
 All changes are on top of the versioned changes listed in CHANGES.
 
+# got-portable 0.132 (2026-12-14)
+
+  No -portable changes.  See GoT's changelog.
+
 # got-portable 0.131 (2026-11-16)
 
 * Fix gotd privilege dropping and chroot handling on portable systems.
