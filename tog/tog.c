@@ -134,6 +134,7 @@ enum tog_view_mode {
 #define TOG_EOF_STRING	"(END)"
 
 int tog_show_merged_commits = 0;
+int tog_show_committer = 1;
 
 struct commit_queue_entry {
 	TAILQ_ENTRY(commit_queue_entry) entry;
@@ -453,7 +454,6 @@ struct tog_log_view_state {
 	struct commit_queue_entry *matched_entry;
 	struct commit_queue_entry *search_entry;
 	struct tog_colors colors;
-	int use_committer;
 	int limit_view;
 	regex_t limit_regex;
 	struct commit_queue limit_commits;
@@ -2761,7 +2761,7 @@ draw_commit(struct tog_view *view, struct commit_queue_entry *entry,
 			return NULL;
 	}
 
-	if (s->use_committer)
+	if (tog_show_committer)
 		author = strdup(got_object_commit_get_committer(commit));
 	else
 		author = strdup(got_object_commit_get_author(commit));
@@ -3486,7 +3486,7 @@ draw_commits(struct tog_view *view)
 			break;
 		if (entry->worktree_entry != 0)
 			author = strdup(s->thread_args.wctx.wt_author);
-		else if (s->use_committer)
+		else if (tog_show_committer)
 			author = strdup(got_object_commit_get_committer(c));
 		else
 			author = strdup(got_object_commit_get_author(c));
@@ -4553,7 +4553,6 @@ open_log_view(struct tog_view *view, struct got_object_id *start_id,
 		err = got_error_from_errno("got_object_id_dup");
 		goto done;
 	}
-	s->use_committer = 1;
 
 	STAILQ_INIT(&s->colors);
 	if (has_colors() && getenv("TOG_COLORS") != NULL) {
@@ -4972,8 +4971,8 @@ input_log_view(struct tog_view **new_view, struct tog_view *view, int ch)
 		err = log_move_cursor_down(view, 0);
 		break;
 	case '@':
-		s->use_committer = !s->use_committer;
-		view->action = s->use_committer ?
+		tog_show_committer = !tog_show_committer;
+		view->action = tog_show_committer ?
 		    "show committer" : "show commit author";
 		break;
 	case 'G':
@@ -11748,6 +11747,7 @@ main(int argc, char *argv[])
 	}
 
 	tog_show_merged_commits = getenv("TOG_SHOW_MERGED_COMMITS") ? 1 : 0;
+	tog_show_committer = getenv("TOG_SHOW_AUTHOR") ? 0 : 1;
 
 	tog_base_commit.idx = -1;
 	tog_base_commit.marker = GOT_WORKTREE_STATE_UNKNOWN;
