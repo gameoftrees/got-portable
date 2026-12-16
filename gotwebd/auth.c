@@ -241,7 +241,8 @@ render_error(struct request *c, const struct got_error *error)
 
 	c->t->error = error;
 
-	if (error->code == GOT_ERR_NOT_FOUND)
+	if (error->code == GOT_ERR_NOT_FOUND ||
+	    error->code == GOT_ERR_LOGIN_HINT)
 		status = 404;
 	else if (error->code == GOT_ERR_LOGIN_FAILED)
 		status = 401;
