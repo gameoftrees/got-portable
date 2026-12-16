@@ -991,6 +991,15 @@ are
 and
 .Dq myers .
 If unset, the Patience diff algorithm will be used by default.
+.It Ev TOG_SHOW_MERGED_COMMITS
+If this variable to set to any value then the log view will display
+merged commits by default, as if the
+.Fl b
+option was passed to
+.Cm tog log .
+The
+.Cm B
+key toggles display of merged commits in the log view on or off.
 .It Ev TOG_VIEW_SPLIT_MODE
 Determines the default layout of split-screen views.
 If set to
