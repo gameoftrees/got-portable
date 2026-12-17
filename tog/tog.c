@@ -136,6 +136,9 @@ enum tog_view_mode {
 
 #define TOG_EOF_STRING	"(END)"
 
+int tog_show_merged_commits = 0;
+int tog_show_committer = 1;
+
 struct commit_queue_entry {
 	TAILQ_ENTRY(commit_queue_entry) entry;
 	struct got_object_id *id;
@@ -446,7 +449,6 @@ struct tog_log_view_state {
 	int selected;
 	char *in_repo_path;
 	char *head_ref_name;
-	int log_branches;
 	struct got_repository *repo;
 	struct got_object_id *start_id;
 	sig_atomic_t quit;
@@ -455,7 +457,6 @@ struct tog_log_view_state {
 	struct commit_queue_entry *matched_entry;
 	struct commit_queue_entry *search_entry;
 	struct tog_colors colors;
-	int use_committer;
 	int limit_view;
 	regex_t limit_regex;
 	struct commit_queue limit_commits;
@@ -790,7 +791,7 @@ static const struct got_error *search_next_view_match(struct tog_view *);
 
 static const struct got_error *open_log_view(struct tog_view *,
     struct got_object_id *, struct got_repository *,
-    const char *, const char *, int, struct got_worktree *);
+    const char *, const char *, struct got_worktree *);
 static const struct got_error * show_log_view(struct tog_view *);
 static const struct got_error *input_log_view(struct tog_view **,
     struct tog_view *, int);
@@ -2763,7 +2764,7 @@ draw_commit(struct tog_view *view, struct commit_queue_entry *entry,
 			return NULL;
 	}
 
-	if (s->use_committer)
+	if (tog_show_committer)
 		author = strdup(got_object_commit_get_committer(commit));
 	else
 		author = strdup(got_object_commit_get_author(commit));
@@ -3488,7 +3489,7 @@ draw_commits(struct tog_view *view)
 			break;
 		if (entry->worktree_entry != 0)
 			author = strdup(s->thread_args.wctx.wt_author);
-		else if (s->use_committer)
+		else if (tog_show_committer)
 			author = strdup(got_object_commit_get_committer(c));
 		else
 			author = strdup(got_object_commit_get_author(c));
@@ -4516,8 +4517,7 @@ search_next_log_view(struct tog_view *view)
 static const struct got_error *
 open_log_view(struct tog_view *view, struct got_object_id *start_id,
     struct got_repository *repo, const char *head_ref_name,
-    const char *in_repo_path, int log_branches,
-    struct got_worktree *worktree)
+    const char *in_repo_path, struct got_worktree *worktree)
 {
 	const struct got_error *err = NULL;
 	struct tog_log_view_state *s = &view->state.log;
@@ -4556,8 +4556,6 @@ open_log_view(struct tog_view *view, struct got_object_id *start_id,
 		err = got_error_from_errno("got_object_id_dup");
 		goto done;
 	}
-	s->log_branches = log_branches;
-	s->use_committer = 1;
 
 	STAILQ_INIT(&s->colors);
 	if (has_colors() && getenv("TOG_COLORS") != NULL) {
@@ -4592,7 +4590,7 @@ open_log_view(struct tog_view *view, struct got_object_id *start_id,
 	if (err)
 		goto done;
 	err = got_commit_graph_open(&thread_graph, s->in_repo_path,
-	    !s->log_branches);
+	    !tog_show_merged_commits);
 	if (err)
 		goto done;
 	err = got_commit_graph_bfsort(thread_graph, s->start_id,
@@ -4976,8 +4974,8 @@ input_log_view(struct tog_view **new_view, struct tog_view *view, int ch)
 		err = log_move_cursor_down(view, 0);
 		break;
 	case '@':
-		s->use_committer = !s->use_committer;
-		view->action = s->use_committer ?
+		tog_show_committer = !tog_show_committer;
+		view->action = tog_show_committer ?
 		    "show committer" : "show commit author";
 		break;
 	case 'G':
@@ -5069,7 +5067,7 @@ input_log_view(struct tog_view **new_view, struct tog_view *view, int ch)
 			s->start_id = start_id;
 			s->thread_args.start_id = s->start_id;
 		} else /* 'B' */
-			s->log_branches = !s->log_branches;
+			tog_show_merged_commits = !tog_show_merged_commits;
 
 		cwd = getcwd(NULL, 0);
 		if (cwd) {
@@ -5110,7 +5108,7 @@ input_log_view(struct tog_view **new_view, struct tog_view *view, int ch)
 		if (err)
 			return err;
 		err = got_commit_graph_open(&s->thread_args.graph,
-		    s->in_repo_path, !s->log_branches);
+		    s->in_repo_path, !tog_show_merged_commits);
 		if (err)
 			return err;
 		err = got_commit_graph_bfsort(s->thread_args.graph,
@@ -5305,14 +5303,14 @@ cmd_log(int argc, char *argv[])
 	char *keyword_idstr = NULL, *start_commit = NULL, *label = NULL;
 	struct got_reference *ref = NULL;
 	const char *head_ref_name = NULL;
-	int ch, log_branches = 0;
+	int ch;
 	struct tog_view *view;
 	int *pack_fds = NULL;
 
 	while ((ch = getopt(argc, argv, "bc:r:")) != -1) {
 		switch (ch) {
 		case 'b':
-			log_branches = 1;
+			tog_show_merged_commits = 1;
 			break;
 		case 'c':
 			start_commit = optarg;
@@ -5422,7 +5420,7 @@ cmd_log(int argc, char *argv[])
 	}
 
 	error = open_log_view(view, start_id, repo, head_ref_name,
-	    in_repo_path, log_branches, worktree);
+	    in_repo_path, worktree);
 	if (error)
 		goto done;
 
@@ -8520,7 +8518,7 @@ log_annotated_line(struct tog_view **new_view, int begin_y, int begin_x,
 	if (log_view == NULL)
 		return got_error_from_errno("view_open");
 
-	err = open_log_view(log_view, id, repo, GOT_REF_HEAD, "", 0, NULL);
+	err = open_log_view(log_view, id, repo, GOT_REF_HEAD, "", NULL);
 	if (err)
 		view_close(log_view);
 	else
@@ -9327,7 +9325,7 @@ log_selected_tree_entry(struct tog_view **new_view, int begin_y, int begin_x,
 		return err;
 
 	err = open_log_view(log_view, s->commit_id, s->repo, s->head_ref_name,
-	    path, 0, NULL);
+	    path, NULL);
 	if (err)
 		view_close(log_view);
 	else
@@ -10132,7 +10130,7 @@ log_ref_entry(struct tog_view **new_view, int begin_y, int begin_x,
 	}
 
 	err = open_log_view(log_view, commit_id, repo,
-	    got_ref_get_name(re->ref), "", 0, NULL);
+	    got_ref_get_name(re->ref), "", NULL);
 done:
 	if (err)
 		view_close(log_view);
@@ -11750,6 +11748,9 @@ main(int argc, char *argv[])
 		if (strcasecmp(diff_algo_str, "myers") == 0)
 			tog_diff_algo = GOT_DIFF_ALGORITHM_MYERS;
 	}
+
+	tog_show_merged_commits = getenv("TOG_SHOW_MERGED_COMMITS") ? 1 : 0;
+	tog_show_committer = getenv("TOG_SHOW_AUTHOR") ? 0 : 1;
 
 	tog_base_commit.idx = -1;
 	tog_base_commit.marker = GOT_WORKTREE_STATE_UNKNOWN;

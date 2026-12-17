@@ -88,6 +88,10 @@ static const char *ssh_hostkey_paths[GOTWEBD_NUM_SSHFP];
 #define GOTSYS_SSHFP_MLDSA44_ED25519_PATH "/etc/ssh/ssh_host_mldsa44_ed25519_key.pub"
 #endif
 
+#ifndef GOTSYS_SSHFP_MLDSA87_P384_PATH
+#define GOTSYS_SSHFP_MLDSA87_P384_PATH "/etc/ssh/ssh_host_mldsa87_p384_key.pub"
+#endif
+
 enum writeconf_state {
 	WRITECONF_STATE_EXPECT_GOTWEB_CFG,
 	WRITECONF_STATE_EXPECT_GOTWEB_ADDRS,
@@ -1588,6 +1592,20 @@ write_gotwebd_conf(void)
 		
 	}
 
+	if (ssh_hostkeys[GOTWEBD_SSHFP_MLDSA87_P384][0]) {
+		ret = dprintf(fd, "ssh_hostkey_mldsa87_p384 \"%s\"\n",
+		    ssh_hostkeys[GOTWEBD_SSHFP_MLDSA87_P384]);
+		if (ret == -1)  {
+			return got_error_from_errno2("dprintf", path);
+		}
+		if (ret != 27 +
+		    strlen(ssh_hostkeys[GOTWEBD_SSHFP_MLDSA87_P384]) + 1) {
+			return got_error_fmt(GOT_ERR_IO,
+			    "short write to %s", path);
+		}
+		
+	}
+
 	switch (webcfg.redirect_method) {
 	case GOTSYSD_WEB_REDIRECT_METHOD_PAGE_REFRESH:
 		ret = dprintf(fd, "redirect_method page_refresh\n");
@@ -3075,6 +3093,8 @@ main(int argc, char *argv[])
 	ssh_hostkey_paths[GOTWEBD_SSHFP_RSA] = GOTSYS_SSHFP_RSA_PATH;
 	ssh_hostkey_paths[GOTWEBD_SSHFP_MLDSA44_ED25519] =
 	    GOTSYS_SSHFP_MLDSA44_ED25519_PATH;
+	ssh_hostkey_paths[GOTWEBD_SSHFP_MLDSA87_P384] =
+	    GOTSYS_SSHFP_MLDSA87_P384_PATH;
 
 	for (i = 0; i < nitems(ssh_hostkey_paths); i++) {
 		if (unveil(ssh_hostkey_paths[i], "r") == -1) {
@@ -3099,6 +3119,9 @@ main(int argc, char *argv[])
 	if (err)
 		goto done;
 	err = load_ssh_hostkey(GOTWEBD_SSHFP_MLDSA44_ED25519);
+	if (err)
+		goto done;
+	err = load_ssh_hostkey(GOTWEBD_SSHFP_MLDSA87_P384);
 	if (err)
 		goto done;
 

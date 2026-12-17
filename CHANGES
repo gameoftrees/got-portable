@@ -1,3 +1,13 @@
+* got 0.133; 2026-12-17
+- make gotsys.conf accept mldsa44-ed25519 and mldsa87-p384 keys
+- add support for mldsa44-ed25519 and mslda87-p384 ssh host keys to gotwebd
+- add support for custom CSS loaded from a Git repository to gotwebd
+- add support for a custom logo loaded from a Git repository to gotwebd
+- add support for custom gotwebd CSS and logo to gotsys.conf and gotsysd
+- send back 404 not found rather than 400 bad request for gotwebd's login hint
+- make tog log -b default behaviour more configurable and consistent
+- show author names in tog log by default if TOG_SHOW_AUTHOR is set
+
 * got 0.132; 2026-12-03
 - speed up object enumeration when offloaded to got-read-pack
 - speed up gotadmin cleanup object enumeration
