@@ -144,7 +144,6 @@
 /gotwebctl/gotwebctl.c
 /gotwebd
 /gotwebd/Makefile
-/gotwebd/Makefile.inc
 /gotwebd/auth.c
 /gotwebd/config.c
 /gotwebd/fcgi.c
