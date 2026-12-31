@@ -1199,7 +1199,7 @@ start_listener(char *argv0, const char *confpath, int daemonize, int verbosity)
 static int
 unix_socket_listen(const char *unix_socket_path, uid_t uid, gid_t gid)
 {
-	struct sockaddr_un sun;
+	struct sockaddr_un s_un;
 	int fd = -1;
 	mode_t old_umask, mode;
 
@@ -1209,9 +1209,9 @@ unix_socket_listen(const char *unix_socket_path, uid_t uid, gid_t gid)
 		return -1;
 	}
 
-	sun.sun_family = AF_UNIX;
-	if (strlcpy(sun.sun_path, unix_socket_path,
-	    sizeof(sun.sun_path)) >= sizeof(sun.sun_path)) {
+	s_un.sun_family = AF_UNIX;
+	if (strlcpy(s_un.sun_path, unix_socket_path,
+	    sizeof(s_un.sun_path)) >= sizeof(s_un.sun_path)) {
 		log_warnx("%s: name too long", unix_socket_path);
 		close(fd);
 		return -1;
@@ -1228,7 +1228,7 @@ unix_socket_listen(const char *unix_socket_path, uid_t uid, gid_t gid)
 	old_umask = umask(S_IXUSR|S_IXGRP|S_IWOTH|S_IROTH|S_IXOTH);
 	mode = S_IRUSR|S_IWUSR|S_IRGRP|S_IWGRP|S_IROTH|S_IWOTH;
 
-	if (bind(fd, (struct sockaddr *)&sun, sizeof(sun)) == -1) {
+	if (bind(fd, (struct sockaddr *)&s_un, sizeof(s_un)) == -1) {
 		log_warn("bind: %s", unix_socket_path);
 		close(fd);
 		umask(old_umask);

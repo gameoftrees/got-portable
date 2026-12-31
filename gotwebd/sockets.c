@@ -297,13 +297,13 @@ sockets_conf_new_socket(int id, struct address *a)
 	sock->conf.af_type = a->ss.ss_family;
 
 	if (a->ss.ss_family == AF_UNIX) {
-		struct sockaddr_un *sun;
+		struct sockaddr_un *s_un;
 
-		sun = (struct sockaddr_un *)&a->ss;
-		if (strlcpy(sock->conf.unix_socket_name, sun->sun_path,
+		s_un = (struct sockaddr_un *)&a->ss;
+		if (strlcpy(sock->conf.unix_socket_name, s_un->sun_path,
 		    sizeof(sock->conf.unix_socket_name)) >=
 		    sizeof(sock->conf.unix_socket_name))
-			fatalx("unix socket path too long: %s", sun->sun_path);
+			fatalx("unix socket path too long: %s", s_un->sun_path);
 	}
 
 	sock->conf.fcgi_socket_port = a->port;

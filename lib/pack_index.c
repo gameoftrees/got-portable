@@ -450,7 +450,7 @@ done:
 static int
 find_object_idx(struct got_packidx *packidx, uint8_t *hash)
 {
-	u_int8_t id0 = hash[0];
+	uint8_t id0 = hash[0];
 	uint32_t nindexed = be32toh(packidx->hdr.fanout_table[0xff]);
 	int left = 0, right = nindexed - 1;
 	int cmp = 0, i = 0;

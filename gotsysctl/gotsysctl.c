@@ -210,17 +210,17 @@ static int
 connect_gotsysd(const char *socket_path)
 {
 	int gotsysd_sock = -1;
-	struct sockaddr_un sun;
+	struct sockaddr_un s_un;
 
 	if ((gotsysd_sock = socket(AF_UNIX, SOCK_STREAM, 0)) == -1)
 		err(1, "socket");
 
-	memset(&sun, 0, sizeof(sun));
-	sun.sun_family = AF_UNIX;
-	if (strlcpy(sun.sun_path, socket_path, sizeof(sun.sun_path)) >=
-	    sizeof(sun.sun_path))
+	memset(&s_un, 0, sizeof(s_un));
+	s_un.sun_family = AF_UNIX;
+	if (strlcpy(s_un.sun_path, socket_path, sizeof(s_un.sun_path)) >=
+	    sizeof(s_un.sun_path))
 		errx(1, "gotsysd socket path too long");
-	if (connect(gotsysd_sock, (struct sockaddr *)&sun, sizeof(sun)) == -1)
+	if (connect(gotsysd_sock, (struct sockaddr *)&s_un, sizeof(s_un)) == -1)
 		err(1, "connect: %s", socket_path);
 
 	return gotsysd_sock;

@@ -344,23 +344,23 @@ fcgi(const char *sock, const char *meth, const char *qs)
 	struct fcgi_record_header	*h;
 	struct fcgi_begin_request_body	*begin;
 	struct fcgi_data		 fcgi;
-	struct sockaddr_un		 sun;
+	struct sockaddr_un		 s_un;
 	int				 fd = -1;
 
 	if ((fd = socket(AF_UNIX, SOCK_STREAM | SOCK_NONBLOCK, 0)) == -1)
 		return got_error_from_errno("socket");
 
-	memset(&sun, 0, sizeof(sun));
-	sun.sun_family = AF_UNIX;
+	memset(&s_un, 0, sizeof(s_un));
+	s_un.sun_family = AF_UNIX;
 
-	if (strlcpy(sun.sun_path, sock, sizeof(sun.sun_path))
-	    >= sizeof(sun.sun_path)) {
+	if (strlcpy(s_un.sun_path, sock, sizeof(s_un.sun_path))
+	    >= sizeof(s_un.sun_path)) {
 		err = got_error_fmt(GOT_ERR_NO_SPACE,
 		    "socket path too long: %s", sock);
 		goto done;
 	}
 
-	if ((connect(fd, (struct sockaddr *)&sun, sizeof(sun))) == -1) {
+	if ((connect(fd, (struct sockaddr *)&s_un, sizeof(s_un))) == -1) {
 		err = got_error_from_errno_fmt("connect: %s", sock);
 		goto done;
 	}

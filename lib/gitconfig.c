@@ -105,10 +105,10 @@ struct got_gitconfig {
 	int	seq;
 };
 
-static __inline__ u_int8_t
+static __inline__ uint8_t
 conf_hash(const char *s)
 {
-	u_int8_t hash = 0;
+	uint8_t hash = 0;
 
 	while (*s) {
 		hash = ((hash << 1) | (hash >> 7)) ^ tolower((unsigned char)*s);

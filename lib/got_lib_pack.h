@@ -64,8 +64,8 @@ const struct got_error *got_pack_parse_object_type_and_size(uint8_t *,
 /* See Documentation/technical/pack-format.txt in Git. */
 
 struct got_packidx_trailer {
-	u_int8_t	packfile_hash[GOT_HASH_DIGEST_MAXLEN];
-	u_int8_t	packidx_hash[GOT_HASH_DIGEST_MAXLEN];
+	uint8_t packfile_hash[GOT_HASH_DIGEST_MAXLEN];
+	uint8_t packidx_hash[GOT_HASH_DIGEST_MAXLEN];
 } __attribute__((__packed__));
 
 /* Ignore pack index version 1 which is no longer written by Git. */

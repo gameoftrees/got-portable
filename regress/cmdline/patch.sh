@@ -2216,6 +2216,58 @@ test_patch_commit_keywords() {
 	test_done $testroot $ret
 }
 
+test_patch_merge_other_hash_algo() {
+	local testroot=`test_init patch_merge_other_hash_algo`
+
+	if [ "${GOT_TEST_ALGO}" = "sha256" ]; then
+		OTHER_ALGO=sha1
+	else
+		OTHER_ALGO=sha256
+	fi
+
+	gotadmin init -A $OTHER_ALGO $testroot/other-algo.git
+	mkdir $testroot/other-algo
+	echo alpha > $testroot/other-algo/alpha
+	got import -m init -r $testroot/other-algo.git \
+		$testroot/other-algo >/dev/null
+	got checkout -E $testroot/other-algo.git $testroot/other-algo \
+		> /dev/null
+	echo another line >> $testroot/other-algo/alpha
+	(cd $testroot/other-algo && got commit -m 'change alpha' > /dev/null)
+	
+	# This patch uses object IDs with $OTHER_ALGO hashes, and 'got patch'
+	# will be trying to look up the unknown object IDs as references.
+	# When trying to apply a patch generated from a SHA256 repo to a SHA1
+	# repo, this used to fail with a bogus 'reference not found' error.
+	got log -l 1 -p -r $testroot/other-algo.git > $testroot/patch
+
+	got checkout $testroot/repo $testroot/wt > /dev/null
+	ret=$?
+	if [ $ret -ne 0 ]; then
+		test_done $testroot $ret
+		return 1
+	fi
+
+	(cd $testroot/wt && got patch $testroot/patch) \
+		> $testroot/stdout
+	ret=$?
+	if [ $ret -ne 0 ]; then
+		test_done $testroot $ret
+		return 1
+	fi
+
+	echo 'M  alpha' > $testroot/stdout.expected
+	cmp -s $testroot/stdout $testroot/stdout.expected
+	ret=$?
+	if [ $ret -ne 0 ]; then
+		diff -u $testroot/stdout $testroot/stdout.expected
+		test_done $testroot $ret
+		return 1
+	fi
+
+	test_done $testroot $ret
+}
+
 test_parseargs "$@"
 run_test test_patch_basic
 run_test test_patch_filename_with_whitespaces
@@ -2249,3 +2301,4 @@ run_test test_patch_newfile_xbit_git_diff
 run_test test_patch_umask
 run_test test_patch_remove_binary_file
 run_test test_patch_commit_keywords
+run_test test_patch_merge_other_hash_algo

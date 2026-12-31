@@ -717,17 +717,27 @@ open_blob(char **path, FILE **fp, const char *blobid,
 	const struct got_error *err = NULL;
 	struct got_blob_object *blob = NULL;
 	struct got_object_id id, *idptr, *matched_id = NULL;
-	enum got_hash_algorithm algo;
+	enum got_hash_algorithm algo, patch_algo;
 	int fd = -1;
 
 	*fp = NULL;
 	*path = NULL;
 	algo = got_repo_get_hash_algo(repo);
 
-	if (strlen(blobid) != got_hash_digest_string_length(algo) - 1) {
-		err = got_repo_match_object_id(&matched_id, NULL, blobid,
-		    GOT_OBJ_TYPE_BLOB, NULL /* do not resolve tags */,
-		    repo);
+	if (got_parse_object_id(&id, blobid, GOT_HASH_SHA256))
+		patch_algo = GOT_HASH_SHA256;
+	else if (got_parse_object_id(&id, blobid, GOT_HASH_SHA1))
+		patch_algo = GOT_HASH_SHA1;
+	else
+		patch_algo = GOT_NUM_HASH_ALGOS;
+
+	if (patch_algo != algo) {
+		if (strlen(blobid) >= SHA256_DIGEST_STRING_LENGTH)
+			return got_error(GOT_ERR_BAD_OBJ_ID_STR);
+
+		/* Git-style patches can contain abbreviated IDs. */
+		err = got_repo_match_object_id_prefix(&matched_id, blobid,
+		    GOT_OBJ_TYPE_BLOB, repo);
 		if (err)
 			return err;
 		idptr = matched_id;
@@ -809,7 +819,10 @@ prepare_merge(int *do_merge, char **apath, FILE **afile,
 		 * parsed gibberish.
 		 */
 		if (err && !(err->code == GOT_ERR_ERRNO && errno == ENOENT) &&
-		    err->code != GOT_ERR_NO_OBJ)
+		    err->code != GOT_ERR_NO_OBJ &&
+		    err->code != GOT_ERR_NOT_REF &&
+		    err->code != GOT_ERR_HASH_ALGO &&
+		    err->code != GOT_ERR_BAD_OBJ_ID_STR)
 			return err;
 		*do_merge = err == NULL;
 		err = NULL;

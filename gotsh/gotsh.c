@@ -194,7 +194,7 @@ main(int argc, char *argv[])
 	const struct got_error *error;
 	const char *unix_socket_path;
 	int sock = -1;
-	struct sockaddr_un	 sun;
+	struct sockaddr_un	 s_un;
 	char *gitcmd = NULL, *command = NULL, *repo_path = NULL;
 	char *hostname = NULL;
 	int do_weblogin = 0;
@@ -275,12 +275,12 @@ main(int argc, char *argv[])
 	if ((sock = socket(AF_UNIX, SOCK_STREAM, 0)) == -1)
 		err(1, "socket");
 
-	memset(&sun, 0, sizeof(sun));
-	sun.sun_family = AF_UNIX;
-	if (strlcpy(sun.sun_path, unix_socket_path,
-	    sizeof(sun.sun_path)) >= sizeof(sun.sun_path))
+	memset(&s_un, 0, sizeof(s_un));
+	s_un.sun_family = AF_UNIX;
+	if (strlcpy(s_un.sun_path, unix_socket_path,
+	    sizeof(s_un.sun_path)) >= sizeof(s_un.sun_path))
 		errx(1, "gotd socket path too long");
-	if (connect(sock, (struct sockaddr *)&sun, sizeof(sun)) == -1)
+	if (connect(sock, (struct sockaddr *)&s_un, sizeof(s_un)) == -1)
 		err(1, "connect: %s", unix_socket_path);
 
 	if (do_weblogin) {

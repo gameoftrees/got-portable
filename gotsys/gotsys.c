@@ -175,24 +175,24 @@ static const struct got_error *
 connect_gotsysd(int *gotsysd_sock, const char *socket_path)
 {
 	const struct got_error *err = NULL;
-	struct sockaddr_un sun;
+	struct sockaddr_un s_un;
 
 	*gotsysd_sock = -1;
 
 	if ((*gotsysd_sock = socket(AF_UNIX, SOCK_STREAM, 0)) == -1)
 		return got_error_from_errno("socket");
 
-	memset(&sun, 0, sizeof(sun));
-	sun.sun_family = AF_UNIX;
-	if (strlcpy(sun.sun_path, socket_path, sizeof(sun.sun_path)) >=
-	    sizeof(sun.sun_path)) {
+	memset(&s_un, 0, sizeof(s_un));
+	s_un.sun_family = AF_UNIX;
+	if (strlcpy(s_un.sun_path, socket_path, sizeof(s_un.sun_path)) >=
+	    sizeof(s_un.sun_path)) {
 		err = got_error_msg(GOT_ERR_NO_SPACE,
 		    "gotsysd socket path too long");
 		goto done;
 	}
 
-	if (connect(*gotsysd_sock, (struct sockaddr *)&sun,
-	    sizeof(sun)) == -1) {
+	if (connect(*gotsysd_sock, (struct sockaddr *)&s_un,
+	    sizeof(s_un)) == -1) {
 		err = got_error_from_errno2("connect", socket_path);
 		goto done;
 	}

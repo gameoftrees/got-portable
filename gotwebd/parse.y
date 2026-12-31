@@ -2407,7 +2407,7 @@ struct address *
 get_unix_addr(const char *path)
 {
 	struct address *h;
-	struct sockaddr_un *sun;
+	struct sockaddr_un *s_un;
 
 	if ((h = calloc(1, sizeof(*h))) == NULL)
 		fatal("%s: calloc", __func__);
@@ -2415,13 +2415,13 @@ get_unix_addr(const char *path)
 	h->ai_family = AF_UNIX;
 	h->ai_socktype = SOCK_STREAM;
 	h->ai_protocol = PF_UNSPEC;
-	h->slen = sizeof(*sun);
+	h->slen = sizeof(*s_un);
 
-	sun = (struct sockaddr_un *)&h->ss;
-	sun->sun_family = AF_UNIX;
-	if (strlcpy(sun->sun_path, path, sizeof(sun->sun_path)) >=
-	    sizeof(sun->sun_path)) {
-		log_warnx("socket path too long: %s", sun->sun_path);
+	s_un = (struct sockaddr_un *)&h->ss;
+	s_un->sun_family = AF_UNIX;
+	if (strlcpy(s_un->sun_path, path, sizeof(s_un->sun_path)) >=
+	    sizeof(s_un->sun_path)) {
+		log_warnx("socket path too long: %s", s_un->sun_path);
 		return NULL;
 	}
 
